@@ -55,6 +55,21 @@
   }
   .avatar-fallback { @apply flex items-center justify-center font-bold text-brass-300; }
   .avatar-big { @apply h-16 w-16; }
+  /* Stor hemskärms-avatar: 96px med tydlig mässingsring och varm glöd –
+     "det här är DU". Fallback-märket får större bokstav i samma storlek. */
+  .avatar-hero {
+    @apply h-24 w-24 border-4 border-brass-400/80 shadow-glowAmber;
+  }
+  .avatar-hero.avatar-fallback { @apply text-4xl; }
+  /* Engångsbump när barnet väljer en ny avatar (läggs på av JS). */
+  .avatar-pop { animation: avatar-pop 240ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes avatar-pop {
+    from { transform: scale(0.55); }
+    to { transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .avatar-pop { animation: none; }
+  }
   .avatar-grid { @apply grid grid-cols-4 gap-2 sm:grid-cols-6; }
   .avatar-card {
     @apply overflow-hidden rounded-xl border border-olive-600/80 bg-olive-900/60 p-1 transition select-none hover:border-brass-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400;

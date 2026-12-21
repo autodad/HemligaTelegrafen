@@ -116,6 +116,17 @@ if (avatarPicker) {
         img.className = 'msg-avatar avatar-big';
         avatarPreview.replaceChildren(img);
       }
+      // Stor-avataren i huvudet på Hem uppdateras direkt (annars blir den
+      // gammal tills nästa omladdning).
+      const heroAvatar = document.querySelector('[data-avatar-hero]');
+      if (heroAvatar) {
+        const heroImg = document.createElement('img');
+        heroImg.src = `/static/img/avatar/${btn.dataset.avatar}.png`;
+        heroImg.alt = '';
+        heroImg.className = 'msg-avatar avatar-hero';
+        if (!reducedMotion) heroImg.classList.add('avatar-pop');
+        heroAvatar.replaceChildren(heroImg);
+      }
       audio.blipOK();
       toast('Avatar vald! 🕵️');
     } catch (err) {

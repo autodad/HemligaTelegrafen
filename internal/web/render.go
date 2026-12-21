@@ -157,13 +157,19 @@ func initial(s string) string {
 
 // avatarHTML renderar en agents avatarbild, eller en rund förstabokstavs-
 // fallback när ingen avatar är vald. Används vid namn på Hem, Radio,
-// Inkorg och Telegram.
-func avatarHTML(avatar, name string) template.HTML {
+// Inkorg och Telegram. Valfri tredje parameter åsidosätter storleksklassen
+// (t.ex. "msg-avatar avatar-hero" för den stora avataren på Hem);
+// utan den används den normala 40px-brickan.
+func avatarHTML(avatar, name string, cls ...string) template.HTML {
 	esc := html.EscapeString
-	if avatar != "" && db.ValidAvatar(avatar) {
-		return template.HTML(fmt.Sprintf(`<img src="/static/img/avatar/%s.png" alt="" class="msg-avatar">`, esc(avatar)))
+	class := "msg-avatar"
+	if len(cls) > 0 && cls[0] != "" {
+		class = cls[0]
 	}
-	return template.HTML(fmt.Sprintf(`<span class="msg-avatar avatar-fallback" aria-hidden="true">%s</span>`, esc(initial(name))))
+	if avatar != "" && db.ValidAvatar(avatar) {
+		return template.HTML(fmt.Sprintf(`<img src="/static/img/avatar/%s.png" alt="" class="%s">`, esc(avatar), esc(class)))
+	}
+	return template.HTML(fmt.Sprintf(`<span class="%s avatar-fallback" aria-hidden="true">%s</span>`, esc(class), esc(initial(name))))
 }
 
 var funcMap = template.FuncMap{"svTime": svTime, "stars": starsBars, "initial": initial, "avatarHTML": avatarHTML}
