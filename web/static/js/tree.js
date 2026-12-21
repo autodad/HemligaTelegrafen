@@ -161,7 +161,7 @@ export class MorseTree {
   reset() {
     this._seq++; // pågående blink avbryts
     for (const [, e] of this.edges) { e.line.classList.remove('is-active'); e.label.classList.remove('is-active'); }
-    for (const [, n] of this.nodes) { n._el.classList.remove('is-lit', 'is-final'); }
+    for (const [, n] of this.nodes) { n._el.classList.remove('is-lit', 'is-final', 'is-flash'); }
     this.currentPath = null;
     this._activeCode = null;
     // Ingen aktiv nod: centrera roten (eller visa hela trädet på bred skärm).
@@ -194,11 +194,32 @@ export class MorseTree {
     this.refreshCamera();
   }
 
+  // _retrigger startar om en CSS-animation på ett SVG-element: klassen
+  // tas bort, ett forcerat reflow läses in och klassen läggs till igen.
+  // Utan detta startar inte animationen om när noden redan hade den.
+  _retrigger(el, cls) {
+    el.classList.remove(cls);
+    void el.getBoundingClientRect();
+    el.classList.add(cls);
+  }
+
   showFinal(code) {
     const n = this.nodes.get(code);
     if (n) {
+      // Tidigare slutnoder vilar nu (is-lit) i stället för att pulsera vidare:
+      // bara aktuell bokstav pulserar. Tillsammans med is-flash-blixten nedan
+      // syns det tydligt när EN bokstav aktiveras igen (t.ex. "Sista noden"-
+      // läget, där noder annars bara ligger kvar tända).
+      for (const [, other] of this.nodes) {
+        if (other !== n && other._el.classList.contains('is-final')) {
+          other._el.classList.remove('is-final');
+          other._el.classList.add('is-lit');
+        }
+      }
       n._el.classList.add('is-final');
       if (n._text) n._el.classList.add('has-char');
+      // Färsk blixt VARJE gång – även när noden redan var slutnod.
+      this._retrigger(n._el, 'is-flash');
     }
     this._focusNode(code);
   }

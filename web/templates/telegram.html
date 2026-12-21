@@ -14,7 +14,7 @@
 
     <div class="mt-4 rounded-xl border border-phosphor-dim/50 bg-black/50 p-4">
       <p class="text-xs uppercase tracking-widest text-stone-500">Inkommande signal</p>
-      <p class="phos-box mt-2 font-mono text-lg" data-morse-display>{{.Data.Msg.Morse}}</p>
+      <p class="phos-box mt-2 font-mono text-base break-words leading-relaxed sm:text-lg" data-morse-display>{{.Data.Msg.Morse}}</p>
     </div>
 
     <div class="segmented mt-4" data-help-level role="group" aria-label="Hjälp från trädet">
@@ -54,7 +54,7 @@
 
   <div class="panel p-5 hidden" data-reveal-box>
     <h2 class="panel-title">Avkodat telegram</h2>
-    <p class="phos-box mt-2 text-3xl font-bold" data-reveal-text></p>
+    <p class="reveal-text" data-reveal-text></p>
     <div class="mt-3 flex flex-wrap gap-2" data-reveal-map></div>
   </div>
 </article>

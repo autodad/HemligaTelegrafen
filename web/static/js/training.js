@@ -100,8 +100,11 @@ export function init(cfg, audio) {
         const locked = !lvl.unlocked;
         card.dataset.locked = locked ? '1' : '0';
         card.classList.toggle('level-locked', locked);
+        // Båda tillstånden finns alltid i kortet (mallen renderar chip OCH
+        // knappar) – här växlas bara synligheten, så en nivå som låses upp
+        // i farten får sina startknappar direkt utan omladdning.
         card.querySelectorAll('[data-start-mission]').forEach((b) => b.classList.toggle('hidden', locked));
-        const chip = card.querySelector('.chip-locked');
+        const chip = card.querySelector('[data-level-locked-chip]');
         if (chip) chip.classList.toggle('hidden', !locked);
         const sendEl = card.querySelector('[data-level-stars-send]');
         const listenEl = card.querySelector('[data-level-stars-listen]');

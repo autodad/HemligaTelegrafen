@@ -95,8 +95,14 @@ export function init(cfg, audio) {
           }
           for (const ch of w) {
             const chip = document.createElement('span');
-            chip.className = 'chip chip-letter';
-            chip.textContent = `${ch} · ${codeMap.get(ch) || '?'}`;
+            chip.className = 'chip-letter';
+            const letter = document.createElement('b');
+            letter.className = 'cl-char';
+            letter.textContent = ch;
+            const code = document.createElement('span');
+            code.className = 'cl-code';
+            code.textContent = codeMap.get(ch) || '?';
+            chip.append(letter, code);
             revealMap.appendChild(chip);
           }
         });

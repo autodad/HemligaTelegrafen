@@ -36,12 +36,9 @@
           </p>
         </div>
         <div class="flex shrink-0 items-center gap-2">
-          {{if .Locked}}
-            <span class="chip chip-locked">Låst</span>
-          {{else}}
-            <button type="button" class="btn btn-small" data-start-mission="send">Skicka</button>
-            <button type="button" class="btn btn-small btn-brass" data-start-mission="listen">Lyssna</button>
-          {{end}}
+          <span class="chip chip-locked{{if not .Locked}} hidden{{end}}" data-level-locked-chip>Låst</span>
+          <button type="button" class="btn btn-small{{if .Locked}} hidden{{end}}" data-start-mission="send">Skicka</button>
+          <button type="button" class="btn btn-small btn-brass{{if .Locked}} hidden{{end}}" data-start-mission="listen">Lyssna</button>
         </div>
       </div>
     </article>

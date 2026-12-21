@@ -272,8 +272,19 @@
   .chip-go { @apply bg-phosphor-dim/40 text-phosphor; }
   .chip-locked { @apply bg-stone-700/50 text-stone-400; }
   .chip-new { @apply bg-brass-500/30 text-brass-300; }
+  /* Bokstav-morse-par i facit-kartan på telegram: bred som innehållet
+     (INTE fast ruta) med bokstaven i mässing och koden i fosforgrönt. */
   .chip-letter {
-    @apply h-9 w-9 justify-center rounded-lg border border-olive-600 bg-olive-850 text-base font-bold text-phosphor transition hover:border-phosphor hover:shadow-glow disabled:opacity-30;
+    @apply inline-flex items-center gap-1.5 rounded-lg border border-olive-600 bg-olive-850 px-2 py-1 transition hover:border-phosphor;
+  }
+  .chip-letter .cl-char { @apply text-lg font-bold leading-none text-brass-200; }
+  .chip-letter .cl-code {
+    @apply font-mono text-xs leading-none text-phosphor;
+    letter-spacing: 0.08em;
+  }
+  /* Avkodad klartext på telegram: läsbar mässingscream, INTE morse-stil. */
+  .reveal-text {
+    @apply mt-2 whitespace-pre-wrap break-words text-3xl font-bold text-brass-200;
   }
   .stars { letter-spacing: 0.1em; }
   .badge-card { @apply flex items-start gap-2 rounded-lg border border-olive-700/60 bg-olive-850/70 p-3 opacity-60; }
@@ -347,6 +358,24 @@
     animation: node-final 0.9s ease-in-out infinite;
   }
   .tree-node.is-final text { fill: #11140e; }
+  /* Aktiverings-blixt: en färsk glöd som fadear ut (900 ms) VARJE gång en
+     nod aktiveras – då syns upprepade bokstäver tydligt, t.ex. i "Sista
+     noden"-läget där tända noder annars bara ligger kvar. Blixten sitter
+     på <g>/<text> så att cirkelns egna animationer (is-final) inte stolpas. */
+  .tree-node.is-flash {
+    animation: node-flash 900ms ease-out;
+  }
+  .tree-node.is-flash text {
+    animation: node-char-flash 900ms ease-out;
+  }
+  @keyframes node-flash {
+    0% { filter: drop-shadow(0 0 14px rgba(200, 255, 192, 0.9)) drop-shadow(0 0 5px rgba(142, 245, 138, 0.85)); }
+    100% { filter: drop-shadow(0 0 0 rgba(200, 255, 192, 0)); }
+  }
+  @keyframes node-char-flash {
+    0% { fill: #ffffff; }
+    100% { fill: #11140e; }
+  }
   .tree-edge { stroke: #4d5a3a; stroke-width: 2; transition: all 120ms ease; }
   .tree-edge.is-active {
     stroke: theme('colors.phosphor.DEFAULT');
@@ -421,7 +450,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lamp-on, .alpha-card.is-pulsing, .alpha-card.is-guide,
-  .tree-node.is-final, .shake, .flash-good, .listen-btn.is-playing,
+  .tree-node.is-final, .tree-node.is-flash, .tree-node.is-flash text,
+  .shake, .flash-good, .listen-btn.is-playing,
   .prompt-current {
     animation: none !important;
   }

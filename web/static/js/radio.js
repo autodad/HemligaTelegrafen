@@ -136,9 +136,9 @@ export function init(cfg, audio) {
             <span class="text-stone-400">till</span><strong>${escapeHTML(resp.to)}</strong>
             <span class="ml-auto text-xs text-stone-500">nyss</span>
           </div>
-          <div class="mt-1 flex items-center gap-2">
-            <span class="phos font-semibold">${escapeHTML(resp.text)}</span>
-            <span class="font-mono text-xs text-stone-500">${escapeHTML(resp.morse)}</span>
+          <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="font-semibold text-brass-200 break-words">${escapeHTML(resp.text)}</span>
+            <span class="font-mono text-xs tracking-wider text-phosphor/70 break-words">${escapeHTML(resp.morse)}</span>
           </div>`;
         sentList.prepend(li);
       }
