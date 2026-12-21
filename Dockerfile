@@ -8,6 +8,17 @@
 # webbtillgångar (mallar, CSS, JS, bilder) – containern behöver bara
 # en skrivbar katalog för SQLite-databasen.
 
+# CSS-steg: Tailwind körs alltid här, så imagen innehåller stilar byggda
+# från web/tailwind/input.css (i stället för att lita på den incheckade
+# web/static/css/app.css).
+FROM node:22-alpine AS css
+WORKDIR /src
+COPY web/tailwind/tailwind.config.js web/tailwind/input.css web/tailwind/
+COPY web/templates web/templates
+COPY web/static/js web/static/js
+RUN --mount=type=cache,target=/root/.npm \
+    npx -y tailwindcss@3.4.17 -c web/tailwind/tailwind.config.js -i web/tailwind/input.css -o /out/app.css --minify
+
 FROM golang:1.26.12-alpine3.25 AS build
 WORKDIR /src
 # Ren Go-bygge, ingen verktygshämtning mitt i bygget.
@@ -18,6 +29,8 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     go mod download
 
 COPY . .
+# Färsk CSS från css-steget inbäddas i binären.
+COPY --from=css /out/app.css web/static/css/app.css
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     go build -trimpath -ldflags="-s -w" -o /out/telegrafen ./cmd/server \

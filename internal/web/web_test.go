@@ -702,6 +702,93 @@ func (c *client) postForm(t *testing.T, path string, form url.Values) (int, *htt
 	return res.StatusCode, res
 }
 
+// TestPwaBasics kontrollerar det installerbara webbappen: manifestet
+// serveras med rätt innehållstyp, ikonerna finns och head har PWA-taggarna.
+func TestPwaBasics(t *testing.T) {
+	s, database := newServer(t)
+	seedAgents(t, database)
+	h := s.Routes()
+
+	c := newClient(t, h)
+
+	// Manifestet serveras med rätt innehållstyp och är giltig JSON.
+	res, err := c.client.Get(c.base + "/static/manifest.webmanifest")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(res.Body)
+	res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("manifest: %d", res.StatusCode)
+	}
+	if ct := res.Header.Get("Content-Type"); !strings.Contains(ct, "application/manifest+json") {
+		t.Errorf("manifest Content-Type = %q", ct)
+	}
+	var manifest map[string]any
+	if err := json.Unmarshal(body, &manifest); err != nil {
+		t.Fatalf("manifest är inte giltig JSON: %v", err)
+	}
+	if manifest["name"] != "Hemliga Telegrafen" || manifest["display"] != "standalone" {
+		t.Error("manifest saknar namn/display")
+	}
+	icons, _ := manifest["icons"].([]any)
+	if len(icons) < 4 {
+		t.Errorf("manifest ska ha minst 4 ikoner (any + maskable), fick %d", len(icons))
+	}
+
+	// Ikonerna finns.
+	for _, icon := range []string{"icon-192.png", "icon-512.png", "icon-maskable-192.png", "apple-touch-icon.png"} {
+		res, err := c.client.Get(c.base + "/static/img/" + icon)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+		if res.StatusCode != http.StatusOK {
+			t.Errorf("%s: %d", icon, res.StatusCode)
+		}
+	}
+
+	// Head har manifest + theme-color + iOS-taggar.
+	_, loginBody := c.get(t, "/login")
+	for _, want := range []string{
+		`rel="manifest"`,
+		`name="theme-color"`,
+		`apple-mobile-web-app-capable`,
+		`rel="apple-touch-icon"`,
+		`viewport-fit=cover`,
+	} {
+		if !strings.Contains(loginBody, want) {
+			t.Errorf("head saknar %q", want)
+		}
+	}
+}
+
+// TestOfflineSupport kontrollerar offline-grunderna: tjänstearbetaren
+// serveras från roten med rätt typ och /offline är publik fallback-sida.
+func TestOfflineSupport(t *testing.T) {
+	s, database := newServer(t)
+	seedAgents(t, database)
+	h := s.Routes()
+
+	c := newClient(t, h)
+
+	code, body := c.get(t, "/sw.js")
+	if code != http.StatusOK {
+		t.Fatalf("sw.js: %d", code)
+	}
+	if !strings.Contains(body, "ht-v1") || !strings.Contains(body, "networkFirst") {
+		t.Error("sw.js saknar cache- och nätverksstrategin")
+	}
+
+	code, body = c.get(t, "/offline")
+	if code != http.StatusOK {
+		t.Fatalf("offline: %d", code)
+	}
+	if !strings.Contains(body, "basstationen") || !strings.Contains(body, "/trana") {
+		t.Error("offline-sidan saknar text eller träna-länk")
+	}
+}
+
 func TestConfigAndSecurityHeaders(t *testing.T) {
 	s, database := newServer(t)
 	seedAgents(t, database)

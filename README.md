@@ -84,6 +84,30 @@ under *Miljövariabler*). Byt port genom att ändra `"8080:8080"` i
 byt volymraden mot `- ./data:/data` och se till att mappen är skrivbar
 av containeranvändaren (uid 100, se Dockerfile).
 
+## Installera som app i telefonen
+
+Sidan är en installerbar webbapp (manifest + ikoner + webbapp-taggar).
+
+- **iPhone/iPad (Safari):** öppna sidan → *Dela* → **Lägg till på
+  hemskärmen**. Appen startar utan webbläsarens ram och får
+  Telegrafen-ikonen.
+- **Android (Chrome):** menyn (⋮) → **Installera app**/**Lägg till på
+  startskärmen**.
+- Notera: Androids installationsdialog kräver **HTTPS** (t.ex. via
+  Tailscale HTTPS eller en reverse-proxy) — över vanlig http fungerar
+  fortfarande "Lägg till på startskärmen" som genväg.
+- Databasen (`./data`) och cookies är oberoende av installationen —
+  samma agent kan spela i både webbläsare och installerad app.
+
+### Offline-läge
+
+Träna morse funkar **offline** (tjänstearbetaren `sw.js` cachar appen,
+konfigurationen och besökta sidor). Resultat från uppdrag offline köas i
+webbläsaren och **synkas automatiskt** när radiorummet är uppkopplat igen.
+Radio, inkorg och telegram kräver uppkoppling — sidorna visar det tydligt
+offline, och meddelanden skickas inte. Adminsidorna cachas aldrig av
+tjänstearbetaren.
+
 ## Agentcentralen (/admin)
 
 För den vuxna radioperatören: på `http://<värd>:8080/admin` skapas agenter

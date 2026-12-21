@@ -26,9 +26,12 @@ export class MorseTree {
     this.currentPath = null; // aktiv bokstavs kod
     this._activeCode = null; // kod för noden kameran siktar på
     this._seq = 0;           // token som avbryter pågående blink
-    this._onRealign = () => this.refreshCamera();
-    window.addEventListener('resize', this._onRealign);
-    window.addEventListener('ht:helpchange', this._onRealign);
+    this._onResize = () => this.refreshCamera();
+    // Hjälpnivåbyte: nollställ tändning direkt, så att valet "Proffs"
+    // syns ögonblickligt (inga kvarvarande slutnoder från föregående läge).
+    this._onHelpChange = () => this.reset();
+    window.addEventListener('resize', this._onResize);
+    window.addEventListener('ht:helpchange', this._onHelpChange);
     this.refreshCamera();
   }
 

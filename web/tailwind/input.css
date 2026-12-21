@@ -116,6 +116,10 @@
   }
 
   /* ---- Inmatningsraden ---- */
+  /* Offline-raden (radio/inkorg/telegram utan uppkoppling). */
+  .offline-note {
+    @apply mb-3 rounded-lg border border-red-500/40 bg-red-950/40 px-3 py-2 text-sm text-red-300;
+  }
   .strip-btn {
     @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-olive-600 bg-olive-850 text-lg text-stone-300 transition select-none hover:border-brass-500 hover:text-brass-200 active:scale-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400;
   }
@@ -200,9 +204,7 @@
   }
   .sym-dot, .sym-dash { @apply inline-block; }
   .sym-dash { letter-spacing: -0.05em; }
-}
 
-@layer components {
   /* ---- Paneler, kort och chips ---- */
   .panel {
     @apply rounded-xl border border-brass-700/40 bg-olive-900/80 p-4 shadow-lg;
@@ -278,9 +280,7 @@
   .toast.show { @apply opacity-100; }
   .fx-layer { @apply pointer-events-none fixed inset-0 z-50; }
   .fx-layer.hidden { display: none; }
-}
 
-@layer components {
   /* ---- Kodboken ---- */
   .alpha-grid { @apply grid grid-cols-4 gap-1.5 sm:grid-cols-6; }
   .alpha-card {
@@ -320,7 +320,8 @@
     transition: fill 150ms ease;
   }
   .tree-node.is-lit circle {
-    fill: rgba(142, 245, 138, 0.18);
+    /* Solid mörkgrön istället för rgba() så att strecken inte lyser igenom */
+    fill: #243820;
     stroke: theme('colors.phosphor.DEFAULT');
     filter: drop-shadow(0 0 4px rgba(142, 245, 138, 0.6));
   }
@@ -337,7 +338,15 @@
     stroke-width: 3;
     filter: drop-shadow(0 0 3px rgba(142, 245, 138, 0.7));
   }
-  .tree-edge-label { fill: #6b7a4f; font-size: 11px; }
+  .tree-edge-label {
+    fill: #8fa16e;
+    font-size: 15px;
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: #0c0e09; /* Matchar trädets bg-black/40 på olive-900 */
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
   .tree-edge-label.is-active { fill: theme('colors.phosphor.bright'); }
 
   /* ---- Segmenterade val ---- */
@@ -402,137 +411,4 @@
     animation: none !important;
   }
   .tree-camera { transition: none !important; }
-}
-
-
-
-@layer components {
-  .panel {
-    @apply rounded-xl border border-brass-700/40 bg-olive-900/80 p-4 shadow-lg;
-    background-image: repeating-linear-gradient(
-      0deg, transparent 0 2px, rgba(0, 0, 0, 0.12) 2px 3px);
-  }
-  .panel-title {
-    @apply mb-2 text-sm font-semibold uppercase tracking-widest text-brass-400;
-  }
-  .navlink {
-    @apply rounded-md px-2.5 py-1.5 text-stone-300 transition hover:bg-olive-700/60 hover:text-brass-300;
-  }
-  .navbadge {
-    @apply rounded-full bg-brass-500 px-1.5 text-xs font-bold text-olive-950;
-  }
-  .btn {
-    @apply inline-flex items-center justify-center gap-1 rounded-lg border border-brass-600/60 bg-olive-800 px-4 py-2 text-sm font-semibold text-brass-200 transition select-none hover:bg-olive-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400 disabled:opacity-50;
-  }
-  .btn-brass {
-    @apply border-brass-500 bg-gradient-to-b from-brass-400 to-brass-600 text-olive-950 shadow-glowAmber hover:from-brass-300 hover:to-brass-500;
-  }
-  .btn-small {
-    @apply px-2.5 py-1 text-xs;
-  }
-  .input {
-    @apply w-full rounded-lg border border-olive-600 bg-black/40 px-3 py-2 text-stone-100 placeholder-stone-500 focus:border-brass-500 focus:outline-none focus:ring-1 focus:ring-brass-500;
-  }
-  .label {
-    @apply mb-1 block text-xs font-semibold uppercase tracking-wider text-stone-400;
-  }
-  .hint {
-    @apply mt-2 text-xs text-stone-500;
-  }
-  .phos {
-    color: theme('colors.phosphor.DEFAULT');
-    text-shadow: 0 0 8px rgba(142, 245, 138, 0.55);
-  }
-  .phos-box {
-    @apply font-mono;
-    color: theme('colors.phosphor.DEFAULT');
-    text-shadow: 0 0 10px rgba(142, 245, 138, 0.5);
-    letter-spacing: 0.12em;
-  }
-  .phos-buffer {
-    @apply flex min-h-[2.5rem] min-w-[12rem] items-center justify-center gap-2 rounded-lg border border-phosphor-dim/40 bg-black/60 px-4 font-mono text-3xl;
-    color: theme('colors.phosphor.bright');
-    text-shadow: 0 0 12px rgba(142, 245, 138, 0.7);
-  }
-  .rank-chip {
-    @apply flex items-center gap-2 rounded-full border border-brass-600/60 bg-brass-800/40 px-3 py-1.5 text-sm font-semibold text-brass-300;
-  }
-  .quicklink {
-    @apply block rounded-xl border border-olive-600/70 bg-olive-850 p-3 transition hover:border-brass-500/70 hover:bg-olive-800;
-  }
-  .quicklink-title {
-    @apply block font-semibold text-brass-300;
-  }
-  .quicklink-sub {
-    @apply block text-xs text-stone-400;
-  }
-  .chip {
-    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold;
-  }
-  .chip-go {
-    @apply bg-phosphor-dim/40 text-phosphor;
-  }
-  .chip-locked {
-    @apply bg-stone-700/50 text-stone-400;
-  }
-  .chip-new {
-    @apply bg-brass-500/30 text-brass-300;
-  }
-  .chip-letter {
-    @apply h-9 w-9 justify-center rounded-lg border border-olive-600 bg-olive-850 text-base font-bold text-phosphor transition hover:border-phosphor hover:shadow-glow disabled:opacity-30;
-  }
-  .stars {
-    letter-spacing: 0.1em;
-  }
-  .badge-card {
-    @apply flex items-start gap-2 rounded-lg border border-olive-700/60 bg-olive-850/70 p-3 opacity-60;
-  }
-  .badge-earned {
-    @apply border-brass-500/60 bg-brass-800/30 opacity-100;
-  }
-  .badge-star {
-    @apply text-xl text-brass-400;
-  }
-  .badge-name {
-    @apply block text-sm font-semibold text-brass-200;
-  }
-  .badge-desc {
-    @apply block text-xs text-stone-400;
-  }
-  .level-num {
-    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-brass-600/50 bg-brass-800/40 font-bold text-brass-300;
-  }
-  .level-locked {
-    @apply opacity-60;
-  }
-  .inbox-item {
-    @apply flex items-center gap-3 rounded-lg border border-olive-700/60 bg-olive-900/60 px-3 py-3 text-sm transition hover:border-brass-500/60;
-  }
-  .inbox-new {
-    @apply border-brass-500/60 bg-brass-800/20;
-  }
-  .slot {
-    @apply inline-flex h-12 w-10 items-center justify-center rounded-lg border-2 border-phosphor-dim/60 bg-black/50 font-mono text-2xl text-phosphor;
-  }
-  .slot-filled {
-    @apply border-phosphor;
-  }
-  .slot-ok {
-    @apply border-phosphor bg-phosphor-dim/30;
-  }
-  .slot-bad {
-    @apply border-red-500 text-red-300;
-  }
-  .toast {
-    @apply pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-brass-500/60 bg-olive-900 px-4 py-2 text-sm text-brass-200 opacity-0 shadow-glowAmber transition-opacity;
-  }
-  .toast.show {
-    @apply opacity-100;
-  }
-  .fx-layer {
-    @apply pointer-events-none fixed inset-0 z-50;
-  }
-  .fx-layer.hidden {
-    display: none;
-  }
 }

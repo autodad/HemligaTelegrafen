@@ -4,8 +4,10 @@ import (
 	"database/sql"
 	"fmt"
 	"html/template"
+	"io"
 	"io/fs"
 	"log"
+	"mime"
 	"net/http"
 	"os"
 	"time"
@@ -26,11 +28,15 @@ type Server struct {
 	adminHash string // bcrypt av HT_ADMIN_PASSWORD (tom = /admin avstängd)
 }
 
-var pageNames = []string{"login", "home", "training", "radio", "inbox", "telegram", "admin", "adminlogin"}
+var pageNames = []string{"login", "home", "training", "radio", "inbox", "telegram", "admin", "adminlogin", "offline"}
 
 // New skapar servern och parsar alla templates en gång (embedded FS är
 // oföränderlig, så cachning är säker).
 func New(database *sql.DB, cfg config.Config, mc *morse.PublicConfig) (*Server, error) {
+	// Manifest-filer (.webmanifest) ska serveras med rätt innehållstyp
+	// från /static (Go känner inte till filändelsen från grunden).
+	mime.AddExtensionType(".webmanifest", "application/manifest+json")
+
 	s := &Server{
 		db:     database,
 		cfg:    cfg,
@@ -65,6 +71,21 @@ func New(database *sql.DB, cfg config.Config, mc *morse.PublicConfig) (*Server, 
 	return s, nil
 }
 
+// handleServiceWorker serverar tjänstearbetaren från roten (i stället
+// för /static) så att dess scope täcker hela appen, och med no-cache
+// så uppdateringar plockas vid nästa sidladdning.
+func (s *Server) handleServiceWorker(w http.ResponseWriter, r *http.Request) {
+	f, err := webassets.FS.Open("static/sw.js")
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer f.Close()
+	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-cache")
+	_, _ = io.Copy(w, f)
+}
+
 // Routes bygger hela route-trädet med middleware.
 func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
@@ -80,6 +101,10 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /login", s.handleLoginPage)
 	mux.HandleFunc("POST /login", s.handleLoginSubmit)
 	mux.HandleFunc("POST /logout", s.handleLogout)
+	// Tjänstearbetaren måste ligga i roten för att få scope över hela
+	// appen (offline-läget), och offline-sidan är fallback för navigering.
+	mux.HandleFunc("GET /sw.js", s.handleServiceWorker)
+	mux.HandleFunc("GET /offline", s.handleOfflinePage)
 
 	mux.HandleFunc("GET /hem", s.pageGuard(s.handleHome))
 	mux.HandleFunc("GET /trana", s.pageGuard(s.handleTraining))

@@ -2,10 +2,18 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{.Title}} · Hemliga Telegrafen</title>
 {{with .CSRF}}<meta name="csrf-token" content="{{.}}">{{end}}
 <link rel="icon" href="/static/img/favicon.png" type="image/png">
+<!-- Installerbar webbapp: manifest + färg + iOS-ikoner/statusbar. -->
+<link rel="manifest" href="/static/manifest.webmanifest">
+<meta name="theme-color" content="#191e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Telegrafen">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body class="min-h-screen bg-olive-950 text-stone-200" data-page="{{index .Data "Page"}}" data-difficulty="{{.Difficulty}}">

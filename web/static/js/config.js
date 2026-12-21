@@ -49,9 +49,13 @@ export function csrfToken() {
 }
 
 // Nätverksfel ("Failed to fetch" m.fl.) översätts till ett meddelande en
-// åttaåring (eller vuxen) förstår: servern nås inte just nu.
-const nätverkFel = () =>
-  new Error('Kontakten med radiorummet bröts – kontrollera att servern körs och försök igen.');
+// åttaåring (eller vuxen) förstår: servern nås inte just nu. e.network
+// flaggar felet så att anropare kan skilja nätverksfel från serverfel.
+const nätverkFel = () => {
+  const e = new Error('Kontakten med radiorummet bröts – kontrollera att servern körs och försök igen.');
+  e.network = true;
+  return e;
+};
 
 export async function postJSON(url, body) {
   let res;
@@ -64,6 +68,7 @@ export async function postJSON(url, body) {
   } catch (err) {
     throw nätverkFel();
   }
+  if (res.status === 503) throw nätverkFel(); // tjänstearbetaren: offline
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Något gick fel');
   return data;
@@ -73,6 +78,7 @@ export function getJSON(url) {
   return fetch(url)
     .catch(() => { throw nätverkFel(); })
     .then(res => {
+      if (res.status === 503) throw nätverkFel();
       if (!res.ok) throw new Error('Kunde inte hämta ' + url);
       return res.json();
     });

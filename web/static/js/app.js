@@ -2,6 +2,7 @@
 import { loadConfig, getJSON, postJSON } from './config.js';
 import { AudioEngine } from './audio.js';
 import { toast, wireHelpButtons } from './fx.js';
+import { syncResults, queueResult, pendingCount } from './results-queue.js';
 
 // Delad audio-instans för hela sidan (exponeras även för tester).
 export const audio = new AudioEngine();
@@ -191,3 +192,36 @@ if (page === 'login') {
     toast('Något gick fel när sidan startade.');
   }
 }
+
+// ---- Offline-läge ----
+// Radio och telegram kräver servern; träna morse funkar offline
+// (tjänstearbetaren cachar appen och resultatkön synkas automatiskt).
+const offlineNote = document.createElement('div');
+offlineNote.className = 'offline-note hidden';
+offlineNote.setAttribute('role', 'status');
+offlineNote.textContent =
+  '📡 Ingen kontakt med basstationen – radio och telegram kräver uppkoppling. Träna morse funkar offline!';
+document.getElementById('main')?.prepend(offlineNote);
+
+function updateOfflineState() {
+  const offline = !navigator.onLine;
+  const relevant = ['radio', 'inbox', 'telegram'].includes(page);
+  offlineNote.classList.toggle('hidden', !(offline && relevant));
+  if (page === 'radio') {
+    document.querySelector('[data-send]') && (document.querySelector('[data-send]').disabled = offline);
+  }
+  if (!offline) {
+    syncResults().then((n) => {
+      if (n > 0) toast(n === 1 ? 'Ett sparat resultat har synkats!' : `${n} sparade resultat har synkats!`);
+    }).catch(() => {});
+  }
+}
+window.addEventListener('online', updateOfflineState);
+window.addEventListener('offline', updateOfflineState);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') updateOfflineState();
+});
+updateOfflineState();
+// Testkrok: manuell synk av resultatkön (används av probeskript).
+window.__htSync = syncResults;
+window.__htQueue = { queue: queueResult, count: pendingCount, sync: syncResults };

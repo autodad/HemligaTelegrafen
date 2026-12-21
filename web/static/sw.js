@@ -1,0 +1,95 @@
+// sw.js – tjänstearbetare för offline-läge.
+//
+// Strategi: nätverket först, cachen som reserv. Online är allting alltid
+// färskt (viktigt – appen uppdateras ofta). Offline fungerar:
+//   * träna morse (app-shell + /api/config cachas, uppdragsresultat
+//     köas av appen i localStorage och synkas när uppkopplingen är tillbaka)
+//   * läsa sidor som besökts online (cachad HTML)
+// Radio och telegram kräver servern och låses i gränssnittet i stället –
+// POST offline besvaras här med ett tydligt 503-fel.
+const CACHE = 'ht-v1';
+
+const PRECACHE = [
+  '/offline',
+  '/api/config',
+  '/static/css/app.css',
+  '/static/js/app.js',
+  '/static/js/config.js',
+  '/static/js/fx.js',
+  '/static/js/audio.js',
+  '/static/js/keyer.js',
+  '/static/js/meter.js',
+  '/static/js/playback.js',
+  '/static/js/tree.js',
+  '/static/js/training.js',
+  '/static/js/alphabet.js',
+  '/static/img/bakgrund.jpeg',
+  '/static/img/nyckel.png',
+  '/static/img/favicon.png',
+  '/static/img/logo_banner.png',
+  '/static/img/logo_big.png',
+  '/static/img/nav_home.png',
+  '/static/img/nav_trana.png',
+  '/static/img/nav_radio.png',
+  '/static/img/nav_inkorg.png',
+  '/static/img/nav_sound.png',
+  '/static/img/nav_logout.png',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.allSettled(PRECACHE.map((u) => cache.add(u)));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('ht-') && k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/sw.js') return; // låt arbetaren själv uppdateras
+  if (url.pathname.startsWith('/admin')) return; // cachar inte adminsidor
+  if (e.request.method !== 'GET') {
+    // Online: vanligt POST vidare till servern. Offline: tydligt 503-fel
+    // (appen kör sitt eget kö-läge för träningens resultat).
+    e.respondWith((async () => {
+      try {
+        return await fetch(e.request);
+      } catch (err) {
+        return new Response(
+          JSON.stringify({ error: 'Ingen kontakt med basstationen – radio och telegram kräver uppkoppling.' }),
+          { status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' } },
+        );
+      }
+    })());
+    return;
+  }
+  e.respondWith(networkFirst(e.request));
+});
+
+// networkFirst: online = alltid färskt (och cacha ok-svar för offline);
+// offline = cachen, för navigeringar annars sidan /offline.
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(request);
+    if (res && res.ok) cache.put(request, res.clone());
+    return res;
+  } catch (err) {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    if (request.mode === 'navigate') {
+      const off = await cache.match('/offline');
+      if (off) return off;
+    }
+    return new Response('', { status: 503, statusText: 'offline' });
+  }
+}

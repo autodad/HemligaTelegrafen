@@ -11,14 +11,14 @@ import (
 
 // levelView är en nivås status för templates.
 type levelView struct {
-	ID         int
-	Name       string
-	Desc       string
-	Letters    string
-	NewLetters string
-	SendStars  int
+	ID          int
+	Name        string
+	Desc        string
+	Letters     string
+	NewLetters  string
+	SendStars   int
 	ListenStars int
-	Locked     bool
+	Locked      bool
 }
 
 func (s *Server) levelViews(userID int64) ([]levelView, error) {
@@ -47,6 +47,15 @@ func (s *Server) levelViews(userID int64) ([]levelView, error) {
 		out = append(out, view)
 	}
 	return out, nil
+}
+
+// handleOfflinePage är fallback-sidan som tjänstearbetaren visar när
+// en sida inte kan nås (offline-läget). Publik – ingen inloggning.
+func (s *Server) handleOfflinePage(w http.ResponseWriter, r *http.Request) {
+	s.render(w, http.StatusOK, "offline", Page{
+		Title: "Offline",
+		Data:  map[string]any{"Page": "offline"},
+	})
 }
 
 func (s *Server) handleHome(w http.ResponseWriter, r *http.Request, session *sess) {

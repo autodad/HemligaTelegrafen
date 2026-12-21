@@ -6,6 +6,7 @@ import { AlphabetPanel } from './alphabet.js';
 import { attachMeter } from './meter.js';
 import { playSequence } from './playback.js';
 import { toast, celebrate, stars, shake, flash } from './fx.js';
+import { queueResult } from './results-queue.js';
 
 const root = document.querySelector('[data-training]');
 
@@ -81,8 +82,9 @@ export function init(cfg, audio) {
     setTopbarMission(false);
     if (titleEl) titleEl.textContent = 'Träningsuppdrag';
     state = null;
-    // Trädet tillbaka i panelen när uppdraget är över.
+    // Trädet och kodboken tillbaka i panelen när uppdraget är över.
     if (treePanel) { treePanel.classList.remove('hidden'); tree?.refreshCamera?.(); }
+    document.querySelector('[data-alphabet]')?.classList.remove('hidden');
     if (alphabet) { alphabet.setAllEnabled(); alphabet.setGuide(null); }
     refreshFromServer();
   }
@@ -215,9 +217,8 @@ function initMissionFlow(ctx) {
     };
     lastMission = { levelId: level.id, mode };
     titleEl.textContent = `Nivå ${level.id} · ${level.name} — ${mode === 'send' ? 'Skicka' : 'Lyssna'}`;
-    subEl.textContent = mode === 'send'
-      ? '' // förklaringen står kompakt under nyckeln – inget annat behövs
-      : 'Lyssna noga och välj bokstaven du hörde.';
+    // En kort prompt räcker: feedback-raden visar "Din tur!…" / "Lyssna noga…".
+    subEl.textContent = '';
 
     if (mode === 'send') {
       listenTools.classList.add('hidden');
@@ -235,11 +236,19 @@ function initMissionFlow(ctx) {
     setStripMode(mode);
     // Nybörjarvyn: när man ska nyckla bokstäver behövs inget avkodningsträd
     // – det tar för mycket plats så att nyckeln hamnar utanför skärmen.
-    // Kodboken är kvar. I lyssna-läget behövs trädet för avkodningen.
+    // Kodboken är kvar. I lyssna-läget är det tvärtom: trädet behövs som
+    // stöd, men kodboken bara tar plats.
     if (treePanel && document.body.dataset.difficulty === 'nyborjare') {
       treePanel.classList.toggle('hidden', mode === 'send');
       tree?.refreshCamera?.();
     }
+    const alphaPanelEl = document.querySelector('[data-alphabet]');
+    if (alphaPanelEl && document.body.dataset.difficulty === 'nyborjare') {
+      alphaPanelEl.classList.toggle('hidden', mode === 'listen');
+    }
+    // I lyssna-läget är uppgiftsrutan tom (prompten står i feedbackraden)
+    // – göm hela rutan i stället för att visa en tom box.
+    taskArea?.classList.toggle('hidden', mode === 'listen');
     if (tree) tree.reset();
     nextPrompt();
   }
@@ -336,7 +345,8 @@ function initMissionFlow(ctx) {
       renderSlots(slotsEl, state.prompt.length);
       updateGuide();
     } else {
-      targetLabel.textContent = 'Vilken bokstav hörde du?';
+      // Prompten står i feedback-raden ("Din tur! Välj bokstaven du hörde.")
+      targetLabel.textContent = '';
       // Ordet visas ALDRIG i lyssna-läget – då lyssnar man och följer
       // trädet/oscilloskopet i stället.
       if (targetWordEl) targetWordEl.classList.add('hidden');
@@ -461,6 +471,20 @@ function initMissionFlow(ctx) {
     try {
       resp = await postJSON('/api/training/complete', { levelId: level.id, mode, firstTry, total });
     } catch (e) {
+      if (e.network) {
+        // Offline-träning: köa resultatet – det synkas automatiskt när
+        // uppkopplingen är tillbaka (results-queue.js).
+        queueResult({ levelId: level.id, mode, firstTry, total });
+        showSummary(true);
+        document.querySelector('[data-summary-title]').textContent =
+          `Nivå ${level.id} ${mode === 'send' ? '– skicka' : '– lyssna'} klar!`;
+        document.querySelector('[data-summary-stars]').textContent = '···';
+        document.querySelector('[data-summary-note]').textContent =
+          'Uppdraget klart! Resultatet sparas automatiskt när radiorummet är uppkopplat igen.';
+        document.querySelector('[data-summary-badges]').textContent = '';
+        state = null;
+        return;
+      }
       feedbackEl.textContent = 'Kunde inte spara resultatet: ' + e.message;
       return;
     }
