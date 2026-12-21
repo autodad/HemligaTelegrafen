@@ -57,9 +57,14 @@ func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, 
 			}
 		}
 	}
+	// Framstegen räknas per svårighetsgrad – agentens nuvarande spår.
+	difficulty := session.Difficulty
+	if difficulty == "" {
+		difficulty = "nyborjare"
+	}
 	if stars >= 1 {
 		accuracy := req.FirstTry * 100 / total
-		if err := db.UpsertProgress(s.db, session.UserID, int64(level.ID), req.Mode, stars, accuracy); err != nil {
+		if err := db.UpsertProgress(s.db, session.UserID, int64(level.ID), difficulty, req.Mode, stars, accuracy); err != nil {
 			writeJSONError(w, http.StatusInternalServerError, "internt fel")
 			return
 		}
@@ -69,14 +74,28 @@ func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, 
 		if stars == 3 {
 			grant("star_shooter")
 		}
-		if s.levelCompleted(session.UserID, level.ID) {
+		if s.levelCompleted(session.UserID, level.ID, difficulty) {
 			grant("level" + strconv.Itoa(level.ID))
-			if s.allLevelsCompleted(session.UserID) {
+			if s.allLevelsCompleted(session.UserID, difficulty) {
 				grant("master_agent")
 			}
 		}
+		// Miljömärken: bonusnivå 4 är värd att tas om många gånger –
+		// märken vid 10/20/30/40/50 klarade uppdrag (båda lägena tillsammans).
+		if level.ID == 4 {
+			if done, err := db.LevelCompletions(s.db, session.UserID, level.ID, difficulty); err == nil {
+				for _, m := range []struct {
+					n   int
+					key string
+				}{{10, "lvl4_m10"}, {20, "lvl4_m20"}, {30, "lvl4_m30"}, {40, "lvl4_m40"}, {50, "lvl4_m50"}} {
+					if done >= m.n {
+						grant(m.key)
+					}
+				}
+			}
+		}
 	}
-	resp, err := s.buildProgress(session.UserID, newBadges)
+	resp, err := s.buildProgress(session.UserID, difficulty, newBadges)
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, "internt fel")
 		return
@@ -84,14 +103,14 @@ func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, 
 	writeJSON(w, http.StatusOK, map[string]any{"stars": stars, "progress": resp})
 }
 
-func (s *Server) levelCompleted(userID int64, levelID int) bool {
-	send, listen, err := db.LevelStars(s.db, userID, levelID)
+func (s *Server) levelCompleted(userID int64, levelID int, difficulty string) bool {
+	send, listen, err := db.LevelStars(s.db, userID, levelID, difficulty)
 	return err == nil && send >= 1 && listen >= 1
 }
 
-func (s *Server) allLevelsCompleted(userID int64) bool {
+func (s *Server) allLevelsCompleted(userID int64, difficulty string) bool {
 	for _, lvl := range s.morse.Levels {
-		if !s.levelCompleted(userID, lvl.ID) {
+		if !s.levelCompleted(userID, lvl.ID, difficulty) {
 			return false
 		}
 	}

@@ -29,8 +29,8 @@ type progressLevel struct {
 	Unlocked    bool `json:"unlocked"`
 }
 
-func (s *Server) buildProgress(userID int64, newBadges []morse.Badge) (*progressResponse, error) {
-	rows, err := db.GetProgress(s.db, userID)
+func (s *Server) buildProgress(userID int64, difficulty string, newBadges []morse.Badge) (*progressResponse, error) {
+	rows, err := db.GetProgress(s.db, userID, difficulty)
 	if err != nil {
 		return nil, err
 	}
@@ -121,7 +121,7 @@ func (s *Server) handleSetAvatar(w http.ResponseWriter, r *http.Request, session
 }
 
 func (s *Server) handleGetProgress(w http.ResponseWriter, r *http.Request, session *sess) {
-	resp, err := s.buildProgress(session.UserID, nil)
+	resp, err := s.buildProgress(session.UserID, session.Difficulty, nil)
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, "internt fel")
 		return

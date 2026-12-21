@@ -46,6 +46,20 @@ func buildLegacyDB(t *testing.T, path string) {
 		)`,
 		`INSERT INTO users (username, password_hash, difficulty, avatar) VALUES ('gammal', 'hash', 'agent', 'dino_agent')`,
 		`INSERT INTO messages (sender_id, recipient_id, body_text, morse) VALUES (1, 1, 'HEJ', '.... . .---')`,
+		`INSERT INTO users (username, password_hash, difficulty) VALUES ('aspirant', 'hash2', 'aspirant')`,
+		// Gammal level_progress (utan svårighetsgrad) – ska bäras över till
+		// respektive agents NUVARANDE svårighetsgrad av migration 005.
+		`CREATE TABLE level_progress (
+			user_id       INTEGER NOT NULL,
+			level_id      INTEGER NOT NULL,
+			mode          TEXT    NOT NULL,
+			completions   INTEGER NOT NULL DEFAULT 0,
+			best_stars    INTEGER NOT NULL DEFAULT 0,
+			best_accuracy INTEGER NOT NULL DEFAULT 0,
+			updated_at    TEXT    NOT NULL DEFAULT (datetime('now')),
+			PRIMARY KEY (user_id, level_id, mode)
+		)`,
+		`INSERT INTO level_progress (user_id, level_id, mode, completions, best_stars) VALUES (1, 2, 'send', 3, 2), (2, 1, 'listen', 7, 3)`,
 	}
 	for _, s := range stmts {
 		if _, err := handle.Exec(s); err != nil {
@@ -78,6 +92,21 @@ func TestMigration004UpgradesLegacyDatabase(t *testing.T) {
 	msgs, err := ListRecentMessages(handle, 10)
 	if err != nil || len(msgs) != 1 || msgs[0].BodyText != "HEJ" {
 		t.Fatalf("gammalt telegram ska vara intakt: %v %+v", err, msgs)
+	}
+
+	// Gammalt framsteg bärs över till agentens nuvarande svårighetsgrad:
+	// "gammal" (agent) behåller sina stjärnor i agent-spåret, "aspirant"
+	// i aspirant-spåret – inget blandas och inget försvinner.
+	rows, err := GetProgress(handle, 1, "agent")
+	if err != nil || len(rows) != 1 || rows[0].LevelID != 2 || rows[0].BestStars != 2 || rows[0].Completions != 3 {
+		t.Fatalf("gammal agents framsteg ska ligga i agent-spåret: %v %+v", err, rows)
+	}
+	rows, err = GetProgress(handle, 2, "aspirant")
+	if err != nil || len(rows) != 1 || rows[0].LevelID != 1 || rows[0].BestStars != 3 || rows[0].Completions != 7 {
+		t.Fatalf("aspirantens framsteg ska ligga i aspirant-spåret: %v %+v", err, rows)
+	}
+	if n, _ := LevelCompletions(handle, 1, 2, "agent"); n != 3 {
+		t.Errorf("körningar ska följa med: %d", n)
 	}
 
 	// Nya kolumner och tabeller finns.
@@ -158,8 +187,8 @@ func TestMigrationsAreIdempotent(t *testing.T) {
 	if err := handle2.QueryRow(`SELECT COUNT(*) FROM schema_migrations`).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
-	if n != 4 {
-		t.Errorf("fyra migreringar ska vara registrerade, fick %d", n)
+	if n != 5 {
+		t.Errorf("fem migreringar ska vara registrerade, fick %d", n)
 	}
 	u, err := GetUserByID(handle2, id)
 	if err != nil || u.Difficulty != "agent" {

@@ -93,13 +93,13 @@ func TestProgressAndBadges(t *testing.T) {
 	defer cleanup()
 
 	id, _ := CreateUser(handle, "agent1", "hash")
-	if err := UpsertProgress(handle, id, 1, "send", 2, 40); err != nil {
+	if err := UpsertProgress(handle, id, 1, "nyborjare", "send", 2, 40); err != nil {
 		t.Fatal(err)
 	}
-	if err := UpsertProgress(handle, id, 1, "send", 3, 100); err != nil {
+	if err := UpsertProgress(handle, id, 1, "nyborjare", "send", 3, 100); err != nil {
 		t.Fatal(err)
 	}
-	rows, err := GetProgress(handle, id)
+	rows, err := GetProgress(handle, id, "nyborjare")
 	if err != nil || len(rows) != 1 {
 		t.Fatalf("progress: %v %v", err, rows)
 	}
@@ -107,9 +107,24 @@ func TestProgressAndBadges(t *testing.T) {
 	if r.Completions != 2 || r.BestStars != 3 || r.BestAccuracy != 100 {
 		t.Fatalf("upsert: %+v", r)
 	}
-	send, listen, err := LevelStars(handle, id, 1)
+	send, listen, err := LevelStars(handle, id, 1, "nyborjare")
 	if err != nil || send != 3 || listen != 0 {
 		t.Fatalf("LevelStars: %d %d %v", send, listen, err)
+	}
+
+	// Framsteg räknas per svårighetsgrad: agent-spåret är otestat.
+	agentRows, err := GetProgress(handle, id, "agent")
+	if err != nil || len(agentRows) != 0 {
+		t.Fatalf("agent-spåret ska vara tomt: %v %v", err, agentRows)
+	}
+	if err := UpsertProgress(handle, id, 1, "agent", "send", 3, 100); err != nil {
+		t.Fatal(err)
+	}
+	if n, _ := LevelCompletions(handle, id, 1, "nyborjare"); n != 2 {
+		t.Errorf("nyborjare-körningar: %d", n)
+	}
+	if n, _ := LevelCompletions(handle, id, 1, "agent"); n != 1 {
+		t.Errorf("agent-körningar: %d", n)
 	}
 
 	new1, err := GrantBadge(handle, id, "first_contact")

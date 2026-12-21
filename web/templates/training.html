@@ -31,8 +31,8 @@
           <h2 class="font-semibold text-brass-300">{{.Name}}</h2>
           <p class="text-xs text-stone-400">{{.Desc}}</p>
           <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
-            <span>Sänd <span class="stars text-phosphor" data-level-stars-send>{{stars .SendStars}}</span></span>
-            <span>Lyssna <span class="stars text-phosphor" data-level-stars-listen>{{stars .ListenStars}}</span></span>
+            <span>Sänd <span class="stars stars-diff-{{$.Difficulty}}" data-level-stars-send>{{stars .SendStars}}</span></span>
+            <span>Lyssna <span class="stars stars-diff-{{$.Difficulty}}" data-level-stars-listen>{{stars .ListenStars}}</span></span>
           </p>
         </div>
         <div class="flex shrink-0 items-center gap-2">

@@ -149,9 +149,10 @@ func (s *Server) Routes() http.Handler {
 
 // sess är den inloggade agenten för ett anrop.
 type sess struct {
-	UserID   int64
-	Username string
-	CSRF     string
+	UserID     int64
+	Username   string
+	Difficulty string
+	CSRF       string
 }
 
 const (

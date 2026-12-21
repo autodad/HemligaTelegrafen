@@ -8,14 +8,14 @@ type PublicConfig struct {
 		Letters      []Letter `json:"letters"`
 		ExtraEnabled bool     `json:"extraEnabled"`
 	} `json:"alphabet"`
-	Tree    *TreeNode               `json:"tree"`
-	Timing  TimingSet               `json:"timing"`
-	Levels  []Level                 `json:"levels"`
-	Mission MissionConfig           `json:"mission"`
-	Ranks   []Rank                  `json:"ranks"`
-	Badges  []Badge                 `json:"badges"`
-	Limits  Limits                  `json:"limits"`
-	Chat    map[string]string       `json:"chat"`
+	Tree    *TreeNode         `json:"tree"`
+	Timing  TimingSet         `json:"timing"`
+	Levels  []Level           `json:"levels"`
+	Mission MissionConfig     `json:"mission"`
+	Ranks   []Rank            `json:"ranks"`
+	Badges  []Badge           `json:"badges"`
+	Limits  Limits            `json:"limits"`
+	Chat    map[string]string `json:"chat"`
 }
 
 type TimingSet struct {

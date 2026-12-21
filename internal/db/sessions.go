@@ -7,10 +7,12 @@ import (
 )
 
 // Session innehåller det minimum servern behöver: ingen IP, ingen
-// user-agent – bara vem inloggningen gäller och en CSRF-token.
+// user-agent – bara vem inloggningen gäller, en CSRF-token och vilken
+// svårighetsgrad agenten har (framstegen räknas per svårighetsgrad).
 type Session struct {
 	UserID     int64
 	Username   string
+	Difficulty string
 	CSRF       string
 	ExpiresUTC time.Time
 }
@@ -26,10 +28,10 @@ func GetSession(database *sql.DB, tokenHash []byte) (*Session, error) {
 	var s Session
 	var expires string
 	err := database.QueryRow(`
-		SELECT s.user_id, u.username, s.csrf_token, s.expires_at
+		SELECT s.user_id, u.username, u.difficulty, s.csrf_token, s.expires_at
 		FROM sessions s JOIN users u ON u.id = s.user_id
 		WHERE s.token_hash = ?`, tokenHash).
-		Scan(&s.UserID, &s.Username, &s.CSRF, &expires)
+		Scan(&s.UserID, &s.Username, &s.Difficulty, &s.CSRF, &expires)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}

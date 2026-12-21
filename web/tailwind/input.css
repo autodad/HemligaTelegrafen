@@ -457,3 +457,11 @@
   }
   .tree-camera { transition: none !important; }
 }
+
+/* Stjärnornas färger per svårighetsgrad (uppdragskartan + träningskort):
+   Nybörjare = fosforgrön, Aspirant = mässingsguld, Agent/Spökjägare = röd.
+   Klassenamnet byggs dynamiskt i templates (stars-diff-{{svårighetsgrad}}),
+   så dessa regler ligger UTANFÖR @layer och ska alltid följa med. */
+.stars-diff-nyborjare { color: #8ef58a; }
+.stars-diff-aspirant { color: #f0d19a; }
+.stars-diff-agent { color: #f87171; }

@@ -1,9 +1,9 @@
 {{define "maprow"}}
 <span class="font-semibold text-brass-300">Nivå {{.ID}} · {{.Name}}</span>
 <span class="text-xs text-stone-400">{{.NewLetters}}</span>
-<span class="ml-auto flex items-center gap-3 text-sm" title="Bästa resultat">
-  <span class="text-stone-400 text-xs">Sänd <span class="stars text-phosphor">{{stars .SendStars}}</span></span>
-  <span class="text-stone-400 text-xs">Lyssna <span class="stars text-phosphor">{{stars .ListenStars}}</span></span>
+<span class="ml-auto flex items-center gap-3 text-sm" title="Bästa resultat (i din nuvarande svårighetsgrad)">
+  <span class="text-stone-400 text-xs">Sänd <span class="stars stars-diff-{{.Difficulty}}" data-level-stars-send>{{stars .SendStars}}</span></span>
+  <span class="text-stone-400 text-xs">Lyssna <span class="stars stars-diff-{{.Difficulty}}" data-level-stars-listen>{{stars .ListenStars}}</span></span>
 </span>
 {{if .Locked}}<span class="chip chip-locked">Låst</span>{{else}}<span class="map-go" aria-hidden="true">→</span>{{end}}
 {{end}}
@@ -87,6 +87,7 @@
 
     <div class="panel p-5">
       <h2 class="panel-title">Uppdragskartan</h2>
+      <p class="hint">Stjärnorna räknas separat för varje svårighetsgrad – i din nuvarande svårighetsgrad visas dess egna stjärnor, i sin egen färg (Nybörjare = grön, Aspirant = guld, {{index .Data.DiffNames "agent"}} = röd).</p>
       <ul class="space-y-2">
         {{range .Data.Levels}}
         <li>

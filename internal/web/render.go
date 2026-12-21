@@ -55,7 +55,8 @@ func (s *Server) userData(title, page string, session *sess) (Page, error) {
 	if err != nil {
 		return Page{}, err
 	}
-	completed, err := s.completedLevelCount(session.UserID)
+	// completed räknas i agentens nuvarande svårighetsgrad (per spår).
+	completed, err := s.completedLevelCount(session.UserID, session.Difficulty)
 	if err != nil {
 		return Page{}, err
 	}
@@ -71,9 +72,10 @@ func (s *Server) userData(title, page string, session *sess) (Page, error) {
 	}, nil
 }
 
-// completedLevelCount räknar nivåer som är klara i båda lägena (stjärna ≥ 1).
-func (s *Server) completedLevelCount(userID int64) (int, error) {
-	rows, err := db.GetProgress(s.db, userID)
+// completedLevelCount räknar nivåer som är klara i båda lägena (stjärna ≥ 1)
+// i den angivna svårighetsgraden – graden och kartan räknas per spår.
+func (s *Server) completedLevelCount(userID int64, difficulty string) (int, error) {
+	rows, err := db.GetProgress(s.db, userID, difficulty)
 	if err != nil {
 		return 0, err
 	}

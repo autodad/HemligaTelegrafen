@@ -19,10 +19,13 @@ type levelView struct {
 	SendStars   int
 	ListenStars int
 	Locked      bool
+	// Difficulty följer med i varje rad så att sub-templaten (maprow)
+	// kan färga stjärnorna efter aktuell svårighetsgrad.
+	Difficulty string
 }
 
-func (s *Server) levelViews(userID int64) ([]levelView, error) {
-	rows, err := db.GetProgress(s.db, userID)
+func (s *Server) levelViews(userID int64, difficulty string) ([]levelView, error) {
+	rows, err := db.GetProgress(s.db, userID, difficulty)
 	if err != nil {
 		return nil, err
 	}
@@ -31,7 +34,8 @@ func (s *Server) levelViews(userID int64) ([]levelView, error) {
 	prevDone := true
 	for _, lvl := range levels {
 		view := levelView{ID: lvl.ID, Name: lvl.Name, Desc: lvl.Desc,
-			Letters: strings.Join(lvl.Letters, " "), NewLetters: strings.Join(lvl.NewLetters, " ")}
+			Letters: strings.Join(lvl.Letters, " "), NewLetters: strings.Join(lvl.NewLetters, " "),
+			Difficulty: difficulty}
 		for _, r := range rows {
 			if r.LevelID != lvl.ID {
 				continue
@@ -58,13 +62,50 @@ func (s *Server) handleOfflinePage(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// avatarGroup returnerar avatar-gruppen ur en avatar-nyckel:
+// "dino_agent" -> "agent", "flicka_detektiv" -> "detektiv" osv.
+// Tomt/okänt -> "agent" (defaultgruppen).
+func avatarGroup(avatar string) string {
+	if i := strings.LastIndex(avatar, "_"); i >= 0 && i+1 < len(avatar) {
+		return avatar[i+1:]
+	}
+	return "agent"
+}
+
+// agentDifficultyNames: den svåraste svårighetsgraden ("agent"-nyckeln)
+// heter olika beroende på vilken avatar-grupp agenten valt – så att
+// spökjägare-avataren spelar som "Spökjägare" och spionen som "Spion".
+var agentDifficultyNames = map[string]string{
+	"agent":    "Agent",
+	"detektiv": "Detektiv",
+	"ghost":    "Spökjägare",
+	"spion":    "Spion",
+}
+
+// difficultyName ger visningsnamnet för en svårighetsgrad.
+func difficultyName(key, avatar string) string {
+	if key == "agent" {
+		if name := agentDifficultyNames[avatarGroup(avatar)]; name != "" {
+			return name
+		}
+	}
+	switch key {
+	case "nyborjare":
+		return "Nybörjare"
+	case "aspirant":
+		return "Aspirant"
+	default:
+		return "Agent"
+	}
+}
+
 func (s *Server) handleHome(w http.ResponseWriter, r *http.Request, session *sess) {
 	page, err := s.userData("Hem", "home", session)
 	if err != nil {
 		http.Error(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
-	levels, err := s.levelViews(session.UserID)
+	levels, err := s.levelViews(session.UserID, session.Difficulty)
 	if err != nil {
 		http.Error(w, "internt fel", http.StatusInternalServerError)
 		return
@@ -86,17 +127,27 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request, session *ses
 	for _, b := range s.morse.Badges {
 		badgesView = append(badgesView, badgeView{Badge: b, Earned: earned[b.Key]})
 	}
-	completed, err := s.completedLevelCount(session.UserID)
+	completed, err := s.completedLevelCount(session.UserID, session.Difficulty)
 	if err != nil {
 		http.Error(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
-	type diffOption struct{ Key, Name, Desc string }
-	page.Data["Difficulties"] = []diffOption{
-		{"nyborjare", "Nybörjare", "Fusk-lappen är alltid framme, med ordet du ska nyckla eller lyssna på."},
-		{"aspirant", "Aspirant", "Fusk-lappen öppnar och stänger du själv."},
-		{"agent", "Agent", "Ingen fusk-lapp – för riktiga proffs."},
+	// Svårighetsgradernas namn: det svåraste spåret namnges efter
+	// avatar-gruppen (Agent/Detektiv/Spökjägare/Spion).
+	diffNames := map[string]string{
+		"nyborjare": difficultyName("nyborjare", page.User.Avatar),
+		"aspirant":  difficultyName("aspirant", page.User.Avatar),
+		"agent":     difficultyName("agent", page.User.Avatar),
 	}
+	type diffOption struct{ Key, Name, Desc string }
+	// Svårighetsgradernas namn: det svåraste spåret namnges efter
+	// avatar-gruppen (Agent/Detektiv/Spökjägare/Spion).
+	page.Data["Difficulties"] = []diffOption{
+		{"nyborjare", diffNames["nyborjare"], "Fusk-lappen är alltid framme, med ordet du ska nyckla eller lyssna på."},
+		{"aspirant", diffNames["aspirant"], "Fusk-lappen öppnar och stänger du själv."},
+		{"agent", diffNames["agent"], "Ingen fusk-lapp – för riktiga proffs."},
+	}
+	page.Data["DiffNames"] = diffNames
 	page.Data["Avatars"] = db.ValidAvatars
 	page.Data["Levels"] = levels
 	page.Data["Badges"] = badgesView
@@ -110,7 +161,7 @@ func (s *Server) handleTraining(w http.ResponseWriter, r *http.Request, session 
 		http.Error(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
-	levels, err := s.levelViews(session.UserID)
+	levels, err := s.levelViews(session.UserID, session.Difficulty)
 	if err != nil {
 		http.Error(w, "internt fel", http.StatusInternalServerError)
 		return

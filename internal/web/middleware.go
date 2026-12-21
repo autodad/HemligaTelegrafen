@@ -21,7 +21,11 @@ func (s *Server) sessionFromRequest(r *http.Request) *sess {
 	if err != nil {
 		return nil
 	}
-	return &sess{UserID: row.UserID, Username: row.Username, CSRF: row.CSRF}
+	diff := row.Difficulty
+	if diff == "" {
+		diff = "nyborjare"
+	}
+	return &sess{UserID: row.UserID, Username: row.Username, Difficulty: diff, CSRF: row.CSRF}
 }
 
 // pageGuard skyddar en HTML-sida: oinloggad skickas till /login.

@@ -42,4 +42,11 @@ var Badges = []Badge{
 	{"level3", "Ordknäckare", "Klara nivå 3 – Kodknäckaren."},
 	{"level4", "Mästeragent", "Klara bonusnivå 4."},
 	{"master_agent", "Telegraflegend", "Klara alla nivåer i båda lägena."},
+	// Miljömärken för nivå 4 (Mästeragenten) – bonusnivån som är värd att
+	// tas om flera gånger. Räknas per svårighetsgrad (båda lägena tillsammans).
+	{"lvl4_m10", "Mästeragent ×10", "Gör bonusnivå 4 tio gånger."},
+	{"lvl4_m20", "Mästeragent ×20", "Gör bonusnivå 4 tjugo gånger."},
+	{"lvl4_m30", "Mästeragent ×30", "Gör bonusnivå 4 trettio gånger."},
+	{"lvl4_m40", "Mästeragent ×40", "Gör bonusnivå 4 fyrtio gånger."},
+	{"lvl4_m50", "Mästeragent ×50", "Gör bonusnivå 4 femtio gånger."},
 }

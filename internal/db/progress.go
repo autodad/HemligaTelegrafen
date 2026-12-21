@@ -11,24 +11,25 @@ type ProgressRow struct {
 	BestAccuracy int
 }
 
-// UpsertProgress registrerar ett klarat uppdrag och behåller bästa resultatet.
-func UpsertProgress(database *sql.DB, userID, levelID int64, mode string, stars, accuracy int) error {
+// UpsertProgress registrerar ett klarat uppdrag (per svårighetsgrad) och
+// behåller bästa resultatet.
+func UpsertProgress(database *sql.DB, userID, levelID int64, difficulty, mode string, stars, accuracy int) error {
 	_, err := database.Exec(`
-		INSERT INTO level_progress (user_id, level_id, mode, completions, best_stars, best_accuracy, updated_at)
-		VALUES (?, ?, ?, 1, ?, ?, datetime('now'))
-		ON CONFLICT (user_id, level_id, mode) DO UPDATE SET
+		INSERT INTO level_progress (user_id, difficulty, level_id, mode, completions, best_stars, best_accuracy, updated_at)
+		VALUES (?, ?, ?, ?, 1, ?, ?, datetime('now'))
+		ON CONFLICT (user_id, difficulty, level_id, mode) DO UPDATE SET
 			completions   = level_progress.completions + 1,
 			best_stars    = max(level_progress.best_stars, excluded.best_stars),
 			best_accuracy = max(level_progress.best_accuracy, excluded.best_accuracy),
 			updated_at    = datetime('now')`,
-		userID, levelID, mode, stars, accuracy)
+		userID, difficulty, levelID, mode, stars, accuracy)
 	return err
 }
 
-func GetProgress(database *sql.DB, userID int64) ([]ProgressRow, error) {
+func GetProgress(database *sql.DB, userID int64, difficulty string) ([]ProgressRow, error) {
 	rows, err := database.Query(`
 		SELECT level_id, mode, completions, best_stars, best_accuracy
-		FROM level_progress WHERE user_id = ? ORDER BY level_id, mode`, userID)
+		FROM level_progress WHERE user_id = ? AND difficulty = ? ORDER BY level_id, mode`, userID, difficulty)
 	if err != nil {
 		return nil, err
 	}
@@ -71,9 +72,10 @@ func GetBadges(database *sql.DB, userID int64) ([]string, error) {
 	return out, rows.Err()
 }
 
-// LevelStars returnerar bästa stjärnor per läge för en nivå (0 om otestad).
-func LevelStars(database *sql.DB, userID int64, levelID int) (send, listen int, err error) {
-	rows, err := database.Query(`SELECT mode, best_stars FROM level_progress WHERE user_id = ? AND level_id = ?`, userID, levelID)
+// LevelStars returnerar bästa stjärnor per läge för en nivå (0 om otestad),
+// räknat i den angivna svårighetsgraden.
+func LevelStars(database *sql.DB, userID int64, levelID int, difficulty string) (send, listen int, err error) {
+	rows, err := database.Query(`SELECT mode, best_stars FROM level_progress WHERE user_id = ? AND level_id = ? AND difficulty = ?`, userID, levelID, difficulty)
 	if err != nil {
 		return 0, 0, err
 	}
@@ -91,4 +93,13 @@ func LevelStars(database *sql.DB, userID int64, levelID int) (send, listen int, 
 		}
 	}
 	return send, listen, rows.Err()
+}
+
+// LevelCompletions räknar hur många gånger en nivå klarats (båda lägena
+// summerade) i en svårighetsgrad – grunden för miljömärkena på nivå 4.
+func LevelCompletions(database *sql.DB, userID int64, levelID int, difficulty string) (int, error) {
+	var n int
+	err := database.QueryRow(`SELECT COALESCE(SUM(completions), 0) FROM level_progress
+		WHERE user_id = ? AND level_id = ? AND difficulty = ?`, userID, levelID, difficulty).Scan(&n)
+	return n, err
 }
