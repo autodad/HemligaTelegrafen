@@ -301,7 +301,7 @@
   .slot-ok { @apply border-phosphor bg-phosphor-dim/30; }
   .slot-bad { @apply border-red-500 text-red-300; }
   .slot-word { @apply inline-flex flex-wrap justify-center gap-2; }
-  /* Meningar (nivå 6): mindre rutor, tätt inom ordet och luft mellan orden. */
+  /* Meningar (nivå 7): mindre rutor, tätt inom ordet och luft mellan orden. */
   .slots-sentence .slot-word { @apply mx-1; gap: 2px; }
   .slots-sentence .slot { @apply h-8 w-6 rounded border text-lg sm:h-10 sm:w-8 sm:text-2xl; }
   .phos-box.target-sentence { @apply text-lg leading-snug sm:text-xl; }

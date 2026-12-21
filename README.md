@@ -14,8 +14,8 @@ med retro-känsla av militärradio och hemliga agenter. Helt självhostat:
   *Hela trädet*, *Sista noden*, *Proffs* (gömt).
 - **Kodboken** – rutnät med bokstav + morse som pulserar som guidning och
   spelar upp bokstäverns mönster vid klick.
-- **Träningsuppdrag** – 6 nivåer som introducerar bokstäver stegvis
-  (E/T → I/M → A,N,S,O,L → R,K,D,U → resten av A–Z → korta meningar), först *skicka* (guidat) sedan
+- **Träningsuppdrag** – 7 nivåer som introducerar bokstäver stegvis
+  (E/T → I/M → A,N,S,O,L → R,K,D,U → B,F,G,H,J,P,V → C,Q,W,X,Y,Z → korta meningar), först *skicka* (guidat) sedan
   *lyssna & avkoda*, med Farnsworth-timing och ökande tempo.
   Stjärnor (0–3), agentgrader (*Rekryt → Spanare → Kodknäckare →
   Mästertelegrafist*) och märken sparas i SQLite.
@@ -139,7 +139,7 @@ befintlig `telegrafen.db` är säkra och bevarar all data.
 ## Ordlistor
 
 Träningens ord och meningar ligger i tabellen `wordlists` (`language`,
-`level`, `text`, `kind`, `enabled`). Svenska (`sv`) läggs in av migrering 006.
+`level`, `text`, `kind`, `enabled`). Svenska (`sv`) läggs in av migrering 006 och 007.
 Nya ord eller språk läggs till i en **ny** numrerad migrering i
 `internal/db/migrations/`; `go test ./internal/db` kontrollerar att varje
 svenskt ord bara använder nivåns bokstäver. Ett enskilt ord stängs av med

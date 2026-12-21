@@ -60,6 +60,12 @@ func buildLegacyDB(t *testing.T, path string) {
 			PRIMARY KEY (user_id, level_id, mode)
 		)`,
 		`INSERT INTO level_progress (user_id, level_id, mode, completions, best_stars) VALUES (1, 2, 'send', 3, 2), (2, 1, 'listen', 7, 3)`,
+		`CREATE TABLE badges (
+			user_id   INTEGER NOT NULL,
+			badge_key TEXT    NOT NULL,
+			earned_at TEXT    NOT NULL DEFAULT (datetime('now')),
+			PRIMARY KEY (user_id, badge_key)
+		)`,
 	}
 	for _, s := range stmts {
 		if _, err := handle.Exec(s); err != nil {
@@ -187,8 +193,8 @@ func TestMigrationsAreIdempotent(t *testing.T) {
 	if err := handle2.QueryRow(`SELECT COUNT(*) FROM schema_migrations`).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
-	if n != 6 {
-		t.Errorf("sex migreringar ska vara registrerade, fick %d", n)
+	if n != 7 {
+		t.Errorf("sju migreringar ska vara registrerade, fick %d", n)
 	}
 	u, err := GetUserByID(handle2, id)
 	if err != nil || u.Difficulty != "agent" {
@@ -197,5 +203,48 @@ func TestMigrationsAreIdempotent(t *testing.T) {
 	words, _ := FilterWords(handle2)
 	if len(words) < 10 {
 		t.Errorf("startlistan ska inte dubbleras eller tappas, fick %d ord", len(words))
+	}
+}
+
+// TestMigration007KeepsProgress: stjärnor och märken från gamla nivå 5
+// (hela alfabetet) och 6 (meningar) ska följa med när nivån delas.
+func TestMigration007KeepsProgress(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "split.db")
+	handle, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := CreateUser(handle, "agent1", "hash")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for level, stars := range map[int64]int{4: 3, 5: 2, 6: 1} {
+		if err := UpsertProgress(handle, id, level, "aspirant", "send", stars, 80); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, key := range []string{"level4", "level5", "level6"} {
+		if _, err := GrantBadge(handle, id, key); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Låtsas att databasen står kvar på 006 och öppna den igen.
+	if _, err := handle.Exec(`DELETE FROM schema_migrations WHERE name LIKE '007%'`); err != nil {
+		t.Fatal(err)
+	}
+	handle.Close()
+	if handle, err = Open(path); err != nil {
+		t.Fatal(err)
+	}
+	defer handle.Close()
+
+	for level, want := range map[int]int{4: 3, 5: 2, 6: 2, 7: 1} {
+		if got, _, err := LevelStars(handle, id, level, "aspirant"); err != nil || got != want {
+			t.Errorf("nivå %d: %d stjärnor (%v), vill ha %d", level, got, err, want)
+		}
+	}
+	badges, _ := GetBadges(handle, id)
+	if len(badges) != 4 {
+		t.Errorf("märken = %v, vill ha level4–level7", badges)
 	}
 }

@@ -73,20 +73,29 @@ func Levels() []Level {
 			Listen:     "level4", Keyer: "level4", Requires: 3,
 		},
 		{
-			ID: 5, Name: "Hela alfabetet",
-			Desc:       "Resten av bokstäverna – nu kan du sända vilka ord som helst.",
-			NewLetters: []string{"B", "C", "F", "G", "H", "J", "P", "Q", "V", "W", "X", "Y", "Z"},
-			Letters:    allLetters(),
-			Prompts:    5,
-			Listen:     "level5", Keyer: "level5", Requires: 4,
+			ID: 5, Name: "Signalspanaren",
+			Desc:       "Sju nya signaler – och massor av nya ord.",
+			NewLetters: []string{"B", "F", "G", "H", "J", "P", "V"},
+			Letters: []string{"E", "T", "I", "M", "A", "N", "S", "O", "L", "R", "K", "D", "U",
+				"B", "F", "G", "H", "J", "P", "V"},
+			Prompts: 5,
+			Listen:  "level5", Keyer: "level5", Requires: 4,
 		},
 		{
-			ID: 6, Name: "Korta meningar",
+			ID: 6, Name: "Hela alfabetet",
+			Desc:       "De sista, kluriga bokstäverna – nu kan du sända vilka ord som helst.",
+			NewLetters: []string{"C", "Q", "W", "X", "Y", "Z"},
+			Letters:    allLetters(),
+			Prompts:    5,
+			Listen:     "level6", Keyer: "level6", Requires: 5,
+		},
+		{
+			ID: 7, Name: "Korta meningar",
 			Desc:    "Sänd och avkoda hela hemliga meddelanden.",
 			Letters: allLetters(),
 			// En mening är lång – tre räcker för ett uppdrag.
 			Prompts: 3,
-			Listen:  "level6", Keyer: "level6", Requires: 5,
+			Listen:  "level7", Keyer: "level7", Requires: 6,
 		},
 	}
 }

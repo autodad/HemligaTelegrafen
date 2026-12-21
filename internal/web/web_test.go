@@ -334,7 +334,7 @@ func TestTrainingCompleteAndBadges(t *testing.T) {
 }
 
 // TestSentenceMission: meningsnivån har tre uppgifter per uppdrag,
-// låses upp av nivå 5 och ger sitt eget märke.
+// låses upp av nivå 6 och ger sitt eget märke.
 func TestSentenceMission(t *testing.T) {
 	s, database := newServer(t)
 	seedAgents(t, database)
@@ -346,34 +346,34 @@ func TestSentenceMission(t *testing.T) {
 		return c.postJSON(t, "/api/training/complete",
 			map[string]any{"levelId": level, "mode": mode, "firstTry": firstTry, "total": total}, csrf)
 	}
-	unlocked6 := func(resp map[string]any) bool {
+	unlocked7 := func(resp map[string]any) bool {
 		levels := resp["progress"].(map[string]any)["levels"].([]any)
-		return levels[5].(map[string]any)["unlocked"].(bool)
+		return levels[6].(map[string]any)["unlocked"].(bool)
 	}
 	var resp map[string]any
-	for level := 1; level <= 5; level++ {
+	for level := 1; level <= 6; level++ {
 		_, resp = complete(level, "send", 5, 5)
-		if unlocked6(resp) {
-			t.Fatalf("nivå 6 ska vara låst innan nivå %d är klar", level)
+		if unlocked7(resp) {
+			t.Fatalf("nivå 7 ska vara låst innan nivå %d är klar", level)
 		}
 		_, resp = complete(level, "listen", 5, 5)
 	}
-	if !unlocked6(resp) {
-		t.Fatal("nivå 6 ska låsas upp av nivå 5")
+	if !unlocked7(resp) {
+		t.Fatal("nivå 7 ska låsas upp av nivå 6")
 	}
-	if code, _ := complete(6, "send", 5, 5); code != http.StatusBadRequest {
+	if code, _ := complete(7, "send", 5, 5); code != http.StatusBadRequest {
 		t.Errorf("fel antal uppgifter ska ge 400, fick %d", code)
 	}
-	if code, resp := complete(6, "send", 1, 3); code != http.StatusOK || resp["stars"].(float64) != 1 {
+	if code, resp := complete(7, "send", 1, 3); code != http.StatusOK || resp["stars"].(float64) != 1 {
 		t.Errorf("1/3 ska ge en stjärna: %d %v", code, resp)
 	}
-	_, resp = complete(6, "listen", 3, 3)
+	_, resp = complete(7, "listen", 3, 3)
 	got := map[string]bool{}
 	for _, b := range resp["progress"].(map[string]any)["newBadges"].([]any) {
 		got[b.(map[string]any)["key"].(string)] = true
 	}
-	if !got["level6"] || !got["master_agent"] {
-		t.Errorf("klar nivå 6 ska ge level6 och master_agent: %v", got)
+	if !got["level7"] || !got["master_agent"] {
+		t.Errorf("klar nivå 7 ska ge level7 och master_agent: %v", got)
 	}
 }
 
@@ -850,8 +850,8 @@ func TestConfigAndSecurityHeaders(t *testing.T) {
 		t.Fatalf("config är inte giltig JSON: %v", err)
 	}
 	levels := cfg["levels"].([]any)
-	if len(levels) != 6 {
-		t.Errorf("6 nivåer i konfigen, fick %d", len(levels))
+	if len(levels) != 7 {
+		t.Errorf("7 nivåer i konfigen, fick %d", len(levels))
 	}
 	for _, l := range levels {
 		lvl := l.(map[string]any)

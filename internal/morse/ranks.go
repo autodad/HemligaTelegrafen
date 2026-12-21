@@ -41,8 +41,9 @@ var Badges = []Badge{
 	{"level2", "Dubbelmorse", "Klara nivå 2 – Fyra tecken."},
 	{"level3", "Ordknäckare", "Klara nivå 3 – Kodknäckaren."},
 	{"level4", "Mästeragent", "Klara bonusnivå 4."},
-	{"level5", "Alfabetsmästare", "Klara nivå 5 – Hela alfabetet."},
-	{"level6", "Meningsmästare", "Klara nivå 6 – Korta meningar."},
+	{"level5", "Signalspanare", "Klara nivå 5 – Signalspanaren."},
+	{"level6", "Alfabetsmästare", "Klara nivå 6 – Hela alfabetet."},
+	{"level7", "Meningsmästare", "Klara nivå 7 – Korta meningar."},
 	{"master_agent", "Telegraflegend", "Klara alla nivåer i båda lägena."},
 	// Miljömärken för nivå 4 (Mästeragenten) – bonusnivån som är värd att
 	// tas om flera gånger. Räknas per svårighetsgrad (båda lägena tillsammans).

@@ -318,7 +318,7 @@ function initMissionFlow(ctx) {
     if (s) { s.textContent = ch; s.classList.add(ok ? 'slot-ok' : 'slot-bad'); }
   }
 
-  // ---- Meningar (nivå 6) ----
+  // ---- Meningar (nivå 7) ----
   // slotIndex pekar in i prompten, där orden skiljs av mellanslag. Barnet
   // behöver aldrig sända mellanslaget: det hoppas över av sig självt, så
   // pausen mellan orden får vara hur kort eller lång som helst.

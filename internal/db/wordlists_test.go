@@ -15,7 +15,7 @@ func TestSeededWordsUseOnlyLevelLetters(t *testing.T) {
 	defer cleanup()
 
 	// Minsta/största antal rader per nivå.
-	want := map[int][2]int{1: {8, 20}, 2: {8, 30}, 3: {40, 60}, 4: {50, 80}, 5: {50, 80}, 6: {25, 40}}
+	want := map[int][2]int{1: {8, 20}, 2: {8, 30}, 3: {40, 60}, 4: {50, 80}, 5: {50, 80}, 6: {50, 80}, 7: {25, 40}}
 	for _, lvl := range morse.Levels() {
 		rows, err := handle.Query(`SELECT text, kind FROM wordlists WHERE language = 'sv' AND level = ?`, lvl.ID)
 		if err != nil {
@@ -32,9 +32,9 @@ func TestSeededWordsUseOnlyLevelLetters(t *testing.T) {
 			n++
 			used += text
 			words := strings.Split(text, " ")
-			if lvl.ID == 6 {
+			if lvl.ID == 7 {
 				if kind != "sentence" || len(words) < 3 || len(words) > 6 {
-					t.Errorf("nivå 6: %q (%s) ska vara en mening på 3–6 ord", text, kind)
+					t.Errorf("nivå 7: %q (%s) ska vara en mening på 3–6 ord", text, kind)
 				}
 			} else if kind != "word" || len(words) != 1 {
 				t.Errorf("nivå %d: %q (%s) ska vara ett ord", lvl.ID, text, kind)
