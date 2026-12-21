@@ -1,0 +1,27 @@
+# Databas och binärer lämnar aldrig datorn
+data/
+*.db
+*.db-shm
+*.db-wal
+bin/
+node_modules/
+dist/
+*.exe
+*.out
+*.test
+
+# Admin-lösenordet för /admin lämnar aldrig datorn
+.env
+
+# SBOM / temp reports
+sbom.json
+
+# OS / Editor
+.DS_Store
+.vscode
+.idea
+
+# AI stuff
+.CLAUDE.md
+.CLINE.md
+.GEMINI.md

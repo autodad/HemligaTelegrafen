@@ -1,0 +1,22 @@
+{{define "content"}}
+<section class="mx-auto mt-10 max-w-md panel p-6">
+  <div class="mb-4 flex items-center gap-3">
+    <span class="lamp lamp-big lamp-on" aria-hidden="true"></span>
+    <h1 class="text-2xl font-bold text-brass-300">Hemliga Telegrafen</h1>
+  </div>
+  <p class="text-sm text-stone-400">Logga in, agent. Ditt agentnamn och lösenord får du av din radiooperatör. Här sparas aldrig något om dig utom ditt agentnamn.</p>
+  {{with .Data.Error}}<p class="mt-3 rounded-lg border border-red-500/40 bg-red-950/40 px-3 py-2 text-sm text-red-300" role="alert">{{.}}</p>{{end}}
+  <form method="post" action="/login" class="mt-4 space-y-3">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="block">
+      <span class="label">Agentnamn</span>
+      <input class="input" name="username" autocomplete="username" required maxlength="20" spellcheck="false" value="{{.Data.Username}}">
+    </label>
+    <label class="block">
+      <span class="label">Lösenord</span>
+      <input class="input" type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn btn-brass w-full" type="submit">Kliva in i radiorummet</button>
+  </form>
+</section>
+{{end}}

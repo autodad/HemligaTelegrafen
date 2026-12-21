@@ -1,0 +1,17 @@
+{{define "drawer"}}
+{{if ne .Difficulty "agent"}}
+<aside data-drawer data-difficulty="{{.Difficulty}}" aria-label="Fusk-lappen"
+       class="{{if eq .Difficulty "nyborjare"}}fusk-inline{{else}}drawer-sheet{{end}}">
+  {{if eq .Difficulty "aspirant"}}
+  <div class="mb-2 flex items-center justify-between">
+    <h2 class="panel-title mb-0">Fusk-lappen</h2>
+    <button type="button" class="btn-icon" data-drawer-close aria-label="Stäng fusk-lappen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  {{end}}
+  {{template "tree_panel" .}}
+  {{template "alphabet_panel" .}}
+</aside>
+{{end}}
+{{end}}

@@ -1,0 +1,21 @@
+{{define "layout"}}<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · Hemliga Telegrafen</title>
+{{with .CSRF}}<meta name="csrf-token" content="{{.}}">{{end}}
+<link rel="icon" href="/static/img/favicon.png" type="image/png">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="min-h-screen bg-olive-950 text-stone-200" data-page="{{index .Data "Page"}}" data-difficulty="{{.Difficulty}}">
+{{if .User}}{{template "nav" .}}{{end}}
+<main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
+{{template "content" .}}
+</main>
+<canvas id="fx-canvas" class="fx-layer" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
+{{end}}

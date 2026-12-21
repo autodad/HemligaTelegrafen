@@ -1,0 +1,11 @@
+{{define "key_button"}}
+<button id="keyer-button" type="button" data-keyer-button-el class="keyer-hit"
+        aria-label="Telegrafnyckel – håll nere för att sända">
+  <img class="keyer-img" src="/static/img/nyckel.png" alt="" draggable="false">
+  <svg class="keyer-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="ring-track" cx="60" cy="60" r="54"></circle>
+    <circle class="ring-progress" data-keyer-ring cx="60" cy="60" r="54"></circle>
+  </svg>
+  <span class="keyer-led" data-keyer-led></span>
+</button>
+{{end}}

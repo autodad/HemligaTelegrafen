@@ -1,0 +1,240 @@
+// browser-smoke.js – automatiserat röktest av Hemliga Telegrafen.
+//
+// Krav: node + playwright-core (npm i playwright-core) och chromium.
+// Servern startas separat, t.ex.:
+//
+//	HT_DB=/tmp/smoke.db HT_ADDR=:18082 ./bin/telegrafen &
+//	agentctl create agent1 / agent2 mot samma databas
+//
+//	Kör: PW1=... PW2=... BASE=http://127.0.0.1:18082 node scripts/browser-smoke.js
+const { chromium } = require('playwright-core');
+
+const BASE = process.env.BASE || 'http://127.0.0.1:18082';
+const results = [];
+function ok(name, cond, extra) {
+  const line = `${cond ? 'PASS' : 'FAIL'} ${name}${extra ? ' :: ' + extra : ''}`;
+  results.push(line);
+  console.log(line);
+}
+
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM || '/usr/bin/chromium-browser',
+    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  });
+
+  const ctxA = await browser.newContext();
+  const ctxB = await browser.newContext();
+  const A = await ctxA.newPage();
+  const B = await ctxB.newPage();
+  A.on('pageerror', e => results.push('PAGEERROR-A ' + e.message));
+  B.on('pageerror', e => results.push('PAGEERROR-B ' + e.message));
+
+  const PW1 = process.env.PW1, PW2 = process.env.PW2;
+
+  async function login(page, user, pw) {
+    await page.goto(BASE + '/login');
+    await page.fill('input[name=username]', user);
+    await page.fill('input[name=password]', pw);
+    await page.click('button[type=submit]');
+    await page.waitForURL('**/hem');
+  }
+
+  await login(A, 'agent1', PW1);
+  await login(B, 'agent2', PW2);
+  ok('inloggning agent1 + agent2', true);
+
+  // Svårighetsgrad: aspirant (fusk-lapp-knapp + stängbar panel) för hela flödet.
+  async function setDifficulty(page, diff) {
+    await page.evaluate(async (diff) => {
+      const csrf = document.querySelector('meta[name="csrf-token"]').content;
+      const res = await fetch('/api/settings/difficulty', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({ difficulty: diff }),
+      });
+      if (!res.ok) throw new Error('difficulty ' + res.status);
+    }, diff);
+  }
+  await setDifficulty(A, 'aspirant');
+  await setDifficulty(B, 'aspirant');
+  ok('svårighetsgrad satt: aspirant', true);
+
+  // --- Radio: knappa in "ET A" och sänd ---
+  await A.goto(BASE + '/radio');
+  await A.waitForSelector('[data-keyer]');
+  const keyer = A.locator('[data-keyer-button-el]');
+  await keyer.click(); // aktiverar AudioContext
+  const audioState = await A.evaluate(() => window.__htAudio ? window.__htAudio.ctx.state : 'saknas');
+  ok('AudioContext running efter klick', audioState === 'running', audioState);
+
+  await A.keyboard.down('Space');
+  await A.waitForTimeout(70);   // kort tryck = prick -> E
+  await A.keyboard.up('Space');
+  await A.waitForTimeout(1900); // auto-låsning ~1,4 s -> bokstaven låses
+  await A.keyboard.down('Space');
+  await A.waitForTimeout(500);  // långt tryck = streck -> T
+  await A.keyboard.up('Space');
+  await A.waitForTimeout(1900);
+  let composed = await A.textContent('[data-compose-text]');
+  ok('nyckel: E + T', composed.trim() === 'ET', JSON.stringify(composed));
+
+  await A.click('[data-insert-space]');
+  // Öppna fusk-lappen och klicka på A i kodboken
+  await A.click('[data-drawer-toggle]');
+  await A.waitForSelector('.drawer-sheet.is-open');
+  await A.click('.alpha-card[data-char="A"]');
+  await A.waitForTimeout(300);
+  composed = await A.textContent('[data-compose-text]');
+  ok('mellanslag + klick på A', composed.trim() === 'ET A', JSON.stringify(composed));
+  await A.click('[data-drawer-close]');
+  await A.waitForTimeout(300);
+
+  const morsePreview = await A.textContent('[data-compose-morse]');
+  ok('morse-förhandsvisning', morsePreview.trim() === '. - / .-', morsePreview.trim());
+
+  await A.selectOption('[data-recipient]', 'agent2');
+  await A.click('[data-send]');
+  await A.waitForTimeout(600);
+  const sentList = await A.textContent('[data-sent-list]');
+  ok('skickat listat', sentList.includes('ET A'), sentList.slice(0, 80));
+
+  // --- Inkorg hos agent2 ---
+  await B.goto(BASE + '/inkorg');
+  ok('oläst-lampa i inkorg', await B.locator('.inbox-new').count() === 1);
+  await B.click('.inbox-item');
+  await B.waitForSelector('[data-telegram]');
+  const morseShown = await B.textContent('[data-morse-display]');
+  ok('morse visas för mottagaren', morseShown.trim() === '. - / .-', morseShown.trim());
+  const noLeak = (await B.content()).indexOf('data-revealed') === -1;
+  ok('ingen klartext-läcka', noLeak);
+
+  const nodeCount = await B.locator('.tree-node').count();
+  ok('träd renderat', nodeCount >= 27, String(nodeCount));
+
+  await B.click('[data-play]');
+  let litNodes = 0;
+  for (let i = 0; i < 20 && litNodes === 0; i++) {
+    await B.waitForTimeout(250);
+    litNodes = await B.locator('.tree-node.is-lit, .tree-node.is-final').count();
+  }
+  ok('träd tänder under uppspelning', litNodes > 0, String(litNodes));
+  const lampOn = await B.evaluate(() => {
+    const el = document.querySelector('[data-morse-display]');
+    return el.classList.contains('is-on');
+  });
+  ok('lampa lyser under uppspelning', lampOn);
+  await B.waitForTimeout(4000);
+
+  await B.fill('[data-guess-input]', 'HELLO');
+  await B.click('[data-guess]');
+  await B.waitForTimeout(400);
+  const feedback = await B.textContent('[data-guess-feedback]');
+  ok('fel gissning hanteras', feedback.length > 0, feedback.trim());
+  await B.fill('[data-guess-input]', 'ET A');
+  await B.click('[data-guess]');
+  await B.waitForTimeout(600);
+  const revealed = await B.textContent('[data-reveal-text]');
+  ok('rätt gissning avslöjar text', revealed.trim() === 'ET A', revealed.trim());
+
+  // --- Träning: lyssna-uppdrag på nivå 1 ---
+  await A.goto(BASE + '/trana');
+  await A.waitForSelector('[data-level-card]');
+  const firstCard = A.locator('[data-level-card][data-level-id="1"]');
+  ok('nivå 1 olåst', await firstCard.getAttribute('data-locked') === '0');
+  await firstCard.locator('[data-start-mission="listen"]').click();
+  await A.waitForSelector('[data-mission]:not(.hidden)');
+  await A.click('[data-play]');
+  await A.waitForTimeout(9000);
+  const finalNodes = await A.locator('.tree-node.is-final').count();
+  ok('avkodningsträdet visar bokstav (sista nod)', finalNodes > 0, String(finalNodes));
+
+  // --- Klarat uppdrag: summering + knappar ---
+  // Hjälpfunktion: läs guidad bokstav ur kodboken och nyckla den.
+  async function keyGuideLetter(page) {
+    const card = page.locator('.alpha-card.is-guide').first();
+    const code = await card.getAttribute('data-code');
+    for (const sym of code) {
+      await page.keyboard.down('Space');
+      await page.waitForTimeout(sym === '.' ? 70 : 420);
+      await page.keyboard.up('Space');
+      await page.waitForTimeout(2300); // paus 2000 ms -> bokstaven låses
+    }
+  }
+  async function completeSendMission(page) {
+    await page.waitForSelector('[data-mission]:not(.hidden)', { timeout: 5000 });
+    // Nyckla tills uppdraget är klart: vänta antingen på nästa guidade
+    // bokstav eller på summeringen (som kan komma emellan).
+    for (let i = 0; i < 40; i++) {
+      const step = await Promise.race([
+        page.waitForSelector('[data-summary]:not(.hidden)', { timeout: 6000 })
+          .then(() => 'summary').catch(() => null),
+        page.waitForSelector('.alpha-card.is-guide', { timeout: 6000, state: 'attached' })
+          .then(() => 'guide').catch(() => null),
+      ]);
+      if (step === 'summary') break;
+      if (step === 'guide') {
+        await keyGuideLetter(page);
+        await page.waitForTimeout(120);
+      }
+    }
+    await page.waitForSelector('[data-summary]:not(.hidden)', { timeout: 20000 });
+  }
+
+  await A.locator('[data-mission-back]').click();
+  await A.waitForTimeout(300);
+  await firstCard.locator('[data-start-mission="send"]').click();
+  await completeSendMission(A);
+  const starsText = await A.textContent('[data-summary-stars]');
+  ok('summering visar stjärnor', starsText.trim().length === 3, starsText.trim());
+
+  // "Till uppgiftslistan" ska tillbaka till listan (rapporterad bugg).
+  await A.click('[data-summary-back]');
+  await A.waitForSelector('[data-level-list]:not(.hidden)', { timeout: 5000 });
+  const missionHidden = await A.locator('[data-mission]').evaluate(el => el.classList.contains('hidden'));
+  ok('Till uppgiftslistan fungerar', missionHidden);
+
+  // "Nytt uppdrag (samma nivå)" ska starta om uppdraget.
+  await firstCard.locator('[data-start-mission="send"]').click();
+  await completeSendMission(A);
+  await A.click('[data-summary-again]');
+  await A.waitForTimeout(600);
+  const feedbackAgain = await A.textContent('[data-feedback]');
+  ok('Nytt uppdrag startar om', feedbackAgain.includes('Uppdrag 1 av 5'), feedbackAgain.trim());
+  await A.locator('[data-mission-back]').click();
+  await A.waitForSelector('[data-level-list]:not(.hidden)', { timeout: 5000 });
+
+  // --- Bilder: nyckel + bakgrund ---
+  await A.goto(BASE + '/radio');
+  await A.waitForSelector('.keyer-img');
+  const keyerImg = await A.evaluate(() => {
+    const img = document.querySelector('.keyer-img');
+    return img ? (img.complete && img.naturalWidth > 0 ? img.naturalWidth : 0) : -1;
+  });
+  ok('nyckelbild laddad', keyerImg > 0, String(keyerImg));
+  const bg = await A.evaluate(() => getComputedStyle(document.body).backgroundImage);
+  ok('bakgrundsbild satt', bg.includes('bakgrund.jpeg'), bg.slice(0, 60));
+
+  // --- Nybörjarläget: panelen alltid framme + ordet syns i lyssna-läget ---
+  await A.goto(BASE + '/hem');
+  await setDifficulty(A, 'nyborjare');
+  await A.goto(BASE + '/trana');
+  await A.waitForSelector('[data-level-card]');
+  const toggleCount = await A.locator('[data-drawer-toggle]').count();
+  ok('nybörjare: ingen fusk-lapp-knapp', toggleCount === 0, String(toggleCount));
+  ok('nybörjare: panelen alltid framme', await A.locator('.fusk-inline').isVisible());
+  await firstCard.locator('[data-start-mission="listen"]').click();
+  await A.waitForSelector('[data-mission]:not(.hidden)');
+  await A.waitForTimeout(2500);
+  const wordHidden = await A.evaluate(() => {
+    const el = document.querySelector('[data-target-word]');
+    return el ? el.classList.contains('hidden') : false;
+  });
+  ok('nybörjare: ordet visas INTE i lyssna-läget', wordHidden);
+
+  const exitCode = results.some(r => r.startsWith('FAIL') || r.startsWith('PAGEERROR')) ? 1 : 0;
+  // Säkerhetsnät: browser.close() kan i sällsynda fall hänga – tvinga exit.
+  setTimeout(() => process.exit(exitCode), 4000).unref();
+  await browser.close();
+  process.exit(exitCode);
+})().catch(e => { console.error('CRASH ' + e.message); process.exit(2); });

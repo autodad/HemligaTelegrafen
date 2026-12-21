@@ -1,0 +1,61 @@
+{{define "content"}}
+<article class="mx-auto max-w-3xl space-y-4" data-telegram
+         data-id="{{.Data.Msg.ID}}"
+         data-morse="{{.Data.Msg.Morse}}"
+         data-decoded="{{if .Data.Msg.Decoded}}1{{else}}0{{end}}"
+         {{if .Data.Msg.Decoded}}data-revealed="{{.Data.Msg.BodyText}}"{{end}}>
+  <div class="panel p-5">
+    <div class="flex flex-wrap items-center gap-2">
+      <a class="btn btn-small" href="/inkorg">← Inkorg</a>
+      {{avatarHTML .Data.Msg.SenderAvatar .Data.Msg.Sender}}
+      <h1 class="text-xl font-bold text-brass-300">Telegram från {{.Data.Msg.Sender}}</h1>
+      <span class="ml-auto text-xs text-stone-500">{{svTime .Data.Msg.CreatedAt}}</span>
+    </div>
+
+    <div class="mt-4 rounded-xl border border-phosphor-dim/50 bg-black/50 p-4">
+      <p class="text-xs uppercase tracking-widest text-stone-500">Inkommande signal</p>
+      <p class="phos-box mt-2 font-mono text-lg" data-morse-display>{{.Data.Msg.Morse}}</p>
+    </div>
+
+    <div class="segmented mt-4" data-help-level role="group" aria-label="Hjälp från trädet">
+      <button type="button" class="seg" data-help="full">Hela trädet</button>
+      <button type="button" class="seg" data-help="last">Sista noden</button>
+      <button type="button" class="seg" data-help="off">Proffs</button>
+    </div>
+
+    <div class="tree-scroll" data-tree></div>
+
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <span class="label">Hastighet</span>
+      <div class="segmented" data-speed role="group" aria-label="Uppspelningshastighet">
+        <button type="button" class="seg" data-speed="slow">Långsam</button>
+        <button type="button" class="seg is-active" data-speed="medium">Medium</button>
+        <button type="button" class="seg" data-speed="fast">Snabb</button>
+      </div>
+      <button type="button" class="btn btn-brass" data-play>▶ Spela upp</button>
+      <button type="button" class="btn" data-stop>Stopp</button>
+      <label class="ml-auto flex items-center gap-2 text-xs text-stone-400">
+        <input type="checkbox" data-crackle> Radioraus
+      </label>
+    </div>
+    <div class="mt-3 h-14" data-meter-wrap><canvas data-meter class="h-full w-full"></canvas></div>
+  </div>
+
+  <div class="panel p-5" data-guess-box>
+    <h2 class="panel-title">Gissa vad telegrammet säger</h2>
+    <p class="hint">Knappa eller skriv vad du tror. Du får hur många försök du vill!</p>
+    <div class="mt-2 flex flex-wrap gap-2">
+      <input class="input flex-1" data-guess-input maxlength="120" placeholder="Din gissning…" aria-label="Din gissning">
+      <button type="button" class="btn btn-brass" data-guess>Prova gissningen</button>
+      <button type="button" class="btn" data-decode>Facit / Dekryptera</button>
+    </div>
+    <p class="mt-2 text-sm" data-guess-feedback aria-live="polite"></p>
+  </div>
+
+  <div class="panel p-5 hidden" data-reveal-box>
+    <h2 class="panel-title">Avkodat telegram</h2>
+    <p class="phos-box mt-2 text-3xl font-bold" data-reveal-text></p>
+    <div class="mt-3 flex flex-wrap gap-2" data-reveal-map></div>
+  </div>
+</article>
+{{end}}

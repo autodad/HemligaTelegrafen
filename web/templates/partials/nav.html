@@ -1,0 +1,33 @@
+{{define "nav"}}
+<header class="sticky top-0 z-40 border-b border-brass-700/40 bg-olive-900/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-2 px-3 py-2 sm:justify-between">
+    <a href="/hem" class="navimg" aria-label="Hemliga Telegrafen – till startsidan">
+      <img src="/static/img/logo_banner.png" alt="Hemliga Telegrafen" class="h-10 sm:h-11">
+    </a>
+    <nav class="flex flex-wrap items-center justify-center gap-1.5" aria-label="Huvudmeny">
+      <a href="/hem" class="navimg" aria-label="Hem" title="Hem">
+        <img src="/static/img/nav_home.png" alt="" class="navimg-circle">
+      </a>
+      <a href="/trana" class="navimg" aria-label="Träna" title="Träna">
+        <img src="/static/img/nav_trana.png" alt="" class="navimg-plaque">
+      </a>
+      <a href="/radio" class="navimg" aria-label="Hemlig radio" title="Radio">
+        <img src="/static/img/nav_radio.png" alt="" class="navimg-plaque">
+      </a>
+      <a href="/inkorg" class="navimg relative" aria-label="Inkorg" title="Inkorg">
+        <img data-nav-inkorg-img src="/static/img/nav_inkorg{{if gt .Unread 0}}_msg{{end}}.png" alt="" class="navimg-plaque">
+        <span data-nav-count class="navbadge absolute -right-1 -top-1{{if eq .Unread 0}} hidden{{end}}" aria-label="{{.Unread}} olästa">{{.Unread}}</span>
+      </a>
+      <button id="btn-mute" class="navimg" type="button" aria-pressed="false" aria-label="Stäng av ljudet" title="Ljud på/av">
+        <img data-nav-sound-img src="/static/img/nav_sound.png" alt="" class="navimg-circle">
+      </button>
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <button class="navimg" type="submit" aria-label="Logga ut" title="Logga ut">
+          <img src="/static/img/nav_logout.png" alt="" class="navimg-circle">
+        </button>
+      </form>
+    </nav>
+  </div>
+</header>
+{{end}}

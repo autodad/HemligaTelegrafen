@@ -1,0 +1,16 @@
+# Byggkontexten ska bara innehålla Go-källkoden och webbtillgångarna.
+.git
+.gitignore
+bin
+data
+dist
+images
+scripts
+node_modules
+*.db
+*.db-shm
+*.db-wal
+Dockerfile
+docker-compose.yml
+.dockerignore
+.env

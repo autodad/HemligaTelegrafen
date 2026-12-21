@@ -1,0 +1,45 @@
+package morse
+
+// Rank är agentens grad, beräknad av hur många nivåer som är klara (båda
+// lägena med minst en stjärna).
+type Rank struct {
+	Key               string `json:"key"`
+	Name              string `json:"name"`
+	MinCompletedLevel int    `json:"minCompletedLevel"`
+}
+
+var Ranks = []Rank{
+	{"recruit", "Rekryt", 0},
+	{"scout", "Spanare", 1},
+	{"codebreaker", "Kodknäckare", 2},
+	{"master_telegraphist", "Mästertelegrafist", 3},
+}
+
+// RankFor väljer den högsta graden som uppnåtts.
+func RankFor(completedLevels int) Rank {
+	best := Ranks[0]
+	for _, r := range Ranks {
+		if completedLevels >= r.MinCompletedLevel && r.MinCompletedLevel >= best.MinCompletedLevel {
+			best = r
+		}
+	}
+	return best
+}
+
+// Badge är ett märke som barnet kan tjäna in.
+type Badge struct {
+	Key  string `json:"key"`
+	Name string `json:"name"`
+	Desc string `json:"desc"`
+}
+
+var Badges = []Badge{
+	{"first_contact", "Första kontakten", "Skicka ditt första hemliga telegram."},
+	{"listener", "Hemlig lyssnare", "Klara ett lyssna-uppdrag."},
+	{"star_shooter", "Stjärnskott", "Få tre stjärnor på ett uppdrag."},
+	{"level1", "Signalstyrka", "Klara nivå 1 – Signalen."},
+	{"level2", "Dubbelmorse", "Klara nivå 2 – Fyra tecken."},
+	{"level3", "Ordknäckare", "Klara nivå 3 – Kodknäckaren."},
+	{"level4", "Mästeragent", "Klara bonusnivå 4."},
+	{"master_agent", "Telegraflegend", "Klara alla nivåer i båda lägena."},
+}

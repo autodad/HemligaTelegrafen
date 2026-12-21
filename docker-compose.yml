@@ -1,0 +1,61 @@
+# Hemliga Telegrafen – self-hostad stack för familjens hemliga radio.
+#
+# Kom igång:
+#   docker compose up -d --build
+#   docker compose run --rm agentctl create agent1
+#   docker compose run --rm agentctl create agent2
+#   (lösenorden skrivs ut av agentctl – sista ordet på sista raden)
+# Surfa sedan på http://<värd>:8080
+#
+# Databasen (SQLite) ligger i mappen ./data i projektet – utanför
+# containern. Backup = kopiera mappen (gärna när stacken är stoppad).
+
+services:
+  telegrafen:
+    build: .
+    image: hemligatelegrafen:latest
+    container_name: hemliga-telegrafen
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      HT_DB: /data/telegrafen.db
+      HT_ADDR: ":8080"
+      # Vuxen-centralen (/admin): kräver ett LÅNGT lösenord (minst 12
+      # tecken). Sätt det i filen .env (se .env.example) – utan det är
+      # /admin helt avstängd.
+      HT_ADMIN_PASSWORD: "${HT_ADMIN_PASSWORD:?Skapa .env med HT_ADMIN_PASSWORD (se .env.example)}"
+      # Sätt till 1 när servern ligger bakom HTTPS-reverse-proxy
+      # så cookies bara skickas över TLS:
+      # HT_SECURE_COOKIES: "1"
+      # Extra bokstäver i kodboken (frivilligt): "Å,Ä,Ö"
+      # HT_EXTRA_LETTERS: "Å,Ä,Ö"
+    # Databasen ligger i ./data UTANFÖR containern och överlever därför
+    # varje ombyggnad och uppdatering (containern byts, mappen består).
+    # ":z" märker mappen för SELinux (Fedora/RHEL kräver det för bind
+    # mounts). Containern kör som värddatorns användare (default
+    # 1000:1000, ändra i .env med HT_UID/HT_GID) så att mappen är skrivbar.
+    user: "${HT_UID:-1000}:${HT_GID:-1000}"
+    volumes:
+      - ./data:/data:z
+
+  # Verktygskommando: skapa/lista/hantera agenter utanför spelet.
+  # Aktiveras bara vid behov:
+  #   docker compose run --rm agentctl create agent1
+  #   docker compose run --rm agentctl list
+  #   docker compose run --rm agentctl passwd agent1
+  #   docker compose run --rm agentctl seed-demo
+  #   docker compose run --rm agentctl delete agent1
+  agentctl:
+    build: .
+    image: hemligatelegrafen:latest
+    profiles:
+      - admin
+    entrypoint: ["/usr/local/bin/agentctl"]
+    command: ["list"]
+    environment:
+      HT_DB: /data/telegrafen.db
+    user: "${HT_UID:-1000}:${HT_GID:-1000}"
+    volumes:
+      - ./data:/data:z
+

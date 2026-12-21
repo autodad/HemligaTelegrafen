@@ -1,0 +1,29 @@
+{{define "content"}}
+<div class="panel p-5">
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-xl font-bold text-brass-300">Inkorg</h1>
+    <p class="text-sm text-stone-400">Telegram till agent {{.User.Username}}.</p>
+  </div>
+  {{if .Data.Empty}}
+  <p class="mt-4 rounded-xl border border-olive-700/60 bg-olive-900/60 p-6 text-center text-stone-400">
+    Inga telegram ännu. Be en agent vän sända något till dig från Radion!
+  </p>
+  {{else}}
+  <ul class="mt-4 space-y-2">
+    {{range .Data.Messages}}
+    <li>
+      <a class="inbox-item{{if not .Read}} inbox-new{{end}}" href="/inkorg/{{.ID}}">
+        <span class="lamp lamp-small{{if not .Read}} lamp-on{{end}}" aria-hidden="true"></span>
+        {{avatarHTML .SenderAvatar .Sender}}
+        <span>
+          <strong class="text-brass-300">{{.Sender}}</strong>
+          {{if .Decoded}}<span class="chip chip-go">Avkodat</span>{{else if .Read}}<span class="chip chip-locked">Läst, olöst</span>{{else}}<span class="chip chip-new">Nytt telegram!</span>{{end}}
+        </span>
+        <span class="ml-auto text-xs text-stone-500">{{svTime .CreatedAt}}</span>
+      </a>
+    </li>
+    {{end}}
+  </ul>
+  {{end}}
+</div>
+{{end}}

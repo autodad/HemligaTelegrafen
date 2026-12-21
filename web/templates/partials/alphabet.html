@@ -1,0 +1,13 @@
+{{define "alphabet_panel"}}
+<section class="panel p-3" data-alphabet>
+  <div class="alpha-grid" data-alpha-grid>
+    {{range .Alphabet}}
+    <button type="button" class="alpha-card" data-char="{{.Char}}" data-code="{{.Code}}"
+            title="{{.Char}} = {{.Code}}">
+      <span class="alpha-char">{{.Char}}</span>
+      <span class="alpha-code">{{.Code}}</span>
+    </button>
+    {{end}}
+  </div>
+</section>
+{{end}}

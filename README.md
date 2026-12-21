@@ -64,13 +64,17 @@ docker compose run --rm agentctl create agent2
 #   http://localhost:8080
 ```
 
-Databasen ligger i den namngivna volymen `ht-data` och containern kör som
-icke-root-användare (`ht`). Backup och återställning:
+Databasen ligger i mappen **`./data` i projektet** – utanför containern.
+Den följer alltså med när du bygger om eller uppdaterar containern; bara
+`containern` byts, `data/` består. Containern körs som värddatorns
+användare (uid/gid 1000 i default, ställ in `HT_UID`/`HT_GID` i `.env` om
+mappen ägs av någon annan) och mounten är märkt med `:z` för SELinux
+(Fedora/RHEL). Backup och återställning är bara att kopiera mappen:
 
 ```sh
-docker run --rm -v morse_ht-data:/data -v "$PWD":/backup alpine \
-  tar czf /backup/telegrafen-backup.tgz -C /data .
-# återställ: tar xzf telegrafen-backup.tgz i volymen på motsvarande sätt
+docker compose stop            # tryggest vid backup
+cp -a data data-backup-$(date +%F)
+docker compose start
 ```
 
 Inställningar görs i `docker-compose.yml` (`HT_SECURE_COOKIES=1` bakom
@@ -153,5 +157,3 @@ HT_DB=/tmp/smoke.db HT_ADDR=:18082 ./bin/telegrafen &
 # läs lösenorden från agentctl-utskriften, sedan:
 PW1=... PW2=... BASE=http://127.0.0.1:18082 node scripts/browser-smoke.js
 ```
-# HemligaTelegrafen
-# HemligaTelegrafen

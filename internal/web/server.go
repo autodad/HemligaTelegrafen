@@ -1,0 +1,127 @@
+package web
+
+import (
+	"database/sql"
+	"fmt"
+	"html/template"
+	"io/fs"
+	"log"
+	"net/http"
+	"os"
+	"time"
+
+	"hemligatelegrafen/internal/auth"
+	"hemligatelegrafen/internal/config"
+	"hemligatelegrafen/internal/morse"
+	webassets "hemligatelegrafen/web"
+)
+
+// Server innehåller allt som hantrarna behöver.
+type Server struct {
+	db        *sql.DB
+	cfg       config.Config
+	morse     *morse.PublicConfig
+	tpl       map[string]*template.Template
+	logger    *log.Logger
+	adminHash string // bcrypt av HT_ADMIN_PASSWORD (tom = /admin avstängd)
+}
+
+var pageNames = []string{"login", "home", "training", "radio", "inbox", "telegram", "admin", "adminlogin"}
+
+// New skapar servern och parsar alla templates en gång (embedded FS är
+// oföränderlig, så cachning är säker).
+func New(database *sql.DB, cfg config.Config, mc *morse.PublicConfig) (*Server, error) {
+	s := &Server{
+		db:     database,
+		cfg:    cfg,
+		morse:  mc,
+		tpl:    map[string]*template.Template{},
+		logger: log.New(os.Stdout, "", 0),
+	}
+	// /admin låses av HT_ADMIN_PASSWORD. För kort lösenord = avstängt.
+	if p := cfg.AdminPassword; p != "" {
+		if !adminPasswordOK(p) {
+			s.logger.Printf("HT_ADMIN_PASSWORD är satt men för kort (minst %d tecken) – /admin är avstängd.", adminPWMinLength)
+		} else {
+			hash, err := auth.HashPassword(p)
+			if err != nil {
+				return nil, fmt.Errorf("admin-lösenord: %w", err)
+			}
+			s.adminHash = hash
+		}
+	}
+	sub, err := fs.Sub(webassets.FS, "templates")
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range pageNames {
+		t := template.New(p).Funcs(funcMap)
+		t, err := t.ParseFS(sub, "layout.html", "partials/*.html", p+".html")
+		if err != nil {
+			return nil, fmt.Errorf("parsa templates för %s: %w", p, err)
+		}
+		s.tpl[p] = t
+	}
+	return s, nil
+}
+
+// Routes bygger hela route-trädet med middleware.
+func (s *Server) Routes() http.Handler {
+	mux := http.NewServeMux()
+
+	staticSub, err := fs.Sub(webassets.FS, "static")
+	if err != nil {
+		panic(err) // inbäddat FS, kan inte misslyckas i praktiken
+	}
+	staticHandler := http.StripPrefix("/static/", http.FileServer(http.FS(staticSub)))
+	mux.Handle("GET /static/", staticCacheHeaders(staticHandler))
+
+	mux.HandleFunc("GET /{$}", s.handleRoot)
+	mux.HandleFunc("GET /login", s.handleLoginPage)
+	mux.HandleFunc("POST /login", s.handleLoginSubmit)
+	mux.HandleFunc("POST /logout", s.handleLogout)
+
+	mux.HandleFunc("GET /hem", s.pageGuard(s.handleHome))
+	mux.HandleFunc("GET /trana", s.pageGuard(s.handleTraining))
+	mux.HandleFunc("GET /radio", s.pageGuard(s.handleRadio))
+	mux.HandleFunc("GET /inkorg", s.pageGuard(s.handleInbox))
+	mux.HandleFunc("GET /inkorg/{id}", s.pageGuard(s.handleTelegram))
+
+	mux.HandleFunc("GET /api/config", s.apiGuard(s.handleGetConfig))
+	mux.HandleFunc("GET /api/progress", s.apiGuard(s.handleGetProgress))
+	mux.HandleFunc("GET /api/inbox/unread", s.apiGuard(s.handleUnread))
+	mux.HandleFunc("POST /api/settings/difficulty", s.apiGuardCSRF(s.handleSetDifficulty))
+	mux.HandleFunc("POST /api/settings/avatar", s.apiGuardCSRF(s.handleSetAvatar))
+	mux.HandleFunc("POST /api/training/complete", s.apiGuardCSRF(s.handleTrainingComplete))
+	mux.HandleFunc("POST /api/messages", s.apiGuardCSRF(s.handleSendMessage))
+	mux.HandleFunc("POST /api/messages/{id}/guess", s.apiGuardCSRF(s.handleGuess))
+	mux.HandleFunc("POST /api/messages/{id}/decode", s.apiGuardCSRF(s.handleDecode))
+
+	// Vuxen-centralen: låst av HT_ADMIN_PASSWORD (annars 404 på allt /admin).
+	mux.HandleFunc("GET /admin", s.adminGuard(s.handleAdmin))
+	mux.HandleFunc("GET /admin/login", s.handleAdminLoginPage)
+	mux.HandleFunc("POST /admin/login", s.handleAdminLoginPost)
+	mux.HandleFunc("POST /admin/logout", s.adminGuard(s.handleAdminLogout))
+	mux.HandleFunc("POST /admin/agents/create", s.adminGuard(s.handleAdminCreate))
+	mux.HandleFunc("POST /admin/agents/password", s.adminGuard(s.handleAdminPassword))
+	mux.HandleFunc("POST /admin/agents/delete", s.adminGuard(s.handleAdminDelete))
+
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		http.NotFound(w, r)
+	})
+
+	return secureHeaders(requestLogger(s.logger, mux))
+}
+
+// sess är den inloggade agenten för ett anrop.
+type sess struct {
+	UserID   int64
+	Username string
+	CSRF     string
+}
+
+const (
+	sessionCookie = "ht_session"
+	csrfCookie    = "ht_csrf"
+	sessionTTL    = 30 * 24 * time.Hour
+)
