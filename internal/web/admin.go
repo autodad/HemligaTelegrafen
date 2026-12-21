@@ -296,6 +296,41 @@ func (s *Server) handleAdminDelete(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// handleAdminRename byter en agents agentnamn. Sessioner, telegram och
+// framsteg hänger på user-ID, så bytet slår igenom direkt – även i den
+// agentens egna öppna flikar (namnet läses från databasen vid varje anrop).
+func (s *Server) handleAdminRename(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
+		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		return
+	}
+	name := trimName(r.PostFormValue("username"))
+	newName := trimName(r.PostFormValue("newname"))
+	if err := auth.ValidateUsername(newName); err != nil {
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: err.Error(), Agent: name})
+		return
+	}
+	if newName == name {
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Det nya namnet är samma som det gamla.", Agent: name})
+		return
+	}
+	if err := db.RenameUser(s.db, name, newName); err != nil {
+		msg := "Kunde inte byta namn: " + err.Error()
+		switch err {
+		case db.ErrNotFound:
+			msg = "Det finns ingen agent med det namnet."
+		case db.ErrTaken:
+			msg = "Agentnamnet " + newName + " är redan upptaget."
+		}
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
+		return
+	}
+	s.adminRedirectFlash(w, r, adminFlashMsg{
+		Kind: "ok", Agent: newName,
+		Text: "Agenten " + name + " heter nu " + newName + ". Sessioner, telegram och framsteg följer med.",
+	})
+}
+
 // adminRedirectFlash lagrar ett engångsmeddelande och skickar till /admin.
 func (s *Server) adminRedirectFlash(w http.ResponseWriter, r *http.Request, msg adminFlashMsg) {
 	http.Redirect(w, r, "/admin?msg="+admin.putFlash(msg), http.StatusSeeOther)

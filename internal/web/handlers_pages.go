@@ -127,6 +127,13 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request, session *ses
 	for _, b := range s.morse.Badges {
 		badgesView = append(badgesView, badgeView{Badge: b, Earned: earned[b.Key]})
 	}
+	// Utrustningstavlan: nivå 4-körningar driver kompassens tooltip.
+	lvl4Count, err := db.LevelCompletions(s.db, session.UserID, 4, session.Difficulty)
+	if err != nil {
+		http.Error(w, "internt fel", http.StatusInternalServerError)
+		return
+	}
+	page.Data["Gadgets"] = s.gadgetBoard(earned, lvl4Count)
 	completed, err := s.completedLevelCount(session.UserID, session.Difficulty)
 	if err != nil {
 		http.Error(w, "internt fel", http.StatusInternalServerError)

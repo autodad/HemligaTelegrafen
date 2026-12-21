@@ -110,9 +110,9 @@ tjänstearbetaren.
 
 ## Agentcentralen (/admin) och telegraf-tillsyn (/mod)
 
-För den vuxna radioperatören: på `http://<värd>:8080/admin` skapas agenter
-och deras slumpade lösenord byts mot sådana åttaåringar kommer ihåg
-(t.ex. `dino123`). Dörren låses av miljövariabeln `HT_ADMIN_PASSWORD`
+För den vuxna radioperatören: på `http://<värd>:8080/admin` skapas agenter,
+byter namn, och deras slumpade lösenord byts mot sådana åttaåringar kommer
+ihåg (t.ex. `dino123`). Dörren låses av miljövariabeln `HT_ADMIN_PASSWORD`
 (minst **12 tecken**); är den tom – eller för kort – är hela `/admin`
 avstängd. I Docker sätts variabeln i `.env` (kopiera `.env.example`).
 

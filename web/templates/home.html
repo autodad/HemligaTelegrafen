@@ -12,7 +12,16 @@
 <div class="grid gap-5 lg:grid-cols-[1fr_340px]">
   <section class="space-y-5">
     <div class="panel p-5">
-      <img src="/static/img/logo_big.png" alt="" class="mx-auto h-28 w-auto sm:h-36" aria-hidden="true">
+      <!-- Utrustningstavlan: märken materialiseras som gadgets på pegboarden -->
+      <div class="relative mx-auto w-full max-w-3xl aspect-[16/9]">
+        <img src="/static/img/agent-board-empty.png" alt="" draggable="false"
+             class="pointer-events-none absolute inset-0 h-full w-full select-none object-contain">
+        {{range .Data.Gadgets}}
+        <img src="{{.Img}}" alt="{{.Name}}" title="{{.Tip}}" draggable="false"
+             class="pointer-events-none absolute select-none object-contain {{if .Earned}}opacity-100 drop-shadow-md{{else}}opacity-25 brightness-0 contrast-200{{end}}"
+             style="left:{{.Left}};top:{{.Top}};width:{{.Width}};">
+        {{end}}
+      </div>
       <div class="mt-3 flex flex-wrap items-center justify-center gap-4">
         <span data-avatar-hero>{{avatarHTML .User.Avatar .User.Username "msg-avatar avatar-hero"}}</span>
         <div class="text-center">

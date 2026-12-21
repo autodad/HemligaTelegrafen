@@ -7,7 +7,7 @@
 //   * läsa sidor som besökts online (cachad HTML)
 // Radio och telegram kräver servern och låses i gränssnittet i stället –
 // POST offline besvaras här med ett tydligt 503-fel.
-const CACHE = 'ht-v1';
+const CACHE = 'ht-v2';
 
 const PRECACHE = [
   '/offline',
@@ -27,6 +27,16 @@ const PRECACHE = [
   '/static/img/nyckel.png',
   '/static/img/favicon.png',
   '/static/img/logo_banner.png',
+  '/static/img/agent-board-empty.png',
+  '/static/img/gadget-lupp.png',
+  '/static/img/gadget-kikare.png',
+  '/static/img/gadget-ficklampa.png',
+  '/static/img/gadget-handbojor.png',
+  '/static/img/gadget-anteckningsbok.png',
+  '/static/img/gadget-morsenyckel.png',
+  '/static/img/gadget-horlurar.png',
+  '/static/img/gadget-losskagg.png',
+  '/static/img/gadget-kompass.png',
   '/static/img/logo_big.png',
   '/static/img/nav_home.png',
   '/static/img/nav_trana.png',

@@ -152,6 +152,24 @@ func UpdatePassword(database *sql.DB, username, passwordHash string) error {
 	return nil
 }
 
+// RenameUser byter en agents agentnamn. Allt annat (sessioner, telegram,
+// framsteg, märken, avatar) hänger på user-ID, så bytet är säkert – bara
+// namntexten ändras. ErrNotFound om agenten saknas, ErrTaken om det nya
+// namnet redan används (även skiftlägesvarianter via COLLATE NOCASE).
+func RenameUser(database *sql.DB, username, newUsername string) error {
+	res, err := database.Exec(`UPDATE users SET username = ? WHERE username = ?`, newUsername, username)
+	if err != nil {
+		if strings.Contains(strings.ToLower(err.Error()), "unique") {
+			return ErrTaken
+		}
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
 func DeleteUser(database *sql.DB, username string) error {
 	res, err := database.Exec(`DELETE FROM users WHERE username = ?`, username)
 	if err != nil {

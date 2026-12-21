@@ -131,6 +131,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /admin/agents/password", s.adminGuard(s.handleAdminPassword))
 	mux.HandleFunc("POST /admin/agents/delete", s.adminGuard(s.handleAdminDelete))
 	mux.HandleFunc("POST /admin/agents/moderator", s.adminGuard(s.handleAdminModerator))
+	mux.HandleFunc("POST /admin/agents/rename", s.adminGuard(s.handleAdminRename))
 	mux.HandleFunc("POST /admin/filter/add", s.adminGuard(s.handleAdminFilterAdd))
 	mux.HandleFunc("POST /admin/filter/remove", s.adminGuard(s.handleAdminFilterRemove))
 

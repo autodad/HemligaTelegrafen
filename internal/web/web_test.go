@@ -776,7 +776,7 @@ func TestOfflineSupport(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("sw.js: %d", code)
 	}
-	if !strings.Contains(body, "ht-v1") || !strings.Contains(body, "networkFirst") {
+	if !strings.Contains(body, "ht-v2") || !strings.Contains(body, "networkFirst") {
 		t.Error("sw.js saknar cache- och nätverksstrategin")
 	}
 

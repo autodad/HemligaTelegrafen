@@ -65,6 +65,26 @@
         <button class="btn btn-brass w-full" type="submit">Spara lösenordet</button>
       </form>
     </section>
+
+    <section class="panel p-5">
+      <h2 class="panel-title">Byt agentnamn</h2>
+      <p class="hint">Välj agent och ge den ett nytt namn. Allt agenten gjort – telegram, stjärnor och märken – följer med; sessionen fortsätter gälla, men nästa inloggning sker med det nya namnet.</p>
+      <form method="post" action="/admin/agents/rename" class="mt-3 space-y-3">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <label class="block">
+          <span class="label">Agent</span>
+          <select class="input" name="username" required>
+            {{range .Data.Agents}}<option value="{{.Username}}">{{.Username}}</option>{{end}}
+          </select>
+        </label>
+        <label class="block">
+          <span class="label">Nytt agentnamn</span>
+          <input class="input" name="newname" required maxlength="20" minlength="3" spellcheck="false" autocomplete="off" placeholder="t.ex. agent-eda">
+        </label>
+        <button class="btn btn-brass w-full" type="submit"
+                data-confirm="Byta agentnamn? Agenten behåller sitt lösenord men loggar in med det nya namnet.">Byt namn</button>
+      </form>
+    </section>
   </div>
 
   <section class="panel p-5">
