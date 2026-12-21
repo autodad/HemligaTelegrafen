@@ -16,6 +16,9 @@ WORKDIR /src
 COPY web/tailwind/tailwind.config.js web/tailwind/input.css web/tailwind/
 COPY web/templates web/templates
 COPY web/static/js web/static/js
+# Gadget-slottarnas Tailwind-klasser (left-[..]/w-[..]) står bokstavligt i
+# denna Go-fil (se tailwind.config.js content-glob) – utan den purgas de.
+COPY internal/web/gadgetboard.go internal/web/gadgetboard.go
 RUN --mount=type=cache,target=/root/.npm \
     npx -y tailwindcss@3.4.17 -c web/tailwind/tailwind.config.js -i web/tailwind/input.css -o /out/app.css --minify
 

@@ -8,6 +8,9 @@ module.exports = {
   content: [
     path.join(__dirname, '..', 'templates', '**', '*.html'),
     path.join(__dirname, '..', 'static', 'js', '**', '*.js'),
+    // Gadget-slottarnas koordinat-klasser (left-[..]/top-[..]/w-[..]) står
+    // som bokstavliga strängar i Go-koden – annars purgas de ur CSS:n.
+    path.join(__dirname, '..', '..', 'internal', 'web', 'gadgetboard.go'),
   ],
   theme: {
     extend: {

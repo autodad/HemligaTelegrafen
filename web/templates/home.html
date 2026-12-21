@@ -18,8 +18,7 @@
              class="pointer-events-none absolute inset-0 h-full w-full select-none object-contain">
         {{range .Data.Gadgets}}
         <img src="{{.Img}}" alt="{{.Name}}" title="{{.Tip}}" draggable="false"
-             class="pointer-events-none absolute select-none object-contain {{if .Earned}}opacity-100 drop-shadow-md{{else}}opacity-25 brightness-0 contrast-200{{end}}"
-             style="left:{{.Left}};top:{{.Top}};width:{{.Width}};">
+             class="pointer-events-none absolute h-auto select-none object-contain {{.Cls}} {{if .Earned}}opacity-100 drop-shadow-md{{else}}opacity-25 brightness-0 contrast-200{{end}}">
         {{end}}
       </div>
       <div class="mt-3 flex flex-wrap items-center justify-center gap-4">

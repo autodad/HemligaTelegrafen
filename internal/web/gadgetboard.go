@@ -1,58 +1,60 @@
 package web
 
+import (
+	"fmt"
+)
+
 // gadgetboard.go – utrustningstavlan på Hem: en hemlig agent-pegboard
 // där barnets märken materialiseras som riktiga civilagent-gadgets.
 // Tavlan (agent-board-empty.png) ligger som bas; gadgets överlaysas med
 // procentkoordinater. Tjänat märke = verklig pryl, olåst = mörk siluett
 // så att barnet ser att det finns mer att samla.
 
-import (
-	"fmt"
-	"strconv"
-)
-
-// gadgetSlot är en fast plats på tavlan. Left/Top/Width är procent av
-// brädans bredd (brädan är 16:9, höjden följer av aspect-ratio:n).
-// Koordinaterna matchar konstverket – justera här, inte i mallen.
+// gadgetSlot är en fast plats på tavlan. Cls är positionen + storleken som
+// statiska Tailwind-arbitrary-klasser (bokstavlig text i denna fil, som
+// ligger i Tailwinds content-glob – annars purgas klasserna ur CSS:n).
+// Koordinaterna = gadgetens trimmade rektangel i konstverket (procent).
 type gadgetSlot struct {
 	Key   string // bild: /static/img/gadget-<key>.png
 	Name  string // svenskt namn (tooltip)
 	Badge string // märke som låser upp gadjet
-	Left  float64
-	Top   float64
-	Width float64
+	Cls   string // t.ex. "left-[9.6%] top-[21.96%] w-[9.19%]"
 }
 
 var gadgetSlots = []gadgetSlot{
-	// Koordinaterna = gadgetens trimmade rektangel i brädan (procent),
-	// härledda ur konstverket så att överlagsten träffar pixelexakt.
-	{"lupp", "Förstoringsglas", "first_contact", 9.6, 21.96, 9.19},
-	{"kikare", "Kikare", "listener", 18.72, 21.56, 13.54},
-	{"ficklampa", "Ficklampa", "star_shooter", 9.33, 53.11, 7.96},
-	{"handbojor", "Handbojor", "level1", 16.22, 52.45, 9.12},
-	{"anteckningsbok", "Anteckningsbok", "level2", 22.69, 53.9, 10.08},
-	{"morsenyckel", "Morsenyckel", "level3", 69.53, 24.6, 8.26},
-	{"horlurar", "Hörlurar", "level4", 77.72, 21.63, 12.95},
-	{"losskagg", "Lösskägg", "master_agent", 69.87, 51.98, 10.38},
+	{"lupp", "Förstoringsglas", "first_contact",
+		"left-[9.6%] top-[21.96%] w-[9.19%]"},
+	{"kikare", "Kikare", "listener",
+		"left-[18.72%] top-[21.56%] w-[13.54%]"},
+	{"ficklampa", "Ficklampa", "star_shooter",
+		"left-[9.33%] top-[53.11%] w-[7.96%]"},
+	{"handbojor", "Handbojor", "level1",
+		"left-[16.22%] top-[52.45%] w-[9.12%]"},
+	{"anteckningsbok", "Anteckningsbok", "level2",
+		"left-[22.69%] top-[53.90%] w-[10.08%]"},
+	{"morsenyckel", "Morsenyckel", "level3",
+		"left-[69.53%] top-[24.60%] w-[8.26%]"},
+	{"horlurar", "Hörlurar", "level4",
+		"left-[77.72%] top-[21.63%] w-[12.95%]"},
+	{"losskagg", "Lösskägg", "master_agent",
+		"left-[69.87%] top-[51.98%] w-[10.38%]"},
 	// Kompassen låses upp av nivå 4-miljömärkena (×10 och uppåt) och
 	// visar hur långt barnet kommit i bonus-spåret.
-	{"kompass", "Kompass", "lvl4_m10", 81.88, 55.49, 10.01},
+	{"kompass", "Kompass", "lvl4_m10",
+		"left-[81.88%] top-[55.49%] w-[10.01%]"},
 }
 
-// gadgetView är en rad för template:n.
+// gadgetView är en rad för template:n. Positionen och storleken kommer som
+// statiska Tailwind-arbitrary-klasser (left-[9.6%] etc.) – INTE inline-style,
+// eftersom sidans CSP (style-src 'self') stryker inline-style-attribut.
+// Klassnamnen finns bokstavligt i denna fil, som ligger i Tailwinds
+// content-glob, så de purgas inte.
 type gadgetView struct {
 	Img    string
 	Name   string
+	Cls    string
 	Tip    string
-	Left   string
-	Top    string
-	Width  string
 	Earned bool
-}
-
-// pct formaterar en procentandel som template-vänlig sträng ("9.5%").
-func pct(v float64) string {
-	return strconv.FormatFloat(v, 'f', 1, 64) + "%"
 }
 
 // gadgetBoard bygger tavlans rader. Låsta gadgets visas som mörka
@@ -67,9 +69,7 @@ func (s *Server) gadgetBoard(earned map[string]bool, lvl4Count int) []gadgetView
 		g := gadgetView{
 			Img:    "/static/img/gadget-" + sl.Key + ".png",
 			Name:   sl.Name,
-			Left:   pct(sl.Left),
-			Top:    pct(sl.Top),
-			Width:  pct(sl.Width),
+			Cls:    sl.Cls,
 			Earned: earned[sl.Badge],
 		}
 		if sl.Badge == "lvl4_m10" {
