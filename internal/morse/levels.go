@@ -8,10 +8,34 @@ type Level struct {
 	Desc       string   `json:"desc"`
 	NewLetters []string `json:"newLetters"`
 	Letters    []string `json:"letters"`
-	Words      []string `json:"words"`
-	Listen     string   `json:"listen"` // nyckel till timing.profiles
-	Keyer      string   `json:"keyer"`  // nyckel till timing.keyer
+	Words      []string `json:"words"`   // fylls från tabellen wordlists av webblagret
+	Prompts    int      `json:"prompts"` // antal uppgifter per uppdrag
+	Listen     string   `json:"listen"`  // nyckel till timing.profiles
+	Keyer      string   `json:"keyer"`   // nyckel till timing.keyer
 	Requires   int      `json:"requires"`
+}
+
+// StarsFor räknar stjärnor: allt rätt på första försöket = 3, ett fel = 2,
+// minst 60 % (avrundat nedåt) = 1, annars 0.
+func StarsFor(firstTry, total int) int {
+	switch {
+	case firstTry >= total:
+		return 3
+	case firstTry >= total-1:
+		return 2
+	case firstTry >= total*3/5:
+		return 1
+	}
+	return 0
+}
+
+// allLetters är hela grundalfabetet A–Z.
+func allLetters() []string {
+	out := make([]string, len(baseAlphabet))
+	for i, l := range baseAlphabet {
+		out[i] = l.Char
+	}
+	return out
 }
 
 func Levels() []Level {
@@ -21,7 +45,7 @@ func Levels() []Level {
 			Desc:       "Lär dig de två kortaste signalerna: en prick och ett streck.",
 			NewLetters: []string{"E", "T"},
 			Letters:    []string{"E", "T"},
-			Words:      []string{"E", "T", "EE", "ET", "TE", "TET"},
+			Prompts:    5,
 			Listen:     "level1", Keyer: "level1", Requires: 0,
 		},
 		{
@@ -29,7 +53,7 @@ func Levels() []Level {
 			Desc:       "Två nya signaler: I och M. Nu kan du bygga korta ord.",
 			NewLetters: []string{"I", "M"},
 			Letters:    []string{"E", "T", "I", "M"},
-			Words:      []string{"EM", "IT", "ME", "TI", "MET", "MITT"},
+			Prompts:    5,
 			Listen:     "level2", Keyer: "level2", Requires: 1,
 		},
 		{
@@ -37,7 +61,7 @@ func Levels() []Level {
 			Desc:       "Fler signaler och riktiga svenska ord.",
 			NewLetters: []string{"A", "N", "S", "O", "L"},
 			Letters:    []string{"E", "T", "I", "M", "A", "N", "S", "O", "L"},
-			Words:      []string{"MAT", "MAN", "SOL", "NOS", "SAN", "MOA", "MOT", "TON", "STEN", "NATT", "MATEN"},
+			Prompts:    5,
 			Listen:     "level3", Keyer: "level3", Requires: 2,
 		},
 		{
@@ -45,8 +69,24 @@ func Levels() []Level {
 			Desc:       "Bonusuppdrag för riktiga proffs – lite snabbare tempo.",
 			NewLetters: []string{"R", "K", "D", "U"},
 			Letters:    []string{"E", "T", "I", "M", "A", "N", "S", "O", "L", "R", "K", "D", "U"},
-			Words:      []string{"DU", "KOD", "KUL", "MORSE", "NORD", "RAKET", "RADIO", "DRAKEN"},
+			Prompts:    5,
 			Listen:     "level4", Keyer: "level4", Requires: 3,
+		},
+		{
+			ID: 5, Name: "Hela alfabetet",
+			Desc:       "Resten av bokstäverna – nu kan du sända vilka ord som helst.",
+			NewLetters: []string{"B", "C", "F", "G", "H", "J", "P", "Q", "V", "W", "X", "Y", "Z"},
+			Letters:    allLetters(),
+			Prompts:    5,
+			Listen:     "level5", Keyer: "level5", Requires: 4,
+		},
+		{
+			ID: 6, Name: "Korta meningar",
+			Desc:    "Sänd och avkoda hela hemliga meddelanden.",
+			Letters: allLetters(),
+			// En mening är lång – tre räcker för ett uppdrag.
+			Prompts: 3,
+			Listen:  "level6", Keyer: "level6", Requires: 5,
 		},
 	}
 }

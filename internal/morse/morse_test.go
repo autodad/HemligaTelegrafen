@@ -1,9 +1,6 @@
 package morse
 
-import (
-	"strings"
-	"testing"
-)
+import "testing"
 
 func TestAlphabetCodes(t *testing.T) {
 	letters := Alphabet([]string{"Å", "Ä", "Ö"})
@@ -116,18 +113,13 @@ func TestNormalizeText(t *testing.T) {
 	}
 }
 
-func TestLevelsUseOnlyTheirLetters(t *testing.T) {
-	for _, lvl := range Levels() {
-		set := map[string]bool{}
-		for _, ch := range lvl.Letters {
-			set[ch] = true
-		}
-		for _, w := range lvl.Words {
-			for _, ch := range strings.Split(w, "") {
-				if !set[ch] {
-					t.Errorf("nivå %d: ordet %q innehåller %q som inte finns i nivåns bokstäver", lvl.ID, w, ch)
-				}
-			}
+func TestStarsFor(t *testing.T) {
+	for _, c := range []struct{ firstTry, total, want int }{
+		{5, 5, 3}, {4, 5, 2}, {3, 5, 1}, {2, 5, 0}, {0, 5, 0},
+		{3, 3, 3}, {2, 3, 2}, {1, 3, 1}, {0, 3, 0},
+	} {
+		if got := StarsFor(c.firstTry, c.total); got != c.want {
+			t.Errorf("StarsFor(%d, %d) = %d, vill ha %d", c.firstTry, c.total, got, c.want)
 		}
 	}
 }
@@ -170,8 +162,16 @@ func TestPublicConfigConsistent(t *testing.T) {
 	if cfg.Tree == nil || cfg.Tree.Left == nil || cfg.Tree.Right == nil {
 		t.Fatal("trädet saknar rotgrenar")
 	}
-	if cfg.Mission.Prompts != 5 {
-		t.Error("5 prompter per uppdrag")
+	for _, l := range cfg.Levels {
+		if l.Prompts < 1 {
+			t.Errorf("nivå %d saknar antal uppgifter", l.ID)
+		}
+		if _, ok := cfg.Timing.Profiles[l.Listen]; !ok {
+			t.Errorf("nivå %d: okänd uppspelningsprofil %q", l.ID, l.Listen)
+		}
+		if _, ok := cfg.Timing.Keyer[l.Keyer]; !ok {
+			t.Errorf("nivå %d: okänd nyckelprofil %q", l.ID, l.Keyer)
+		}
 	}
 	if cfg.Timing.Profiles["level1"].UnitMs != 200 {
 		t.Error("nivå 1: 6 WPM = 200 ms per enhet")

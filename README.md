@@ -14,8 +14,8 @@ med retro-känsla av militärradio och hemliga agenter. Helt självhostat:
   *Hela trädet*, *Sista noden*, *Proffs* (gömt).
 - **Kodboken** – rutnät med bokstav + morse som pulserar som guidning och
   spelar upp bokstäverns mönster vid klick.
-- **Träningsuppdrag** – 4 nivåer som introducerar bokstäver stegvis
-  (E/T → I/M → A,N,S,O,L → R,K,D,U), först *skicka* (guidat) sedan
+- **Träningsuppdrag** – 6 nivåer som introducerar bokstäver stegvis
+  (E/T → I/M → A,N,S,O,L → R,K,D,U → resten av A–Z → korta meningar), först *skicka* (guidat) sedan
   *lyssna & avkoda*, med Farnsworth-timing och ökande tempo.
   Stjärnor (0–3), agentgrader (*Rekryt → Spanare → Kodknäckare →
   Mästertelegrafist*) och märken sparas i SQLite.
@@ -135,6 +135,16 @@ befintlig `telegrafen.db` är säkra och bevarar all data.
 | `HT_SECURE_COOKIES` | `0`                   | `1` bakom HTTPS-reverse-proxy |
 | `HT_EXTRA_LETTERS`  | (tom)                 | T.ex. `ÅÄÖ` för svenska bokstäver |
 | `HT_ADMIN_PASSWORD` | (tom)                 | Låser `/admin`; minst 12 tecken |
+
+## Ordlistor
+
+Träningens ord och meningar ligger i tabellen `wordlists` (`language`,
+`level`, `text`, `kind`, `enabled`). Svenska (`sv`) läggs in av migrering 006.
+Nya ord eller språk läggs till i en **ny** numrerad migrering i
+`internal/db/migrations/`; `go test ./internal/db` kontrollerar att varje
+svenskt ord bara använder nivåns bokstäver. Ett enskilt ord stängs av med
+`UPDATE wordlists SET enabled = 0 WHERE text = '...'`. Språket är tills vidare
+fast (`DefaultLanguage` i `internal/db/wordlists.go`).
 
 ## Arkitektur
 

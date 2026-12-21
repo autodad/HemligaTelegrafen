@@ -8,23 +8,18 @@ type PublicConfig struct {
 		Letters      []Letter `json:"letters"`
 		ExtraEnabled bool     `json:"extraEnabled"`
 	} `json:"alphabet"`
-	Tree    *TreeNode         `json:"tree"`
-	Timing  TimingSet         `json:"timing"`
-	Levels  []Level           `json:"levels"`
-	Mission MissionConfig     `json:"mission"`
-	Ranks   []Rank            `json:"ranks"`
-	Badges  []Badge           `json:"badges"`
-	Limits  Limits            `json:"limits"`
-	Chat    map[string]string `json:"chat"`
+	Tree   *TreeNode         `json:"tree"`
+	Timing TimingSet         `json:"timing"`
+	Levels []Level           `json:"levels"`
+	Ranks  []Rank            `json:"ranks"`
+	Badges []Badge           `json:"badges"`
+	Limits Limits            `json:"limits"`
+	Chat   map[string]string `json:"chat"`
 }
 
 type TimingSet struct {
 	Profiles map[string]Profile      `json:"profiles"`
 	Keyer    map[string]KeyerProfile `json:"keyer"`
-}
-
-type MissionConfig struct {
-	Prompts int `json:"prompts"`
 }
 
 type Limits struct {
@@ -43,6 +38,10 @@ func Public(extra []string) *PublicConfig {
 				"level2": Farnsworth(8, 4),
 				"level3": Farnsworth(10, 6),
 				"level4": Farnsworth(12, 8),
+				// Många nya, långa koder: nivå 4:s teckentempo men längre pauser.
+				"level5": Farnsworth(12, 7),
+				// Meningar: ännu längre pauser (ordpaus ~2,5 s).
+				"level6": Farnsworth(12, 6),
 				// Chatten: barnet väljer tempo själv.
 				"chatSlow":   Farnsworth(8, 5),
 				"chatMedium": Farnsworth(12, 8),
@@ -57,14 +56,15 @@ func Public(extra []string) *PublicConfig {
 				"level2": {MinPressMs: 30, DotMaxMs: 300, PauseMs: 1400},
 				"level3": {MinPressMs: 30, DotMaxMs: 260, PauseMs: 1300},
 				"level4": {MinPressMs: 30, DotMaxMs: 260, PauseMs: 1200},
+				"level5": {MinPressMs: 30, DotMaxMs: 260, PauseMs: 1300},
+				"level6": {MinPressMs: 30, DotMaxMs: 260, PauseMs: 1200},
 				"chat":   {MinPressMs: 30, DotMaxMs: 260, PauseMs: 1400},
 			},
 		},
-		Levels:  Levels(),
-		Mission: MissionConfig{Prompts: 5},
-		Ranks:   Ranks,
-		Badges:  Badges,
-		Limits:  Limits{MaxMessageLength: 120},
+		Levels: Levels(),
+		Ranks:  Ranks,
+		Badges: Badges,
+		Limits: Limits{MaxMessageLength: 120},
 		Chat: map[string]string{
 			"slow":   "chatSlow",
 			"medium": "chatMedium",

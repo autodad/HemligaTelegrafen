@@ -333,6 +333,50 @@ func TestTrainingCompleteAndBadges(t *testing.T) {
 	}
 }
 
+// TestSentenceMission: meningsnivån har tre uppgifter per uppdrag,
+// låses upp av nivå 5 och ger sitt eget märke.
+func TestSentenceMission(t *testing.T) {
+	s, database := newServer(t)
+	seedAgents(t, database)
+	c := newClient(t, s.Routes())
+	c.login(t, "agent1", "losen-agent1")
+	csrf := c.sessionCSRF(t)
+
+	complete := func(level int, mode string, firstTry, total int) (int, map[string]any) {
+		return c.postJSON(t, "/api/training/complete",
+			map[string]any{"levelId": level, "mode": mode, "firstTry": firstTry, "total": total}, csrf)
+	}
+	unlocked6 := func(resp map[string]any) bool {
+		levels := resp["progress"].(map[string]any)["levels"].([]any)
+		return levels[5].(map[string]any)["unlocked"].(bool)
+	}
+	var resp map[string]any
+	for level := 1; level <= 5; level++ {
+		_, resp = complete(level, "send", 5, 5)
+		if unlocked6(resp) {
+			t.Fatalf("nivå 6 ska vara låst innan nivå %d är klar", level)
+		}
+		_, resp = complete(level, "listen", 5, 5)
+	}
+	if !unlocked6(resp) {
+		t.Fatal("nivå 6 ska låsas upp av nivå 5")
+	}
+	if code, _ := complete(6, "send", 5, 5); code != http.StatusBadRequest {
+		t.Errorf("fel antal uppgifter ska ge 400, fick %d", code)
+	}
+	if code, resp := complete(6, "send", 1, 3); code != http.StatusOK || resp["stars"].(float64) != 1 {
+		t.Errorf("1/3 ska ge en stjärna: %d %v", code, resp)
+	}
+	_, resp = complete(6, "listen", 3, 3)
+	got := map[string]bool{}
+	for _, b := range resp["progress"].(map[string]any)["newBadges"].([]any) {
+		got[b.(map[string]any)["key"].(string)] = true
+	}
+	if !got["level6"] || !got["master_agent"] {
+		t.Errorf("klar nivå 6 ska ge level6 och master_agent: %v", got)
+	}
+}
+
 func TestSendMessageValidation(t *testing.T) {
 	s, database := newServer(t)
 	seedAgents(t, database)
@@ -805,8 +849,15 @@ func TestConfigAndSecurityHeaders(t *testing.T) {
 	if err := json.Unmarshal([]byte(body), &cfg); err != nil {
 		t.Fatalf("config är inte giltig JSON: %v", err)
 	}
-	if len(cfg["levels"].([]any)) != 4 {
-		t.Error("4 nivåer i konfigen")
+	levels := cfg["levels"].([]any)
+	if len(levels) != 6 {
+		t.Errorf("6 nivåer i konfigen, fick %d", len(levels))
+	}
+	for _, l := range levels {
+		lvl := l.(map[string]any)
+		if words, _ := lvl["words"].([]any); len(words) == 0 {
+			t.Errorf("nivå %v saknar ord från databasen", lvl["id"])
+		}
 	}
 
 	res, err := http.Get(c.base + "/login")

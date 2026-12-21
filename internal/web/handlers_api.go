@@ -9,7 +9,19 @@ import (
 )
 
 func (s *Server) handleGetConfig(w http.ResponseWriter, r *http.Request, session *sess) {
-	writeJSON(w, http.StatusOK, s.morse)
+	// Orden kommer ur databasen; den delade konfigurationen ändras aldrig.
+	cfg := *s.morse
+	cfg.Levels = append([]morse.Level(nil), s.morse.Levels...)
+	for i := range cfg.Levels {
+		words, err := db.TrainingWords(s.db, db.DefaultLanguage, cfg.Levels[i].ID)
+		if err != nil {
+			s.logger.Printf("ordlista nivå %d: %v", cfg.Levels[i].ID, err)
+			writeJSONError(w, http.StatusInternalServerError, "internt fel")
+			return
+		}
+		cfg.Levels[i].Words = words
+	}
+	writeJSON(w, http.StatusOK, &cfg)
 }
 
 // progressResponse är lägesrapporten som UI använder efter varje uppdrag.

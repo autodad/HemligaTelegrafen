@@ -31,21 +31,12 @@ func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, 
 		writeJSONError(w, http.StatusBadRequest, "okänt uppdrag")
 		return
 	}
-	total := s.morse.Mission.Prompts
+	total := level.Prompts
 	if req.Total != total || req.FirstTry < 0 || req.FirstTry > total {
 		writeJSONError(w, http.StatusBadRequest, "ogiltigt resultat")
 		return
 	}
-	// Stjärnor: 5/5 första försöket = 3, 4/5 = 2, minst 3/5 = 1, annars 0.
-	stars := 0
-	switch {
-	case req.FirstTry == total:
-		stars = 3
-	case req.FirstTry >= total-1:
-		stars = 2
-	case req.FirstTry >= 3:
-		stars = 1
-	}
+	stars := morse.StarsFor(req.FirstTry, total)
 	var newBadges []morse.Badge
 	grant := func(key string) {
 		fresh, err := db.GrantBadge(s.db, session.UserID, key)
