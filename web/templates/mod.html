@@ -1,0 +1,96 @@
+{{define "content"}}
+<div class="mx-auto max-w-3xl space-y-4">
+  <div class="flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-bold text-brass-300">Telegraf-tillsyn</h1>
+    <span class="chip">Endast vuxna</span>
+    <div class="ml-auto flex items-center gap-2">
+      {{if .Data.IsAdmin}}<a class="btn btn-small" href="/admin">Agentcentralen</a>{{end}}
+      <a class="btn btn-small" href="/hem">Till Hem</a>
+    </div>
+  </div>
+  <p class="text-sm text-stone-400">Här ser du de senaste telegrammen som sänts i radiorummet. Ta bort elaka telegram (mottagaren får en vänlig notis i stället) och tysta i 24 timmar vid behov.</p>
+
+  {{with .Data.Flash}}
+  {{if eq .Kind "error"}}
+  <div class="rounded-xl border border-red-500/40 bg-red-950/40 px-4 py-3 text-red-300" role="alert">
+    <p class="text-sm font-semibold">{{.Text}}</p>
+  </div>
+  {{else}}
+  <div class="rounded-xl border border-brass-500/50 bg-brass-900/30 px-4 py-3" role="status">
+    <p class="text-sm font-semibold">{{.Text}}</p>
+  </div>
+  {{end}}
+  {{end}}
+
+  <section class="panel p-5">
+    <h2 class="panel-title">Stoppade försök ({{len .Data.Events}})</h2>
+    <p class="hint">Telegram som ordfiltret stoppade – de nådde aldrig mottagaren.</p>
+    {{if not .Data.Events}}
+    <p class="hint mt-2">Inga stoppade försök – radiovädret är lugnt.</p>
+    {{else}}
+    <ul class="mt-3 space-y-2">
+      {{range .Data.Events}}
+      <li class="rounded-lg border border-red-700/40 bg-red-950/20 px-3 py-2">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <strong class="text-brass-300">{{.AgentName}}</strong>
+          <span class="text-xs text-stone-500">{{svTime .CreatedAt}}</span>
+          <span class="chip chip-locked">ord: {{.MatchedWord}}</span>
+        </div>
+        <p class="phos mt-1 text-sm">{{.Text}}</p>
+      </li>
+      {{end}}
+    </ul>
+    {{end}}
+  </section>
+
+  <section class="panel p-5">
+    <h2 class="panel-title">Senaste telegrammen ({{len .Data.Messages}})</h2>
+    {{if not .Data.Messages}}
+    <p class="hint mt-2">Inga telegram ännu.</p>
+    {{else}}
+    <ul class="mt-2 space-y-2">
+      {{range .Data.Messages}}
+      <li class="rounded-lg border border-olive-700/60 bg-olive-900/60 px-3 py-2">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {{avatarHTML .SenderAvatar .Sender}}
+          <span class="text-sm"><strong class="text-brass-300">{{.Sender}}</strong>
+            <span class="text-stone-500">→</span>
+            <strong class="text-brass-200">{{.Recipient}}</strong></span>
+          {{if .SenderIsMod}}<span class="chip">moderator</span>{{end}}
+          {{if .SenderMuted}}<span class="chip chip-locked">tystad till {{svTime .SenderMuted}}</span>{{end}}
+          {{if .Read}}<span class="text-xs text-stone-500">läst</span>{{else}}<span class="lamp lamp-small lamp-on" aria-hidden="true"></span>{{end}}
+          <span class="ml-auto text-xs text-stone-500">{{svTime .CreatedAt}}</span>
+        </div>
+        <p class="phos mt-1 text-lg font-semibold">{{.BodyText}}</p>
+        <p class="font-mono text-xs text-stone-500">{{.Morse}}</p>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+          <form method="post" action="/mod/remove">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button class="btn btn-small btn-danger" type="submit"
+                    data-confirm="Ta bort telegrammet från {{.Sender}} till {{.Recipient}}? Mottagaren ser en vänlig notis i stället.">Ta bort telegram</button>
+          </form>
+          {{if .SenderMuted}}
+          <form method="post" action="/mod/mute">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="username" value="{{.Sender}}">
+            <input type="hidden" name="action" value="unmute">
+            <button class="btn btn-small" type="submit">Släpp fram {{.Sender}}</button>
+          </form>
+          {{else}}
+          <form method="post" action="/mod/mute">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="username" value="{{.Sender}}">
+            <input type="hidden" name="action" value="mute">
+            <button class="btn btn-small" type="submit"
+                    data-confirm="Tysta {{.Sender}} i 24 timmar? Agenten kan inte sända under den tiden.">Tysta i 24 h</button>
+          </form>
+          {{end}}
+        </div>
+      </li>
+      {{end}}
+    </ul>
+    {{end}}
+  </section>
+</div>
+{{end}}

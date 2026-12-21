@@ -1,6 +1,7 @@
 package web
 
 import (
+	"database/sql"
 	"net/http"
 	"strconv"
 	"strings"
@@ -32,6 +33,27 @@ func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, sessi
 	rec := trimName(req.To)
 	if rec == strings.ToLower(session.Username) {
 		writeJSONError(w, http.StatusBadRequest, "Du kan inte sända ett telegram till dig själv.")
+		return
+	}
+	// Barnskydd 1: en tystad agent får inte sända (sätts av vuxna i /mod).
+	if muted, err := db.MutedUntilByID(s.db, session.UserID); err == nil && muted != "" {
+		writeJSONError(w, http.StatusForbidden, "Din sändare är pausad av radiooperatören – försök igen lite senare.")
+		return
+	}
+	// Barnskydd 2: ordfiltret stoppar elaka telegram innan de sparas.
+	// Försöket loggas för vuxna (/mod); barnet får bara en vänlig uppmaning.
+	words, err := db.FilterWords(s.db)
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "internt fel")
+		return
+	}
+	if hit := filterHit(text, words); hit != "" {
+		if err := db.InsertModerationEvent(s.db,
+			sql.NullInt64{Int64: session.UserID, Valid: true},
+			session.Username, text, hit); err != nil {
+			s.logger.Printf("moderation_event: %v", err)
+		}
+		writeJSONError(w, http.StatusBadRequest, "Det där lät inte så snällt – försök skriva om ditt meddelande!")
 		return
 	}
 	recipient, _, err := db.GetUserByUsername(s.db, rec)

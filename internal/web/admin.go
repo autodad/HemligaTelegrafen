@@ -249,7 +249,12 @@ func (s *Server) handleAdmin(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
-	data := map[string]any{"Page": "admin", "Agents": agents}
+	words, err := db.FilterWords(s.db)
+	if err != nil {
+		http.Error(w, "internt fel", http.StatusInternalServerError)
+		return
+	}
+	data := map[string]any{"Page": "admin", "Agents": agents, "FilterWords": words}
 	if msg, ok := admin.takeFlash(r.URL.Query().Get("msg")); ok {
 		data["Flash"] = msg
 	}

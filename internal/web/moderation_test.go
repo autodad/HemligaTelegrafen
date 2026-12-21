@@ -1,0 +1,311 @@
+package web
+
+// moderation_test.go – barnskyddet: åtkomstkontroll för /mod, ordfiltret,
+// tystning och borttagning av telegram, plus moderatorhanteringen i /admin.
+
+import (
+	"database/sql"
+	"net/http"
+	"net/url"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"hemligatelegrafen/internal/config"
+	"hemligatelegrafen/internal/db"
+	"hemligatelegrafen/internal/morse"
+)
+
+// newAdminServer är newServer med HT_ADMIN_PASSWORD satt, så att /admin
+// (och admin-delen av /mod) går att testa.
+func newAdminServer(t *testing.T) (*Server, *sql.DB) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "web.db")
+	database, err := db.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { database.Close() })
+	s, err := New(database, config.Config{Addr: "test", DBPath: path, AdminPassword: "långt-admin-lösenord-123"}, morse.Public(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s, database
+}
+
+func TestModAccessControl(t *testing.T) {
+	s, _ := newAdminServer(t)
+	seedAgents(t, s.db)
+	h := s.Routes()
+
+	// Oinloggad: 404 (inte 303 – sidan ska inte avslöja att den finns).
+	anon := newClient(t, h)
+	if code, _ := anon.get(t, "/mod"); code != http.StatusNotFound {
+		t.Errorf("oinloggad /mod ska ge 404, fick %d", code)
+	}
+
+	// Vanlig agent: 404.
+	plain := newClient(t, h)
+	plain.login(t, "agent1", "losen-agent1")
+	if code, _ := plain.get(t, "/mod"); code != http.StatusNotFound {
+		t.Errorf("vanlig agent ska inte se /mod (404), fick %d", code)
+	}
+
+	// Utsedd moderator: 200.
+	if err := db.SetModerator(s.db, "agent1", true); err != nil {
+		t.Fatal(err)
+	}
+	if code, _ := plain.get(t, "/mod"); code != http.StatusOK {
+		t.Errorf("moderator ska se /mod (200), fick %d", code)
+	}
+
+	// Admin-cookie: 200 även utan agentsession.
+	adminc := newClient(t, h)
+	if _, res := adminc.adminLogin(t, "långt-admin-lösenord-123"); res.StatusCode != http.StatusSeeOther {
+		t.Fatal("admin-inloggning misslyckades")
+	}
+	if code, _ := adminc.get(t, "/mod"); code != http.StatusOK {
+		t.Errorf("admin ska se /mod (200), fick %d", code)
+	}
+
+	// Moderators POST utan CSRF-token avvisas.
+	code, _ := plain.postForm(t, "/mod/mute", url.Values{"username": {"agent2"}, "action": {"mute"}})
+	if code != http.StatusForbidden {
+		t.Errorf("POST utan CSRF ska ge 403, fick %d", code)
+	}
+
+	// När moderatorrollen tas bort stängs åtkomsten igen.
+	if err := db.SetModerator(s.db, "agent1", false); err != nil {
+		t.Fatal(err)
+	}
+	if code, _ := plain.get(t, "/mod"); code != http.StatusNotFound {
+		t.Errorf("före detta moderator ska inte längre se /mod (404), fick %d", code)
+	}
+}
+
+func TestProfanityFilterBlocksSending(t *testing.T) {
+	s, database := newServer(t)
+	seedAgents(t, database)
+	h := s.Routes()
+
+	sender := newClient(t, h)
+	sender.login(t, "agent1", "losen-agent1")
+	csrf := sender.sessionCSRF(t)
+
+	// Rent meddelande går igenom.
+	code, resp := sender.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "HEJ PA DIG"}, csrf)
+	if code != http.StatusOK {
+		t.Fatalf("rent meddelande ska gå igenom, fick %d %v", code, resp)
+	}
+
+	// Elakt meddelande stoppas med vänligt meddelande.
+	code, resp = sender.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "DU AR EN IDIOT"}, csrf)
+	if code != http.StatusBadRequest {
+		t.Fatalf("elakt meddelande ska stoppas (400), fick %d %v", code, resp)
+	}
+	if msg, _ := resp["error"].(string); !strings.Contains(msg, "skriva om") {
+		t.Errorf("vänlig feedback ska ges, fick %q", msg)
+	}
+
+	// Försöket är loggat för vuxna (med träffat ord, aldrig till barnet).
+	events, err := db.ListModerationEvents(database, 10)
+	if err != nil || len(events) != 1 {
+		t.Fatalf("stoppade försök ska vara loggade: %v %v", err, events)
+	}
+	if events[0].AgentName != "agent1" || events[0].MatchedWord != "idiot" {
+		t.Errorf("loggrad: %+v", events[0])
+	}
+	if events[0].Text != "DU AR EN IDIOT" {
+		t.Errorf("loggrad ska spara texten: %+v", events[0])
+	}
+
+	// Det stoppade meddelandet sparades ALDRIG som telegram.
+	inbox, _ := db.ListInbox(database, 2)
+	if len(inbox) != 1 {
+		t.Errorf("bara det rena telegrammet ska finnas, fick %d", len(inbox))
+	}
+
+	// Heltordsmatchning: "FAN" inuti "FANTASTISKA" släpper igenom.
+	code, _ = sender.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "VI AR FANTASTISKA"}, csrf)
+	if code != http.StatusOK {
+		t.Errorf("ord inuti annat ord ska inte stoppas (200), fick %d", code)
+	}
+
+	// Vuxen kan lägga till egna ord (även med å/ä/ö – jämförs som a/a/o).
+	if _, err := db.AddFilterWord(database, "ÅSNA"); err != nil {
+		t.Fatal(err)
+	}
+	code, _ = sender.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "DU ASNA"}, csrf)
+	if code != http.StatusBadRequest {
+		t.Errorf("asna ska matcha över translittereringen (400), fick %d", code)
+	}
+}
+
+func TestMuteBlocksSending(t *testing.T) {
+	s, database := newServer(t)
+	seedAgents(t, database)
+	h := s.Routes()
+
+	sender := newClient(t, h)
+	sender.login(t, "agent1", "losen-agent1")
+	csrf := sender.sessionCSRF(t)
+
+	future := db.MuteUntilFormat(time.Now().Add(time.Hour))
+	if err := db.SetMuted(database, "agent1", &future); err != nil {
+		t.Fatal(err)
+	}
+	code, _ := sender.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "HEJ"}, csrf)
+	if code != http.StatusForbidden {
+		t.Fatalf("tystad agent ska avvisas (403), fick %d", code)
+	}
+
+	// Släppt fram igen: sändning fungerar.
+	if err := db.SetMuted(database, "agent1", nil); err != nil {
+		t.Fatal(err)
+	}
+	code, _ = sender.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "HEJ"}, csrf)
+	if code != http.StatusOK {
+		t.Fatalf("släppt agent ska kunna sända (200), fick %d", code)
+	}
+
+	// Gammal tystnad (tiden passerad) blockerar inte.
+	past := db.MuteUntilFormat(time.Now().Add(-time.Minute))
+	if err := db.SetMuted(database, "agent1", &past); err != nil {
+		t.Fatal(err)
+	}
+	code, _ = sender.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "HEJ DA"}, csrf)
+	if code != http.StatusOK {
+		t.Fatalf("utgången tystnad ska inte blockera (200), fick %d", code)
+	}
+}
+
+func TestModRemoveMessage(t *testing.T) {
+	s, database := newServer(t)
+	seedAgents(t, database)
+	h := s.Routes()
+
+	sender := newClient(t, h)
+	sender.login(t, "agent1", "losen-agent1")
+	csrf := sender.sessionCSRF(t)
+	code, resp := sender.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "ELAKT ORD"}, csrf)
+	if code != http.StatusOK {
+		t.Fatalf("sändning: %d %v", code, resp)
+	}
+	if err := db.SetModerator(database, "agent2", true); err != nil {
+		t.Fatal(err)
+	}
+
+	// Moderatorn ser telegrammet med klartext och morse.
+	mod := newClient(t, h)
+	mod.login(t, "agent2", "losen-agent2")
+	_, body := mod.get(t, "/mod")
+	if !strings.Contains(body, "ELAKT ORD") {
+		t.Error("tillsynen ska visa telegrammen")
+	}
+
+	// Ta bort telegrammet via formuläret (CSRF från /mod-sidan).
+	_, modPage := mod.get(t, "/mod")
+	m := csrfFieldRe.FindSubmatch([]byte(modPage))
+	if m == nil {
+		t.Fatal("ingen csrf-token på /mod")
+	}
+	code, _ = mod.postForm(t, "/mod/remove", url.Values{
+		"csrf": {string(m[1])}, "id": {"1"},
+	})
+	if code != http.StatusSeeOther {
+		t.Fatalf("borttagning ska redirecta (303), fick %d", code)
+	}
+
+	// Mottagarens telegram är nu den vänliga notisen (text + morse bytt).
+	msg, err := db.GetMessageForRecipient(database, 1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if msg.BodyText != db.RemovedMessageNotice {
+		t.Errorf("telegram ska visa notisen, fick %q", msg.BodyText)
+	}
+	if !strings.Contains(msg.Morse, " / ") {
+		t.Errorf("notisen ska vara kodad till morse, fick %q", msg.Morse)
+	}
+
+	// Tystningsflödet: moderatorn tystar agent1 och agent1 blockeras.
+	code, _ = mod.postForm(t, "/mod/mute", url.Values{
+		"csrf": {string(m[1])}, "username": {"agent1"}, "action": {"mute"},
+	})
+	if code != http.StatusSeeOther {
+		t.Fatalf("tystning ska redirecta (303), fick %d", code)
+	}
+	sendCode, _ := sender.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "HEJ IGEN"}, csrf)
+	if sendCode != http.StatusForbidden {
+		t.Errorf("tystad agent ska inte kunna sända (403), fick %d", sendCode)
+	}
+	code, _ = mod.postForm(t, "/mod/mute", url.Values{
+		"csrf": {string(m[1])}, "username": {"agent1"}, "action": {"unmute"},
+	})
+	if code != http.StatusSeeOther {
+		t.Fatalf("släpp fram ska redirecta (303), fick %d", code)
+	}
+	sendCode, _ = sender.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "HEJ IGEN"}, csrf)
+	if sendCode != http.StatusOK {
+		t.Errorf("släppt agent ska kunna sända (200), fick %d", sendCode)
+	}
+}
+
+func TestAdminModeratorAndFilterManagement(t *testing.T) {
+	s, database := newAdminServer(t)
+	seedAgents(t, database)
+	h := s.Routes()
+
+	adminc := newClient(t, h)
+	adminc.adminLogin(t, "långt-admin-lösenord-123")
+	csrf := adminc.adminCSRF(t)
+
+	// Gör agent1 till moderator via /admin-formuläret.
+	code, _ := adminc.postForm(t, "/admin/agents/moderator", url.Values{
+		"csrf": {csrf}, "username": {"agent1"}, "on": {"1"},
+	})
+	if code != http.StatusSeeOther {
+		t.Fatalf("moderatorväljaren ska redirecta (303), fick %d", code)
+	}
+	if ok, _ := db.IsModeratorByID(database, 1); !ok {
+		t.Error("agent1 ska vara moderator i databasen")
+	}
+	_, body := adminc.get(t, "/admin")
+	if !strings.Contains(body, "moderator") {
+		t.Error("agentlistan ska markera moderatorn")
+	}
+
+	// Agent1 kan nu öppna /mod.
+	agent := newClient(t, h)
+	agent.login(t, "agent1", "losen-agent1")
+	if code, _ := agent.get(t, "/mod"); code != http.StatusOK {
+		t.Errorf("ny moderator ska se /mod (200), fick %d", code)
+	}
+
+	// Ordfilter: lägg till + visas; ta bort + försvinner.
+	code, _ = adminc.postForm(t, "/admin/filter/add", url.Values{"csrf": {csrf}, "word": {"TestOrd"}})
+	if code != http.StatusSeeOther {
+		t.Fatalf("filtertillägg ska redirecta (303), fick %d", code)
+	}
+	words, _ := db.FilterWords(database)
+	found := false
+	for _, w := range words {
+		if w == "testord" {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("testord ska finnas i filtret: %v", words)
+	}
+	code, _ = adminc.postForm(t, "/admin/filter/remove", url.Values{"csrf": {csrf}, "word": {"testord"}})
+	if code != http.StatusSeeOther {
+		t.Fatalf("filterborttag ska redirecta (303), fick %d", code)
+	}
+	words, _ = db.FilterWords(database)
+	for _, w := range words {
+		if w == "testord" {
+			t.Error("testord ska vara borttaget")
+		}
+	}
+}

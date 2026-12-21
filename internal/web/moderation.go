@@ -1,0 +1,253 @@
+package web
+
+// moderation.go – barnskyddet: ordfilter, telegraf-tillsyn (/mod) och
+// tystning. Endast admin (HT_ADMIN_PASSWORD) eller utsedda moderatorer
+// (is_moderator i databasen) kommer in på /mod; alla andra får 404,
+// precis som för /admin – en obehörig ska inte ens veta att sidan finns.
+
+import (
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+
+	"hemligatelegrafen/internal/db"
+	"hemligatelegrafen/internal/morse"
+)
+
+// normalizeForFilter gör text jämförbar: versaler, å/ä -> A, ö -> O och
+// allt annat (skiljetecken, siffror) blir mellanslag. Telegrafens
+// meddelanden är redan A–Z, men föräldrar skriver filterord med å/ä/ö.
+func normalizeForFilter(s string) string {
+	var b strings.Builder
+	for _, r := range strings.ToUpper(s) {
+		switch {
+		case r >= 'A' && r <= 'Z':
+			b.WriteRune(r)
+		case r == 'Å' || r == 'Ä':
+			b.WriteRune('A')
+		case r == 'Ö':
+			b.WriteRune('O')
+		default:
+			b.WriteRune(' ')
+		}
+	}
+	return strings.Join(strings.Fields(b.String()), " ")
+}
+
+// filterHit returnerar det första filterord som förekommer som helt ord
+// (eller hel fras) i texten, eller "" när texten är ren. Båda sidor
+// normaliseras, så "Åsna" i listan fångar "ASNA" i telegrammet.
+func filterHit(text string, words []string) string {
+	norm := " " + normalizeForFilter(text) + " "
+	for _, w := range words {
+		nw := normalizeForFilter(w)
+		if nw != "" && strings.Contains(norm, " "+nw+" ") {
+			return w
+		}
+	}
+	return ""
+}
+
+// canModerate: antingen en öppnad vuxen-central (admin-cookie) eller en
+// inloggad agent som är utsedd moderator i databasen.
+func (s *Server) canModerate(r *http.Request, session *sess) bool {
+	if admin.valid(r) {
+		return true
+	}
+	if session == nil {
+		return false
+	}
+	isMod, err := db.IsModeratorByID(s.db, session.UserID)
+	return err == nil && isMod
+}
+
+// modGuard skyddar /mod och dess formulär. Obehöriga får 404.
+func (s *Server) modGuard(next func(http.ResponseWriter, *http.Request, *sess)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		session := s.sessionFromRequest(r)
+		if !s.canModerate(r, session) {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		next(w, r, session)
+	}
+}
+
+// modRedirectFlash lagrar ett engångsmeddelande och skickar till /mod.
+func (s *Server) modRedirectFlash(w http.ResponseWriter, r *http.Request, msg adminFlashMsg) {
+	http.Redirect(w, r, "/mod?msg="+admin.putFlash(msg), http.StatusSeeOther)
+}
+
+// modFormCheck läser formuläret och kräver dubbel-submit-CSRF (samma
+// mekanism som /admin – fungerar för både admin-cookie och moderator).
+func (s *Server) modFormCheck(w http.ResponseWriter, r *http.Request) bool {
+	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
+		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		return false
+	}
+	return true
+}
+
+// handleMod visar tillsynen: senaste telegrammen (med text och morse),
+// stoppade försök från ordfiltret och möjlighet att ta bort/tysta.
+func (s *Server) handleMod(w http.ResponseWriter, r *http.Request, _ *sess) {
+	messages, err := db.ListRecentMessages(s.db, 100)
+	if err != nil {
+		http.Error(w, "internt fel", http.StatusInternalServerError)
+		return
+	}
+	events, err := db.ListModerationEvents(s.db, 50)
+	if err != nil {
+		http.Error(w, "internt fel", http.StatusInternalServerError)
+		return
+	}
+	data := map[string]any{
+		"Page":     "mod",
+		"Messages": messages,
+		"Events":   events,
+		"IsAdmin":  admin.valid(r),
+	}
+	if msg, ok := admin.takeFlash(r.URL.Query().Get("msg")); ok {
+		data["Flash"] = msg
+	}
+	s.render(w, http.StatusOK, "mod", Page{
+		Title: "Telegraf-tillsyn",
+		CSRF:  s.ensureCSRFCookie(w, r),
+		Data:  data,
+	})
+}
+
+// handleModRemove byter ut ett olämpligt telegram mot en vänlig notis.
+func (s *Server) handleModRemove(w http.ResponseWriter, r *http.Request, _ *sess) {
+	if !s.modFormCheck(w, r) {
+		return
+	}
+	id, err := strconv.ParseInt(r.PostFormValue("id"), 10, 64)
+	if err != nil {
+		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Telegrammet hittades inte."})
+		return
+	}
+	notice := normalizeForFilter(db.RemovedMessageNotice)
+	noticeMorse, err := morse.EncodeText(notice, morse.CharMap(s.morse.Alphabet.Letters))
+	if err != nil {
+		http.Error(w, "internt fel", http.StatusInternalServerError)
+		return
+	}
+	if err := db.HideMessage(s.db, id, db.RemovedMessageNotice, noticeMorse); err != nil {
+		msg := "Kunde inte ta bort telegrammet: " + err.Error()
+		if err == db.ErrNotFound {
+			msg = "Telegrammet finns inte (kanske redan borttaget)."
+		}
+		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg})
+		return
+	}
+	s.modRedirectFlash(w, r, adminFlashMsg{
+		Kind: "ok",
+		Text: "Telegrammet är borttaget – mottagaren ser nu en vänlig notis i stället.",
+	})
+}
+
+// handleModMute tystar (eller släpper fram) en agent i 24 timmar.
+func (s *Server) handleModMute(w http.ResponseWriter, r *http.Request, _ *sess) {
+	if !s.modFormCheck(w, r) {
+		return
+	}
+	name := trimName(r.PostFormValue("username"))
+	switch r.PostFormValue("action") {
+	case "unmute":
+		if err := db.SetMuted(s.db, name, nil); err != nil {
+			msg := "Kunde inte släppa fram agenten: " + err.Error()
+			if err == db.ErrNotFound {
+				msg = "Det finns ingen agent med det namnet."
+			}
+			s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
+			return
+		}
+		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Agent: name, Text: name + " får sända igen."})
+	default: // "mute"
+		until := db.MuteUntilFormat(time.Now().Add(24 * time.Hour))
+		if err := db.SetMuted(s.db, name, &until); err != nil {
+			msg := "Kunde inte tysta agenten: " + err.Error()
+			if err == db.ErrNotFound {
+				msg = "Det finns ingen agent med det namnet."
+			}
+			s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
+			return
+		}
+		s.modRedirectFlash(w, r, adminFlashMsg{
+			Kind: "ok", Agent: name,
+			Text: name + " får inte sända i 24 timmar (kan släppas fram tidigare här).",
+		})
+	}
+}
+
+// handleAdminModerator gör en agent till moderator (eller tvärtom).
+// Endast admin når hit via adminGuard.
+func (s *Server) handleAdminModerator(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
+		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		return
+	}
+	name := trimName(r.PostFormValue("username"))
+	on := r.PostFormValue("on") == "1"
+	if err := db.SetModerator(s.db, name, on); err != nil {
+		msg := "Kunde inte uppdatera moderatorrollen: " + err.Error()
+		if err == db.ErrNotFound {
+			msg = "Det finns ingen agent med det namnet."
+		}
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
+		return
+	}
+	text := name + " är inte längre moderator."
+	if on {
+		text = name + " är nu moderator och kan öppna telegraf-tillsynen på /mod."
+	}
+	s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Agent: name, Text: text})
+}
+
+// handleAdminFilterAdd lägger till ett ord i ordfiltret.
+func (s *Server) handleAdminFilterAdd(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
+		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		return
+	}
+	word := strings.ToLower(strings.TrimSpace(r.PostFormValue("word")))
+	if word == "" {
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Skriv ett ord att filtrera."})
+		return
+	}
+	if n := len([]rune(word)); n > 40 {
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Ordet är för långt (högst 40 tecken)."})
+		return
+	}
+	added, err := db.AddFilterWord(s.db, word)
+	if err != nil {
+		http.Error(w, "internt fel", http.StatusInternalServerError)
+		return
+	}
+	msg := "Ordet finns redan i filtret."
+	if added {
+		msg = "Ordet \"" + word + "\" stoppas nu från att skickas."
+	}
+	s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Text: msg})
+}
+
+// handleAdminFilterRemove tar bort ett ord ur ordfiltret.
+func (s *Server) handleAdminFilterRemove(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
+		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		return
+	}
+	word := strings.ToLower(strings.TrimSpace(r.PostFormValue("word")))
+	if err := db.DeleteFilterWord(s.db, word); err != nil {
+		msg := "Kunde inte ta bort ordet: " + err.Error()
+		if err == db.ErrNotFound {
+			msg = "Ordet finns inte i filtret."
+		}
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg})
+		return
+	}
+	s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Text: "Ordet \"" + word + "\" är borttaget ur filtret."})
+}

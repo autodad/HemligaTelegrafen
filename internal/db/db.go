@@ -40,6 +40,20 @@ func Open(path string) (*sql.DB, error) {
 	return handle, nil
 }
 
+// applyStmt kör ett enskilt uttalande. ALTER TABLE ... ADD COLUMN som
+// redan är gjord (t.ex. om en kolumn lagts till manuellt i en äldre
+// databas) är inte ett fel: den hoppas över så att migreringen ändå
+// kan markeras som tillämpad.
+func applyStmt(database *sql.DB, migration, stmt string) error {
+	_, err := database.Exec(stmt)
+	if err != nil && strings.HasPrefix(strings.ToUpper(strings.TrimSpace(stmt)), "ALTER TABLE") &&
+		strings.Contains(strings.ToLower(err.Error()), "duplicate column name") {
+		fmt.Printf("Migrering %s: kolumnen fanns redan – hoppar över.\n", migration)
+		return nil
+	}
+	return err
+}
+
 func migrate(database *sql.DB) error {
 	if _, err := database.Exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
 		name       TEXT PRIMARY KEY,
@@ -70,26 +84,48 @@ func migrate(database *sql.DB) error {
 		if err != nil {
 			return err
 		}
-		// Dela på ";" och ta bort kommentarsrader innan körning.
-		for _, stmt := range strings.Split(string(content), ";") {
-			var lines []string
-			for _, line := range strings.Split(stmt, "\n") {
-				if strings.HasPrefix(strings.TrimSpace(line), "--") {
-					continue
-				}
-				lines = append(lines, line)
-			}
-			stmt = strings.TrimSpace(strings.Join(lines, "\n"))
-			if stmt == "" {
-				continue
-			}
-			if _, err := database.Exec(stmt); err != nil {
-				return fmt.Errorf("migrering %s: %w", name, err)
-			}
-		}
-		if _, err := database.Exec(`INSERT INTO schema_migrations (name) VALUES (?)`, name); err != nil {
+		if err := applyMigration(database, name, string(content)); err != nil {
 			return err
 		}
+		fmt.Printf("Migrering tillämpad: %s\n", name)
+	}
+	return nil
+}
+
+// applyMigration kör en migreringsfil i EN transaktion: antingen läggs
+// hela steget till, eller så lämnas databasen orörd (aldrig halvklar).
+func applyMigration(database *sql.DB, name, content string) (err error) {
+	if _, err = database.Exec(`BEGIN IMMEDIATE`); err != nil {
+		return fmt.Errorf("migrering %s: påbörja transaktion: %w", name, err)
+	}
+	defer func() {
+		if err != nil {
+			database.Exec(`ROLLBACK`)
+		}
+	}()
+	// Kommentarsrader tas bort FÖRE uppdelningen på ";" – annars kan ett
+	// semikolon i en kommentar spränga isär ett uttalande.
+	var cleaned []string
+	for _, line := range strings.Split(content, "\n") {
+		if strings.HasPrefix(strings.TrimSpace(line), "--") {
+			continue
+		}
+		cleaned = append(cleaned, line)
+	}
+	for _, stmt := range strings.Split(strings.Join(cleaned, "\n"), ";") {
+		stmt = strings.TrimSpace(stmt)
+		if stmt == "" {
+			continue
+		}
+		if err = applyStmt(database, name, stmt); err != nil {
+			return fmt.Errorf("migrering %s: %w", name, err)
+		}
+	}
+	if _, err = database.Exec(`INSERT INTO schema_migrations (name) VALUES (?)`, name); err != nil {
+		return fmt.Errorf("migrering %s: markera tillämpad: %w", name, err)
+	}
+	if _, err = database.Exec(`COMMIT`); err != nil {
+		return fmt.Errorf("migrering %s: slutför transaktion: %w", name, err)
 	}
 	return nil
 }

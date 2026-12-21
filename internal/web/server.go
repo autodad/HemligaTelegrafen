@@ -28,7 +28,7 @@ type Server struct {
 	adminHash string // bcrypt av HT_ADMIN_PASSWORD (tom = /admin avstängd)
 }
 
-var pageNames = []string{"login", "home", "training", "radio", "inbox", "telegram", "admin", "adminlogin", "offline"}
+var pageNames = []string{"login", "home", "training", "radio", "inbox", "telegram", "admin", "adminlogin", "offline", "mod"}
 
 // New skapar servern och parsar alla templates en gång (embedded FS är
 // oföränderlig, så cachning är säker).
@@ -130,6 +130,15 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /admin/agents/create", s.adminGuard(s.handleAdminCreate))
 	mux.HandleFunc("POST /admin/agents/password", s.adminGuard(s.handleAdminPassword))
 	mux.HandleFunc("POST /admin/agents/delete", s.adminGuard(s.handleAdminDelete))
+	mux.HandleFunc("POST /admin/agents/moderator", s.adminGuard(s.handleAdminModerator))
+	mux.HandleFunc("POST /admin/filter/add", s.adminGuard(s.handleAdminFilterAdd))
+	mux.HandleFunc("POST /admin/filter/remove", s.adminGuard(s.handleAdminFilterRemove))
+
+	// Telegraf-tillsyn (/mod): admin eller utsedd moderator – alla andra
+	// får 404, så att barnen aldrig ens ser att sidan finns.
+	mux.HandleFunc("GET /mod", s.modGuard(s.handleMod))
+	mux.HandleFunc("POST /mod/remove", s.modGuard(s.handleModRemove))
+	mux.HandleFunc("POST /mod/mute", s.modGuard(s.handleModMute))
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)

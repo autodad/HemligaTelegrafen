@@ -18,6 +18,10 @@ type User struct {
 	CreatedAt  string
 	Difficulty string
 	Avatar     string
+	// Moderator och tystning (barnskydd): IsModerator sätts av vuxna i
+	// /admin; MutedUntil är tomt när agenten får sända fritt.
+	IsModerator bool
+	MutedUntil  string
 }
 
 func CreateUser(database *sql.DB, username, passwordHash string) (int64, error) {
@@ -31,31 +35,44 @@ func CreateUser(database *sql.DB, username, passwordHash string) (int64, error) 
 	return res.LastInsertId()
 }
 
-func GetUserByUsername(database *sql.DB, username string) (*User, string, error) {
+// userCols är kolumnlistan för User-uppslag.
+const userCols = `id, username, password_hash, created_at, difficulty, avatar, is_moderator, muted_until`
+
+// scanUser läser en User-rad; muted_until normaliseras till "" när agenten
+// inte är tystad just nu (tiden har passerat eller värdet saknas).
+func scanUser(scan func(dest ...any) error) (*User, string, error) {
 	var u User
 	var hash string
-	err := database.QueryRow(`SELECT id, username, password_hash, created_at, difficulty, avatar FROM users WHERE username = ?`, username).
-		Scan(&u.ID, &u.Username, &hash, &u.CreatedAt, &u.Difficulty, &u.Avatar)
+	var muted sql.NullString
+	if err := scan(&u.ID, &u.Username, &hash, &u.CreatedAt, &u.Difficulty, &u.Avatar, &u.IsModerator, &muted); err != nil {
+		return nil, "", err
+	}
+	u.MutedUntil = activeMutedUntil(muted)
+	return &u, hash, nil
+}
+
+func GetUserByUsername(database *sql.DB, username string) (*User, string, error) {
+	row := database.QueryRow(`SELECT `+userCols+` FROM users WHERE username = ?`, username)
+	u, hash, err := scanUser(row.Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, "", ErrNotFound
 	}
 	if err != nil {
 		return nil, "", err
 	}
-	return &u, hash, nil
+	return u, hash, nil
 }
 
 func GetUserByID(database *sql.DB, id int64) (*User, error) {
-	var u User
-	err := database.QueryRow(`SELECT id, username, created_at, difficulty, avatar FROM users WHERE id = ?`, id).
-		Scan(&u.ID, &u.Username, &u.CreatedAt, &u.Difficulty, &u.Avatar)
+	row := database.QueryRow(`SELECT `+userCols+` FROM users WHERE id = ?`, id)
+	u, _, err := scanUser(row.Scan)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
 	if err != nil {
 		return nil, err
 	}
-	return &u, nil
+	return u, nil
 }
 
 // UpdateUserDifficulty sparar agentens svårighetsgrad (valideras av anroparen).
@@ -71,15 +88,18 @@ func UpdateUserAvatar(database *sql.DB, userID int64, avatar string) error {
 }
 
 // Agent är ett kort namn+avatar-objekt för mottagarlistor i gränssnittet.
+// IsModerator/MutedUntil används i /admin (moderator-markering, tystnad).
 type Agent struct {
-	Username  string
-	Avatar    string
-	CreatedAt string
+	Username    string
+	Avatar      string
+	CreatedAt   string
+	IsModerator bool
+	MutedUntil  string
 }
 
 // ListAgents returnerar alla agentnamn (med avatar) utom en själv, sorterade.
 func ListAgents(database *sql.DB, excludeID int64) ([]Agent, error) {
-	rows, err := database.Query(`SELECT username, avatar, created_at FROM users WHERE id <> ? ORDER BY username`, excludeID)
+	rows, err := database.Query(`SELECT username, avatar, created_at, is_moderator, muted_until FROM users WHERE id <> ? ORDER BY username`, excludeID)
 	if err != nil {
 		return nil, err
 	}
@@ -87,9 +107,11 @@ func ListAgents(database *sql.DB, excludeID int64) ([]Agent, error) {
 	var out []Agent
 	for rows.Next() {
 		var a Agent
-		if err := rows.Scan(&a.Username, &a.Avatar, &a.CreatedAt); err != nil {
+		var muted sql.NullString
+		if err := rows.Scan(&a.Username, &a.Avatar, &a.CreatedAt, &a.IsModerator, &muted); err != nil {
 			return nil, err
 		}
+		a.MutedUntil = activeMutedUntil(muted)
 		out = append(out, a)
 	}
 	return out, rows.Err()

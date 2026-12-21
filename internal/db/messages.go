@@ -3,14 +3,14 @@ package db
 import "database/sql"
 
 type Message struct {
-	ID             int64
-	Sender         string
-	SenderAvatar   string
-	Recipient      string
-	BodyText       string
-	Morse          string
-	CreatedAt      string
-	Read, Decoded  bool
+	ID            int64
+	Sender        string
+	SenderAvatar  string
+	Recipient     string
+	BodyText      string
+	Morse         string
+	CreatedAt     string
+	Read, Decoded bool
 }
 
 func InsertMessage(database *sql.DB, senderID, recipientID int64, text, morse string) (int64, error) {
