@@ -4,20 +4,11 @@ import { TelegraphKey } from './keyer.js';
 import { MorseTree } from './tree.js';
 import { AlphabetPanel } from './alphabet.js';
 import { attachMeter } from './meter.js';
-import { playSequence } from './playback.js';
+import { playSequence, buildChoiceSet, renderChoices, stepMode, setStepMode } from './playback.js';
 import { toast, celebrate, stars, shake, flash, placeHelpButtons } from './fx.js';
 import { queueResult } from './results-queue.js';
 
 const root = document.querySelector('[data-training]');
-
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 export function init(cfg, audio) {
   if (!root) return;
@@ -407,35 +398,13 @@ function initMissionFlow(ctx) {
   // knappar på samma platser genom hela ordet (inget som hoppar runt).
   // Rätt bokstav är alltid med; distraktorer väljs helst med samma
   // kodelängd (förväxlingsbara).
-  function buildChoiceSet(prompt, levelLetters) {
-    const targets = [...new Set(prompt.split(''))];
-    const pool = levelLetters.filter(ch => !targets.includes(ch));
-    const lengths = new Set(targets.map(ch => (charMap.get(ch) || '').length));
-    const sameLen = shuffle(pool.filter(ch => lengths.has((charMap.get(ch) || '').length)));
-    const rest = shuffle(pool.filter(ch => !lengths.has((charMap.get(ch) || '').length)));
-    return shuffle([...targets, ...sameLen, ...rest].slice(0, Math.max(4, targets.length)));
-  }
-
   // Knapparna byggs EN gång per ord och byter aldrig plats inom ordet.
   function showChoices() {
     const wi = wordIndex();
     if (!state.choiceSets.has(wi)) {
-      state.choiceSets.set(wi, buildChoiceSet(state.prompt.split(' ')[wi], state.level.letters));
+      state.choiceSets.set(wi, buildChoiceSet(state.prompt.split(' ')[wi], state.level.letters, charMap, 4));
     }
-    renderChoices(state.choiceSets.get(wi));
-  }
-
-  function renderChoices(letters) {
-    if (!choicesEl) return;
-    choicesEl.innerHTML = '';
-    for (const ch of letters) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'choice-btn';
-      b.dataset.choice = ch;
-      b.textContent = ch;
-      choicesEl.appendChild(b);
-    }
+    renderChoices(choicesEl, state.choiceSets.get(wi));
   }
 
   if (choicesEl) choicesEl.addEventListener('click', (e) => {
@@ -449,7 +418,10 @@ function initMissionFlow(ctx) {
       const word = wordIndex();
       advanceSlot();
       if (state.slotIndex >= state.prompt.length) promptSolved();
-      else if (wordIndex() !== word) showChoices();
+      else {
+        if (wordIndex() !== word) showChoices();
+        if (stepMode()) playNextLetter();
+      }
     } else {
       state.mistakes++;
       state.promptMistakes++;
@@ -459,17 +431,39 @@ function initMissionFlow(ctx) {
     }
   });
 
+  // I läget "En i taget" spelas nästa bokstav av sig själv efter rätt svar.
+  function playNextLetter() {
+    const current = state, at = state.slotIndex, prompt = state.prompt;
+    feedbackEl.textContent = 'Rätt! Nästa bokstav…';
+    setTimeout(() => {
+      if (state === current && state.prompt === prompt && state.slotIndex === at && stepMode()) playCurrent();
+    }, 600);
+  }
+
+  // markSlot låter en markering följa signalen genom svarsrutorna.
+  function markSlot(i) {
+    answerSlotsEl?.querySelectorAll('.is-playing').forEach(s => s.classList.remove('is-playing'));
+    if (i !== null) answerSlotsEl?.querySelector(`[data-i="${i}"]`)?.classList.add('is-playing');
+  }
+
   function playCurrent() {
-    if (!state) return;
+    if (!state || state.slotIndex >= state.prompt.length) return;
     if (player) player.stop();
     // En mening spelas från ordet man är på, så att det går att ta om ett
     // ord i taget utan att lyssna igenom allt igen.
-    const words = state.prompt.split(' ').slice(wordIndex())
-      .map(word => word.split('').map(ch => charMap.get(ch)));
+    const single = stepMode();
+    let pos = single ? state.slotIndex : state.prompt.lastIndexOf(' ', state.slotIndex) + 1;
+    const slots = []; // rutans nummer för varje spelad bokstav
+    const words = (single ? [state.prompt[pos]] : state.prompt.slice(pos).split(' ')).map((word) => {
+      slots.push([...word].map((_, n) => pos + n));
+      pos += word.length + 1;
+      return [...word].map(ch => charMap.get(ch));
+    });
     player = playSequence({
       audio, words,
       timingKey: state.level.listen,
       cfg, tree, alphabet,
+      follow: { on: (ev) => markSlot(slots[ev.wi][ev.li]), clear: () => markSlot(null) },
       letterChars: null, // lyssna-läge: svaret ska inte synas i kodboken
       lamp: {
         on: () => { if (playBtn) playBtn.classList.add('is-playing'); },
@@ -479,11 +473,20 @@ function initMissionFlow(ctx) {
         player = null;
         if (feedbackEl.textContent === 'Lyssna noga…') feedbackEl.textContent = 'Din tur! Välj bokstaven du hörde.';
       },
-      stopped: () => { player = null; },
+      onStopped: () => { player = null; },
     });
     feedbackEl.textContent = 'Lyssna noga…';
   }
   if (playBtn) playBtn.addEventListener('click', playCurrent);
+
+  const stepBtn = root.querySelector('[data-step]');
+  const syncStep = () => stepBtn?.setAttribute('aria-pressed', stepMode() ? 'true' : 'false');
+  stepBtn?.addEventListener('click', () => {
+    setStepMode(!stepMode());
+    syncStep();
+    if (state && state.mode === 'listen') playCurrent();
+  });
+  syncStep();
 
   // Ångra/rensa i inmatningsraden – lägeskänsligt (valknapparna är stabila).
   root.querySelectorAll('[data-undo-answer]').forEach((b) => b.addEventListener('click', () => {

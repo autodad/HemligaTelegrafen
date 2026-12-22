@@ -178,10 +178,13 @@ export class AudioEngine {
       timers.push(setTimeout(() => dispatch(ev), Math.max(0, (ev.t - now) * 1000)));
     }
     timers.push(setTimeout(() => {
-      if (gen === this._gen && handlers.done) handlers.done();
+      if (gen !== this._gen) return;
+      this._stopCurrent = null;
+      if (handlers.done) handlers.done();
     }, Math.max(0, (t - now) * 1000)));
 
     const stop = () => {
+      if (this._stopCurrent === stop) this._stopCurrent = null;
       this._gen++;
       timers.forEach(clearTimeout);
       for (const node of this._scheduled) {
@@ -191,10 +194,13 @@ export class AudioEngine {
       this._scheduled = [];
       if (handlers.stopped) handlers.stopped();
     };
+    this._stopCurrent = stop;
     return { stop, totalMs: Math.round((t - now) * 1000) };
   }
 
   stopAll() {
+    // Avbruten uppspelning ska också släcka lampor och markeringar.
+    if (this._stopCurrent) this._stopCurrent();
     this._gen++;
     for (const node of this._scheduled) {
       try { node.stop(); } catch (e) { /* ok */ }

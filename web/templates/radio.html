@@ -1,7 +1,7 @@
 {{define "content"}}
-<div class="mx-auto flex min-h-[calc(100dvh-8rem)] w-full max-w-xl flex-col sm:min-h-[calc(100dvh-4.5rem)]">
-  <!-- Topprad -->
-  <div class="flex items-center gap-2 pb-2">
+<div class="radio-page mx-auto flex w-full max-w-xl flex-1 flex-col">
+  <!-- Topprad (i nybörjarläget behöver kodboken platsen) -->
+  <div class="{{if eq .Difficulty "nyborjare"}}sr-only{{else}}flex items-center gap-2 pb-2{{end}}">
     <h1 class="min-w-0 flex-1 truncate text-base font-bold text-brass-300">Hemlig radio</h1>
     {{if eq .Difficulty "aspirant"}}
     <button type="button" class="btn-icon shrink-0" data-drawer-toggle aria-expanded="false" aria-controls="fusk-drawer">
@@ -14,48 +14,50 @@
   <!-- Nybörjarläget: fusk-panelen alltid framme överst -->
   {{if eq .Difficulty "nyborjare"}}{{template "drawer" .}}{{end}}
 
-  <div class="panel p-4" data-compose>
+  <div class="panel flex max-h-80 flex-1 flex-col gap-1.5 p-2" data-compose>
     {{if .Data.NoAgents}}
       <p class="text-sm text-stone-300">
         Det finns ingen annan agent att sända till än. Be en vuxen skapa ett till konto, t.ex. med
         <code>agentctl create agent2</code>.
       </p>
     {{else}}
-    <div class="flex flex-wrap items-center gap-2 text-sm">
-      <span class="text-stone-400">Från agent</span>
+    <div class="flex items-center gap-2 text-sm">
+      <span class="sr-only">Från agent {{.User.Username}}</span>
       {{avatarHTML .User.Avatar .User.Username}}
-      <strong class="text-brass-300">{{.User.Username}}</strong>
-      <span class="ml-auto flex items-center gap-2">
-        <span data-recipient-avatar>{{avatarHTML "" ""}}</span>
-        <span class="text-stone-400">till</span>
-      </span>
-    </div>
-    <label class="mt-2 block">
-      <span class="label">Till agent</span>
-      <select data-recipient class="input">
+      <span class="text-stone-400" aria-hidden="true">till</span>
+      <span class="contents" data-recipient-avatar>{{avatarHTML "" ""}}</span>
+      <select data-recipient class="input min-w-0 flex-1" aria-label="Till agent">
         {{range .Data.Recipients}}<option value="{{.Username}}" data-avatar="{{.Avatar}}">{{.Username}}</option>{{end}}
       </select>
-    </label>
-
-    <div class="mt-3 rounded-xl border border-phosphor-dim/50 bg-black/50 p-3">
-      <p class="text-xs uppercase tracking-widest text-stone-500">Telegram</p>
-      <p class="phos-box min-h-[3rem] text-2xl" data-compose-text aria-live="polite"></p>
-      <p class="mt-2 font-mono text-xs text-stone-500" data-compose-morse></p>
+      <button type="button" class="btn-icon" data-sent-open>Skickade</button>
     </div>
 
-    <div class="mt-3 flex items-center gap-3">
-      <button type="button" class="btn btn-brass flex-1" data-send>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
-        Sänd Telegram
+    <div class="flex flex-1 gap-2">
+      <div class="flex min-h-[5rem] min-w-0 flex-1 flex-col rounded-xl border border-phosphor-dim/50 bg-black/50 px-3 py-1.5">
+        <div class="flex items-baseline gap-2 text-xs text-stone-500">
+          <span class="uppercase tracking-widest">Telegram</span>
+          <p class="min-w-0 flex-1 truncate text-stone-200" data-send-feedback aria-live="polite"></p>
+          <span class="shrink-0" data-char-count></span>
+        </div>
+        <!-- Långa telegram rullar i rutan i stället för att göra sidan högre. -->
+        <div class="relative flex-1">
+          <div class="absolute inset-0 overflow-y-auto" data-compose-scroll>
+            <p class="phos-box break-words text-xl leading-7" data-compose-text aria-live="polite"></p>
+          </div>
+        </div>
+        <p class="min-h-[1rem] overflow-hidden whitespace-nowrap font-mono text-xs text-stone-500" data-compose-morse></p>
+      </div>
+      <button type="button" class="btn btn-brass w-16 shrink-0 flex-col px-1" data-send aria-label="Sänd telegram">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+        Sänd
       </button>
     </div>
-    <p class="mt-2 min-h-[1.25rem] text-sm" data-send-feedback aria-live="polite"></p>
     {{end}}
   </div>
 
   {{if not .Data.NoAgents}}
   <!-- Inmatningsrad + nyckel längst ner (tumvänlig) -->
-  <div data-keyer class="mt-auto flex flex-col items-center gap-2 pt-4">
+  <div data-keyer data-controls class="mt-auto flex flex-col items-center gap-2 pt-2">
     <p class="phos-box text-center text-2xl" data-keyer-word aria-label="Telegrammet hittills"></p>
     <div class="h-9 w-full max-w-[16rem] rounded-lg border border-olive-700/60 bg-black/40 px-1">
       <canvas data-meter class="h-full w-full"></canvas>
@@ -70,16 +72,20 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <span class="text-xs text-stone-500" data-char-count></span>
     {{template "key_button" .}}
     <p class="hint">Kort tryck = prick · Långt tryck = streck · ␣ = mellanslag</p>
   </div>
   {{end}}
 
   {{if not .Data.NoAgents}}
-  <div class="panel mt-4 p-4">
-    <h2 class="panel-title">Dina skickade telegram</h2>
-    {{if not .Data.Sent}}<p class="hint">Inga skickade telegram än.</p>{{end}}
+  <dialog class="sent-dialog" data-sent-dialog aria-label="Dina skickade telegram">
+    <div class="mb-2 flex items-center justify-between gap-2">
+      <h2 class="panel-title mb-0">Dina skickade telegram</h2>
+      <form method="dialog"><button class="btn-icon" aria-label="Stäng">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button></form>
+    </div>
+    {{if not .Data.Sent}}<p class="hint" data-sent-empty>Inga skickade telegram än.</p>{{end}}
     <ul class="space-y-2" data-sent-list>
       {{range .Data.Sent}}
       <li class="rounded-lg border border-olive-700/60 bg-olive-900/60 px-3 py-2">
@@ -88,14 +94,14 @@
           <span class="text-stone-400">till</span><strong>{{.Recipient}}</strong>
           <span class="ml-auto text-xs text-stone-500">{{svTime .CreatedAt}}</span>
         </div>
-        <div class="mt-1 flex items-center gap-2">
-          <span class="phos font-semibold">{{.BodyText}}</span>
-          <span class="font-mono text-xs text-stone-500">{{.Morse}}</span>
+        <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="phos min-w-0 break-words font-semibold">{{.BodyText}}</span>
+          <span class="min-w-0 break-words font-mono text-xs text-stone-500">{{.Morse}}</span>
         </div>
       </li>
       {{end}}
     </ul>
-  </div>
+  </dialog>
   {{end}}
 </div>
 

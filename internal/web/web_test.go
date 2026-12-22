@@ -169,7 +169,7 @@ func TestStylesheetHasCoreClasses(t *testing.T) {
 		".grid{",                       // layout
 		".bg-olive-950",                // sidbakgrund
 		".text-stone-200",              // textfärg
-		".min-h-screen",                // body
+		".min-h-\\[100dvh\\]",          // body
 		`.lg\:grid-cols-\[1fr_340px\]`, // sidlayout på desktop (raw string: ett backslash)
 		"@keyframes lamp-blink",
 		"@keyframes card-guide",

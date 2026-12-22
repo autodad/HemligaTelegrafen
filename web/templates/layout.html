@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/css/app.css">
 </head>
-<body class="min-h-screen bg-olive-950 text-stone-200" data-page="{{index .Data "Page"}}" data-difficulty="{{.Difficulty}}">
+<body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="{{index .Data "Page"}}" data-difficulty="{{.Difficulty}}">
 {{if .User}}{{template "nav" .}}{{end}}
 <main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
 {{template "content" .}}

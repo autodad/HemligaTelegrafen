@@ -76,14 +76,22 @@ export function init(cfg, audio) {
         } })
     : null;
 
+  // Skickade telegram ligger i en ruta ovanpå, så att radion ryms på skärmen.
+  const sentDialog = document.querySelector('[data-sent-dialog]');
+  document.querySelector('[data-sent-open]')?.addEventListener('click', () => sentDialog.showModal());
+  sentDialog?.addEventListener('click', (e) => { if (e.target === sentDialog) sentDialog.close(); });
+
+  const scrollEl = compose.querySelector('[data-compose-scroll]');
   let text = '';
 
   function render() {
     textEl.textContent = text || '';
     textEl.classList.toggle('placeholder', !text);
     morseEl.textContent = morsePreview();
-    if (countEl) countEl.textContent = `${text.length} / ${maxLen} tecken`;
+    if (countEl) countEl.textContent = `${text.length}/${maxLen}`;
     if (keyerWordEl) keyerWordEl.textContent = text || ' ';
+    if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
+    morseEl.scrollLeft = morseEl.scrollWidth; // visa den senaste koden
   }
 
   function morsePreview() {
@@ -96,6 +104,7 @@ export function init(cfg, audio) {
     if (text.length >= maxLen) { toast('Telegrammet är fullt!'); return; }
     if (!allowed.has(ch)) return;
     text += ch;
+    feedbackEl.textContent = '';
     render();
   }
 
@@ -138,16 +147,18 @@ export function init(cfg, audio) {
             <span class="ml-auto text-xs text-stone-500">nyss</span>
           </div>
           <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span class="font-semibold text-brass-200 break-words">${escapeHTML(resp.text)}</span>
-            <span class="font-mono text-xs tracking-wider text-phosphor/70 break-words">${escapeHTML(resp.morse)}</span>
+            <span class="min-w-0 font-semibold text-brass-200 break-words">${escapeHTML(resp.text)}</span>
+            <span class="min-w-0 font-mono text-xs tracking-wider text-phosphor/70 break-words">${escapeHTML(resp.morse)}</span>
           </div>`;
         sentList.prepend(li);
+        document.querySelector('[data-sent-empty]')?.remove();
       }
       text = '';
       render();
       celebrate(audio);
     } catch (e) {
       feedbackEl.textContent = e.message;
+      toast(e.message);
       audio.blipErr();
     } finally {
       sendBtn.disabled = false;

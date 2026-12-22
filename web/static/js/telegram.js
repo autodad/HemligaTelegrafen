@@ -1,160 +1,247 @@
-// telegram.js – spela upp inkommande telegram, gissa, visa facit.
-import { parseMorse, postJSON } from './config.js';
+// telegram.js – spela upp inkommande telegram, avkoda (helt eller en bokstav
+// i taget) och visa facit.
+import { parseMorse, postJSON, codeToCharMap, charToCodeMap } from './config.js';
 import { MorseTree } from './tree.js';
-import { AlphabetPanel } from './alphabet.js';
 import { attachMeter } from './meter.js';
-import { playSequence, makeLamp } from './playback.js';
-import { celebrate, toast } from './fx.js';
+import { playSequence, buildChoiceSet, renderChoices, stepMode, setStepMode } from './playback.js';
+import { celebrate, toast, shake } from './fx.js';
 
 export function init(cfg, audio) {
   const article = document.querySelector('[data-telegram]');
   if (!article || article.dataset.ready) return;
   article.dataset.ready = '1';
+  const $ = (sel) => article.querySelector(sel);
 
   const id = Number(article.dataset.id);
-  const morseStr = article.dataset.morse;
-  const decoded = article.dataset.decoded === '1';
-  const words = parseMorse(morseStr); // [[kod,...],[kod,...]] per ord
-  const letterCount = words.reduce((n, w) => n + w.length, 0);
+  const codeMap = codeToCharMap(cfg);
+  const charMap = charToCodeMap(cfg);
+  const words = parseMorse(article.dataset.morse).filter(w => w.length);
+  // Alla bokstäver i ordning, oberoende av ord.
+  const letters = words.flatMap((w, wi) => w.map((code, li) => ({ wi, li, code, char: codeMap.get(code) })));
 
-  const morseDisplay = article.querySelector('[data-morse-display]');
-  const treeContainer = article.querySelector('[data-tree]');
-  const meterCanvas = article.querySelector('[data-meter]');
-  const playBtn = article.querySelector('[data-play]');
-  const stopBtn = article.querySelector('[data-stop]');
-  const speedGroup = article.querySelector('[data-speed]');
-  const crackleBox = article.querySelector('[data-crackle]');
-  const guessBox = article.querySelector('[data-guess-box]');
-  const guessInput = article.querySelector('[data-guess-input]');
-  const guessBtn = article.querySelector('[data-guess]');
-  const decodeBtn = article.querySelector('[data-decode]');
-  const guessFeedback = article.querySelector('[data-guess-feedback]');
-  const revealBox = article.querySelector('[data-reveal-box]');
-  const revealText = article.querySelector('[data-reveal-text]');
-  const revealMap = article.querySelector('[data-reveal-map]');
+  const lettersEl = $('[data-letters]');
+  const countEl = $('[data-letter-count]');
+  const playBtn = $('[data-play]');
+  const crackleBox = $('[data-crackle]');
+  const guessBox = $('[data-guess-box]');
+  const wholeEl = $('[data-guess-whole]');
+  const choicesEl = $('[data-choices]');
+  const guessInput = $('[data-guess-input]');
+  const guessBtn = $('[data-guess]');
+  const feedbackEl = $('[data-guess-feedback]');
+  const decodeBtn = $('[data-decode]');
+  const stepGroup = $('[data-step-mode]');
+  const speedGroup = $('[data-speed-group]');
 
-  if (meterCanvas) attachMeter(audio, meterCanvas);
-  const tree = treeContainer ? new MorseTree(treeContainer, cfg.tree) : null;
-  // Eget lamp-element för uppspelningen (phos-ramens prick).
-  const lamp = makeLamp(morseDisplay);
+  attachMeter(audio, $('[data-meter]'));
+  const tree = new MorseTree($('[data-tree]'), cfg.tree);
 
   let player = null;
+  let solved = 0;        // avkodade bokstäver i läget "En i taget"
+  let revealed = false;
+  let sending = false;
 
-  function currentSpeedKey() {
-    const active = speedGroup && speedGroup.querySelector('.seg.is-active');
-    const v = active ? active.dataset.speed : 'medium';
-    return cfg.chat[v] || cfg.chat.medium;
+  // ---- Bokstavsrutorna ----
+  const tiles = letters.map((l) => {
+    const tile = document.createElement('span');
+    tile.className = 'tele-tile';
+    const ch = document.createElement('b');
+    ch.className = 'tele-char';
+    ch.textContent = '·';
+    const code = document.createElement('span');
+    code.className = 'tele-code';
+    for (const s of l.code) {
+      const sym = document.createElement('i');
+      sym.className = s === '.' ? 'sym-dit' : 'sym-dah';
+      code.appendChild(sym);
+    }
+    code.setAttribute('role', 'img');
+    code.setAttribute('aria-label', l.code);
+    tile.append(ch, code);
+    return tile;
+  });
+  words.forEach((w, wi) => {
+    const group = document.createElement('span');
+    group.className = 'tele-word';
+    letters.forEach((l, i) => { if (l.wi === wi) group.appendChild(tiles[i]); });
+    lettersEl.appendChild(group);
+  });
+  if (!letters.length) lettersEl.textContent = '(tomt telegram)';
+
+  function fillTile(i) {
+    tiles[i].classList.add('is-solved');
+    tiles[i].firstChild.textContent = letters[i].char || '?';
+  }
+  // Rullar bara i rutan – sidan ska stå still.
+  function showTile(i) {
+    const t = tiles[i].getBoundingClientRect(), box = lettersEl.getBoundingClientRect();
+    if (t.top < box.top || t.bottom > box.bottom) lettersEl.scrollTop += t.top - box.top - 4;
+  }
+  function clearMarks() {
+    lettersEl.querySelectorAll('.is-playing, .is-played, .is-on').forEach(e => e.classList.remove('is-playing', 'is-played', 'is-on'));
+  }
+  // Markeringen följer signalen: rutan lyser och varje prick/streck tänds.
+  function markElement(i, symbol) {
+    if (!tiles[i].classList.contains('is-playing')) {
+      lettersEl.querySelector('.is-playing')?.classList.replace('is-playing', 'is-played');
+      tiles[i].classList.add('is-playing');
+      showTile(i);
+    }
+    tiles[i].lastChild.children[symbol].classList.add('is-on');
   }
 
-  function wireSpeed() {
-    if (!speedGroup) return;
-    speedGroup.querySelectorAll('[data-speed]').forEach((b) => {
-      b.addEventListener('click', () => {
-        speedGroup.querySelectorAll('[data-speed]').forEach(x => x.classList.remove('is-active'));
-        b.classList.add('is-active');
-      });
-    });
+  // ---- Uppspelning ----
+  const stepping = () => !revealed && stepMode() && canStep;
+  // Tecken som saknas i kodboken går inte att välja – då spelas allt i ett.
+  const canStep = letters.length > 0 && letters.every(l => l.char);
+
+  function stop() {
+    if (player) player.stop();
+    player = null;
   }
-  wireSpeed();
 
   function play() {
-    if (player) player.stop();
-    if (crackleBox && crackleBox.checked && localStorage.getItem('ht.crackle') !== '0') {
-      audio.crackle(0.9);
-    }
+    if (!letters.length) return;
+    stop();
+    clearMarks();
+    if (stepping() && solved >= letters.length) { submitSteps(); return; }
+    if (crackleBox.checked) audio.crackle(0.9);
+    const first = stepping() ? solved : 0;
+    const speed = speedGroup.querySelector('.is-active')?.dataset.speed;
     player = playSequence({
-      audio, words,
-      timingKey: currentSpeedKey(),
-      cfg, tree, lamp, alphabet: null, letterChars: null,
-      onDone: () => { player = null; },
+      audio, cfg, tree,
+      words: stepping() ? [[letters[solved].code]] : words,
+      timingKey: cfg.chat[speed] || cfg.chat.medium,
+      lamp: {
+        on: () => playBtn.classList.add('is-playing'),
+        off: () => playBtn.classList.remove('is-playing'),
+      },
+      follow: {
+        on: (ev) => markElement(first + letters.findIndex(l => l.wi === ev.wi && l.li === ev.li), ev.i),
+        clear: clearMarks,
+      },
+      onDone: () => {
+        player = null;
+        if (stepping()) feedbackEl.textContent = 'Vilken bokstav var det?';
+      },
     });
+    if (stepping()) feedbackEl.textContent = 'Lyssna noga…';
+  }
+  playBtn.addEventListener('click', play);
+  $('[data-stop]').addEventListener('click', stop);
+  speedGroup.querySelectorAll('[data-speed]').forEach((b) => b.addEventListener('click', () => {
+    speedGroup.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('is-active', x === b));
+  }));
+
+  // ---- En bokstav i taget ----
+  function showStep() {
+    tiles.forEach((t, i) => t.classList.toggle('is-current', stepping() && i === solved));
+    if (countEl) countEl.textContent = stepping() ? `${solved}/${letters.length}` : '';
+    if (!stepping() || solved >= letters.length) return;
+    showTile(solved);
+    renderChoices(choicesEl, buildChoiceSet([letters[solved].char], [...charMap.keys()], charMap, 6));
   }
 
-  if (playBtn) playBtn.addEventListener('click', play);
-  if (stopBtn) stopBtn.addEventListener('click', () => { if (player) { player.stop(); player = null; } });
+  function syncMode() {
+    stepGroup.classList.toggle('hidden', revealed || !canStep);
+    stepGroup.querySelectorAll('[data-step]').forEach(b => b.classList.toggle('is-active', (b.dataset.step === '1') === stepMode()));
+    wholeEl.classList.toggle('hidden', stepping());
+    choicesEl.classList.toggle('hidden', !stepping());
+    showStep();
+  }
+  stepGroup.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
+    stop();
+    setStepMode(b.dataset.step === '1');
+    feedbackEl.textContent = stepping() ? 'Tryck på Spela upp – en bokstav i taget.' : '';
+    syncMode();
+  }));
 
-  // Kodboken uppe i sidan (om sidan har en) hjälper vid avkodning.
-  const alphabetPanel = document.querySelector('[data-alphabet]');
-  const alphabet = alphabetPanel
-    ? new AlphabetPanel(alphabetPanel, cfg, audio, cfg.timing.profiles.pattern) : null;
-
-  function reveal(text, morse) {
-    if (revealBox) {
-      revealBox.classList.remove('hidden');
-      revealText.textContent = text;
-      if (revealMap) {
-        revealMap.innerHTML = '';
-        const codeMap = new Map(cfg.alphabet.letters.map(l => [l.char, l.code]));
-        const ws = text.split(/\s+/).filter(Boolean);
-        ws.forEach((w, wi) => {
-          if (wi > 0) {
-            const sep = document.createElement('span');
-            sep.className = 'text-stone-500 self-center';
-            sep.textContent = '/';
-            revealMap.appendChild(sep);
-          }
-          for (const ch of w) {
-            const chip = document.createElement('span');
-            chip.className = 'chip-letter';
-            const letter = document.createElement('b');
-            letter.className = 'cl-char';
-            letter.textContent = ch;
-            const code = document.createElement('span');
-            code.className = 'cl-code';
-            code.textContent = codeMap.get(ch) || '?';
-            chip.append(letter, code);
-            revealMap.appendChild(chip);
-          }
-        });
-      }
+  choicesEl.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-choice]');
+    if (!b || !stepping() || solved >= letters.length) return;
+    if (b.dataset.choice !== letters[solved].char) {
+      audio.blipErr();
+      shake(b);
+      feedbackEl.textContent = 'Inte riktigt – lyssna en gång till!';
+      return;
     }
-    if (guessBox) guessBox.classList.add('hidden');
-    if (morseDisplay) morseDisplay.textContent = morse || morseStr;
+    stop();
+    audio.blipOK();
+    fillTile(solved++);
+    showStep();
+    if (solved >= letters.length) { submitSteps(); return; }
+    feedbackEl.textContent = 'Rätt! Nästa bokstav…';
+    const at = solved;
+    setTimeout(() => { if (stepping() && solved === at && !player) play(); }, 600);
+  });
+
+  // Alla bokstäver är rätt: servern markerar telegrammet som avkodat.
+  async function submitSteps() {
+    if (sending) return;
+    sending = true;
+    const text = words.map(w => w.map(code => codeMap.get(code)).join('')).join(' ');
+    try {
+      let resp = await postJSON(`/api/messages/${id}/guess`, { text });
+      // Ett telegram som radiooperatören tagit bort har en annan text än signalen.
+      if (!resp.correct) resp = await postJSON(`/api/messages/${id}/decode`, {});
+      win(resp.text);
+    } catch (e) {
+      feedbackEl.textContent = `${e.message} Tryck på Spela upp för att försöka igen.`;
+    } finally {
+      sending = false;
+    }
   }
 
-  if (decoded) {
-    reveal(article.dataset.revealed, morseStr);
-  } else if (guessBtn) {
-    guessBtn.addEventListener('click', async () => {
-      const text = guessInput.value.trim();
-      if (!text) { guessFeedback.textContent = 'Skriv en gissning först!'; return; }
-      try {
-        const resp = await postJSON(`/api/messages/${id}/guess`, { text });
-        if (resp.correct) {
-          celebrate(audio);
-          reveal(resp.text, resp.morse);
-          toast('Rätt avkodat! Bra jobbat, agent!');
-        } else {
-          audio.blipErr();
-          guessFeedback.textContent = 'Inte riktigt! Lyssna en gång till och försök igen.';
-        }
-      } catch (e) {
-        guessFeedback.textContent = e.message;
-      }
-    });
-    guessInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); guessBtn.click(); }
-    });
-  }
+  // ---- Hela telegrammet ----
+  guessBtn.addEventListener('click', async () => {
+    const text = guessInput.value.trim();
+    if (!text) { feedbackEl.textContent = 'Skriv en gissning först!'; return; }
+    try {
+      const resp = await postJSON(`/api/messages/${id}/guess`, { text });
+      if (resp.correct) { win(resp.text); return; }
+      audio.blipErr();
+      feedbackEl.textContent = 'Inte riktigt! Lyssna en gång till och försök igen.';
+    } catch (e) {
+      feedbackEl.textContent = e.message;
+    }
+  });
+  guessInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); guessBtn.click(); }
+  });
 
-  if (decodeBtn) decodeBtn.addEventListener('click', async () => {
+  decodeBtn.addEventListener('click', async () => {
     try {
       const resp = await postJSON(`/api/messages/${id}/decode`, {});
-      reveal(resp.text, resp.morse);
+      stop();
+      reveal(resp.text);
     } catch (e) {
       toast(e.message);
     }
   });
 
-  // Kom ihåg raus-inställningen.
-  if (crackleBox) {
-    crackleBox.checked = localStorage.getItem('ht.crackle') === '1';
-    crackleBox.addEventListener('change', () => {
-      localStorage.setItem('ht.crackle', crackleBox.checked ? '1' : '0');
-    });
+  function win(text) {
+    stop();
+    celebrate(audio);
+    reveal(text);
+    toast('Rätt avkodat! Bra jobbat, agent!');
   }
 
-  if (letterCount === 0 && morseDisplay) {
-    morseDisplay.textContent = '(tomt telegram)';
+  function reveal(text) {
+    revealed = true;
+    $('[data-reveal-box]').classList.remove('hidden');
+    $('[data-reveal-text]').textContent = text;
+    letters.forEach((_, i) => fillTile(i));
+    guessBox.classList.add('hidden');
+    $('[data-feedback-row]').classList.add('hidden');
+    syncMode();
   }
+
+  // Kom ihåg raus-inställningen.
+  crackleBox.checked = localStorage.getItem('ht.crackle') === '1';
+  crackleBox.addEventListener('change', () => {
+    localStorage.setItem('ht.crackle', crackleBox.checked ? '1' : '0');
+  });
+
+  if (article.dataset.decoded === '1') reveal(article.dataset.revealed);
+  else syncMode();
 }
