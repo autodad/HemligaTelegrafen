@@ -6,9 +6,13 @@
 import { helpLevel } from './fx.js';
 
 const SPACING = 46;   // px per lövplats
-const ROW = 64;       // px per djupnivå
-const TOP = 40;
-const NARROW_WINDOW = 360; // synlig koordinatbredd när kameran följer med
+const ROW = 60;       // px per djupnivå
+const TOP = 24;       // luft ovanför första och under sista raden
+const RADIUS = 18;
+// Synlig koordinatbredd när kameran följer med: minst så att E och T ryms
+// i viloläge, och mer på bredare skärmar så att trädet inte växer på höjden.
+const NARROW_WINDOW = 420;
+const CAMERA_ZOOM = 1.3;
 const FIT_WIDTH = 620;     // över denna bredd visas hela trädet (skrivbord)
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -52,11 +56,12 @@ export class MorseTree {
         if (node.right) { place(node.right, depth + 1, slotStart + half, half); rx = node.right._x; }
         node._x = (lx !== null && rx !== null) ? (lx + rx) / 2 : (lx !== null ? lx : rx);
       }
-      node._y = TOP + depth * ROW;
+      // Startnoden är bara en utgångspunkt: den delar rad med E och T.
+      node._y = TOP + Math.max(0, depth - 1) * ROW;
     };
     place(this.root, 0, 0, slots);
     this.width = slots * SPACING;
-    this.height = TOP + this._maxDepth * ROW + 50;
+    this.height = 2 * TOP + (this._maxDepth - 1) * ROW;
   }
 
   _collect(node, depth, code) {
@@ -103,12 +108,12 @@ export class MorseTree {
       g.setAttribute('transform', `translate(${node._x},${node._y})`);
       g.setAttribute('class', 'tree-node');
       const circle = document.createElementNS(NS, 'circle');
-      circle.setAttribute('r', 15);
+      circle.setAttribute('r', RADIUS);
       g.appendChild(circle);
       if (node.char) {
         const text = document.createElementNS(NS, 'text');
         text.setAttribute('text-anchor', 'middle');
-        text.setAttribute('dy', 5);
+        text.setAttribute('dy', 6);
         text.textContent = node.char;
         g.appendChild(text);
         node._text = text;
@@ -117,6 +122,14 @@ export class MorseTree {
       node._el = g;
       node._circle = circle;
     }
+    // Rubriken ligger i tomrummet mellan trädets två halvor.
+    const title = document.createElementNS(NS, 'text');
+    title.setAttribute('x', this.root._x);
+    title.setAttribute('y', this.root._y + RADIUS + 17);
+    title.setAttribute('text-anchor', 'middle');
+    title.setAttribute('class', 'tree-title');
+    title.textContent = 'Avkodningsträdet';
+    camera.appendChild(title);
     camera.appendChild(edgeG);
     camera.appendChild(nodeG);
     svg.appendChild(camera);
@@ -136,21 +149,21 @@ export class MorseTree {
   refreshCamera() {
     if (!this.svg || !this.camera) return;
     const fullView = this._fitsWholeTree() || helpLevel() === 'full';
-    let tx = 0, ty = 0;
+    let tx = 0;
     if (fullView) {
       this.svg.setAttribute('viewBox', `0 0 ${this.width} ${this.height}`);
     } else {
-      const visW = Math.min(NARROW_WINDOW, this.width);
+      const visW = Math.min(this.width,
+        Math.max(NARROW_WINDOW, (this.container.clientWidth || 0) * CAMERA_ZOOM));
       this.svg.setAttribute('viewBox', `0 0 ${visW} ${this.height}`);
       // Aktiva noden (eller roten) centreras i fönstret, clampad till
       // trädets gränser så kameran aldrig panorerar utanför.
       const node = (this._activeCode && this.nodes.get(this._activeCode)) || this.nodes.get('');
       if (node) {
         tx = clamp(node._x - visW / 2, 0, Math.max(0, this.width - visW));
-        ty = clamp(node._y - this.height / 2, 0, Math.max(0, this.height - this.height));
       }
     }
-    this.camera.style.transform = `translate(${-tx}px, ${-ty}px)`;
+    this.camera.style.transform = `translate(${-tx}px, 0)`;
   }
 
   _focusNode(code) {

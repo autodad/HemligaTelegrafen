@@ -96,6 +96,18 @@ export function setHelpLevel(v) {
   localStorage.setItem('ht.help', v);
 }
 
+// placeHelpButtons håller hjälpnivå-knapparna där de syns: i kodbokens hörn,
+// eller under trädet när kodboken är dold. Utan synligt träd göms de.
+export function placeHelpButtons() {
+  const slot = document.querySelector('[data-help-slot]');
+  const group = document.querySelector('[data-help-level]');
+  const tree = document.querySelector('[data-tree-panel]');
+  const alphabet = document.querySelector('[data-alphabet]');
+  if (!slot || !group || !tree || !alphabet) return;
+  (alphabet.classList.contains('hidden') ? tree : slot).appendChild(group);
+  slot.classList.toggle('hidden', tree.classList.contains('hidden'));
+}
+
 // wireHelpButtons kopplar hjälpnivå-knapparna på en sida till en callback.
 export function wireHelpButtons(onChange) {
   const group = document.querySelector('[data-help-level]');

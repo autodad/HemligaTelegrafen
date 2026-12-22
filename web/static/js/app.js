@@ -45,14 +45,22 @@ if (drawerSheet) {
   const toggles = document.querySelectorAll('[data-drawer-toggle]');
   const nav = document.querySelector('header');
   const controls = document.querySelector('[data-controls]');
+  // Placera panelen under menyn och reservera kontrollzonen (nyckeln). På
+  // uppdragslistan finns ingen kontrollzon framme – då får panelen hela höjden.
+  const sizeDrawer = () => {
+    const top = nav ? nav.offsetHeight : 56;
+    const reserve = controls ? controls.offsetHeight + 8 : 300;
+    drawerSheet.style.top = `${top}px`;
+    drawerSheet.style.maxHeight = `max(240px, calc(100dvh - ${top + reserve}px))`;
+  };
+  // Startas ett uppdrag med lådan öppen ska den lämna plats för nyckeln.
+  if (controls) {
+    new ResizeObserver(() => {
+      if (drawerSheet.classList.contains('is-open')) sizeDrawer();
+    }).observe(controls);
+  }
   const setDrawer = (open) => {
-    if (open) {
-      // Placera panelen under menyn och reservera kontrollzonen (nyckeln).
-      const top = nav ? nav.offsetHeight : 56;
-      const reserve = controls && controls.offsetHeight > 40 ? controls.offsetHeight + 16 : 300;
-      drawerSheet.style.top = `${top}px`;
-      drawerSheet.style.maxHeight = `max(240px, calc(100dvh - ${top + reserve}px))`;
-    }
+    if (open) sizeDrawer();
     drawerSheet.classList.toggle('is-open', open);
     toggles.forEach((t) => t.setAttribute('aria-expanded', open ? 'true' : 'false'));
     document.body.classList.toggle('fusk-open', open);

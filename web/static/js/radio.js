@@ -4,7 +4,7 @@ import { TelegraphKey } from './keyer.js';
 import { MorseTree } from './tree.js';
 import { AlphabetPanel } from './alphabet.js';
 import { attachMeter } from './meter.js';
-import { toast, celebrate } from './fx.js';
+import { toast, celebrate, placeHelpButtons } from './fx.js';
 
 export function init(cfg, audio) {
   const compose = document.querySelector('[data-compose]');
@@ -37,6 +37,7 @@ export function init(cfg, audio) {
   // inte och tar plats från nyckeln. Kodboken är kvar.
   if (document.body.dataset.difficulty === 'nyborjare') {
     document.querySelector('[data-tree-panel]')?.classList.add('hidden');
+    placeHelpButtons();
   }
   // Mottagarens avatar syns bredvid "till" och följer valet i listan.
   const recipientPreview = document.querySelector('[data-recipient-avatar]');

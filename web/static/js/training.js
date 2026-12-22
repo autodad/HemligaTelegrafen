@@ -5,7 +5,7 @@ import { MorseTree } from './tree.js';
 import { AlphabetPanel } from './alphabet.js';
 import { attachMeter } from './meter.js';
 import { playSequence } from './playback.js';
-import { toast, celebrate, stars, shake, flash } from './fx.js';
+import { toast, celebrate, stars, shake, flash, placeHelpButtons } from './fx.js';
 import { queueResult } from './results-queue.js';
 
 const root = document.querySelector('[data-training]');
@@ -83,6 +83,7 @@ export function init(cfg, audio) {
     // Trädet och kodboken tillbaka i panelen när uppdraget är över.
     if (treePanel) { treePanel.classList.remove('hidden'); tree?.refreshCamera?.(); }
     document.querySelector('[data-alphabet]')?.classList.remove('hidden');
+    placeHelpButtons();
     if (alphabet) { alphabet.setAllEnabled(); alphabet.setGuide(null); }
     refreshFromServer();
   }
@@ -251,6 +252,7 @@ function initMissionFlow(ctx) {
     if (alphaPanelEl && document.body.dataset.difficulty === 'nyborjare') {
       alphaPanelEl.classList.toggle('hidden', mode === 'listen');
     }
+    placeHelpButtons();
     // I lyssna-läget är uppgiftsrutan tom (prompten står i feedbackraden)
     // – göm hela rutan i stället för att visa en tom box.
     taskArea?.classList.toggle('hidden', mode === 'listen');
