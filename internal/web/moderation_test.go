@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -307,5 +308,47 @@ func TestAdminModeratorAndFilterManagement(t *testing.T) {
 		if w == "testord" {
 			t.Error("testord ska vara borttaget")
 		}
+	}
+}
+
+// TestModeratorEditsWordFilter: moderatorer redigerar samma ordfilter som
+// admin, men bara med rollen och en giltig CSRF-token.
+func TestModeratorEditsWordFilter(t *testing.T) {
+	s, database := newServer(t)
+	seedAgents(t, database)
+	c := newClient(t, s.Routes())
+	c.login(t, "agent1", "losen-agent1")
+	if code, _ := c.postForm(t, "/mod/filter/add", url.Values{"word": {"tönt"}}); code != http.StatusNotFound {
+		t.Errorf("vanlig agent ska få 404, fick %d", code)
+	}
+	if err := db.SetModerator(database, "agent1", true); err != nil {
+		t.Fatal(err)
+	}
+	if code, _ := c.postForm(t, "/mod/filter/add", url.Values{"word": {"tönt"}}); code != http.StatusForbidden {
+		t.Errorf("utan CSRF ska ge 403, fick %d", code)
+	}
+	_, page := c.get(t, "/mod")
+	m := regexp.MustCompile(`name="csrf" value="([^"]+)"`).FindStringSubmatch(page)
+	if m == nil || !strings.Contains(page, `action="/mod/filter/add"`) {
+		t.Fatal("/mod ska ha ordfiltrets formulär")
+	}
+	post := func(path, word string) string {
+		t.Helper()
+		code, res := c.postForm(t, path, url.Values{"csrf": {m[1]}, "word": {word}})
+		if code != http.StatusSeeOther || !strings.HasPrefix(res.Header.Get("Location"), "/mod?") {
+			t.Fatalf("%s: %d %s", path, code, res.Header.Get("Location"))
+		}
+		_, body := c.get(t, res.Header.Get("Location"))
+		return body
+	}
+	send := func() int {
+		code, _ := c.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "DU TONT"}, c.sessionCSRF(t))
+		return code
+	}
+	if body := post("/mod/filter/add", " Tönt "); !strings.Contains(body, "stoppas nu") || send() != http.StatusBadRequest {
+		t.Error("ordet ska stoppas direkt")
+	}
+	if body := post("/mod/filter/remove", "tönt"); !strings.Contains(body, "borttaget ur filtret") || send() != http.StatusOK {
+		t.Error("ordet ska släppas igenom igen")
 	}
 }

@@ -141,6 +141,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /mod", s.modGuard(s.handleMod))
 	mux.HandleFunc("POST /mod/remove", s.modGuard(s.handleModRemove))
 	mux.HandleFunc("POST /mod/mute", s.modGuard(s.handleModMute))
+	mux.HandleFunc("POST /mod/filter/add", s.modGuard(s.handleModFilterAdd))
+	mux.HandleFunc("POST /mod/filter/remove", s.modGuard(s.handleModFilterRemove))
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)

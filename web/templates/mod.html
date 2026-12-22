@@ -43,6 +43,8 @@
     {{end}}
   </section>
 
+  {{template "word_filter" .}}
+
   <section class="panel p-5">
     <h2 class="panel-title">Senaste telegrammen ({{len .Data.Messages}})</h2>
     {{if not .Data.Messages}}

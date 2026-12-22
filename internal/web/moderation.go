@@ -103,11 +103,18 @@ func (s *Server) handleMod(w http.ResponseWriter, r *http.Request, _ *sess) {
 		http.Error(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
+	words, err := db.FilterWords(s.db)
+	if err != nil {
+		http.Error(w, "internt fel", http.StatusInternalServerError)
+		return
+	}
 	data := map[string]any{
-		"Page":     "mod",
-		"Messages": messages,
-		"Events":   events,
-		"IsAdmin":  admin.valid(r),
+		"Page":         "mod",
+		"Messages":     messages,
+		"Events":       events,
+		"IsAdmin":      admin.valid(r),
+		"FilterWords":  words,
+		"FilterAction": "/mod/filter",
 	}
 	if msg, ok := admin.takeFlash(r.URL.Query().Get("msg")); ok {
 		data["Flash"] = msg
@@ -207,47 +214,59 @@ func (s *Server) handleAdminModerator(w http.ResponseWriter, r *http.Request) {
 	s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Agent: name, Text: text})
 }
 
-// handleAdminFilterAdd lägger till ett ord i ordfiltret.
+// Ordfiltret redigeras av admin på /admin och av moderatorer på /mod. Samma
+// logik, men svaret går tillbaka till sidan man kom från.
 func (s *Server) handleAdminFilterAdd(w http.ResponseWriter, r *http.Request) {
-	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
-		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
-		return
+	if s.modFormCheck(w, r) {
+		s.adminRedirectFlash(w, r, s.addFilterWord(r.PostFormValue("word")))
 	}
-	word := strings.ToLower(strings.TrimSpace(r.PostFormValue("word")))
+}
+
+func (s *Server) handleAdminFilterRemove(w http.ResponseWriter, r *http.Request) {
+	if s.modFormCheck(w, r) {
+		s.adminRedirectFlash(w, r, s.removeFilterWord(r.PostFormValue("word")))
+	}
+}
+
+func (s *Server) handleModFilterAdd(w http.ResponseWriter, r *http.Request, _ *sess) {
+	if s.modFormCheck(w, r) {
+		s.modRedirectFlash(w, r, s.addFilterWord(r.PostFormValue("word")))
+	}
+}
+
+func (s *Server) handleModFilterRemove(w http.ResponseWriter, r *http.Request, _ *sess) {
+	if s.modFormCheck(w, r) {
+		s.modRedirectFlash(w, r, s.removeFilterWord(r.PostFormValue("word")))
+	}
+}
+
+// addFilterWord lägger till ett ord och ger meddelandet som ska visas.
+func (s *Server) addFilterWord(word string) adminFlashMsg {
+	word = strings.ToLower(strings.TrimSpace(word))
 	if word == "" {
-		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Skriv ett ord att filtrera."})
-		return
+		return adminFlashMsg{Kind: "error", Text: "Skriv ett ord att filtrera."}
 	}
-	if n := len([]rune(word)); n > 40 {
-		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Ordet är för långt (högst 40 tecken)."})
-		return
+	if len([]rune(word)) > 40 {
+		return adminFlashMsg{Kind: "error", Text: "Ordet är för långt (högst 40 tecken)."}
 	}
 	added, err := db.AddFilterWord(s.db, word)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
-		return
+		return adminFlashMsg{Kind: "error", Text: "Kunde inte spara ordet: " + err.Error()}
 	}
-	msg := "Ordet finns redan i filtret."
-	if added {
-		msg = "Ordet \"" + word + "\" stoppas nu från att skickas."
+	if !added {
+		return adminFlashMsg{Kind: "ok", Text: "Ordet finns redan i filtret."}
 	}
-	s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Text: msg})
+	return adminFlashMsg{Kind: "ok", Text: "Ordet \"" + word + "\" stoppas nu från att skickas."}
 }
 
-// handleAdminFilterRemove tar bort ett ord ur ordfiltret.
-func (s *Server) handleAdminFilterRemove(w http.ResponseWriter, r *http.Request) {
-	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
-		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
-		return
-	}
-	word := strings.ToLower(strings.TrimSpace(r.PostFormValue("word")))
+// removeFilterWord tar bort ett ord och ger meddelandet som ska visas.
+func (s *Server) removeFilterWord(word string) adminFlashMsg {
+	word = strings.ToLower(strings.TrimSpace(word))
 	if err := db.DeleteFilterWord(s.db, word); err != nil {
-		msg := "Kunde inte ta bort ordet: " + err.Error()
 		if err == db.ErrNotFound {
-			msg = "Ordet finns inte i filtret."
+			return adminFlashMsg{Kind: "error", Text: "Ordet finns inte i filtret."}
 		}
-		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg})
-		return
+		return adminFlashMsg{Kind: "error", Text: "Kunde inte ta bort ordet: " + err.Error()}
 	}
-	s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Text: "Ordet \"" + word + "\" är borttaget ur filtret."})
+	return adminFlashMsg{Kind: "ok", Text: "Ordet \"" + word + "\" är borttaget ur filtret."}
 }

@@ -125,8 +125,8 @@ ihåg (t.ex. `dino123`). Dörren låses av miljövariabeln `HT_ADMIN_PASSWORD`
 (minst **12 tecken**); är den tom – eller för kort – är hela `/admin`
 avstängd. I Docker sätts variabeln i `.env`, som `installera.sh` skapar.
 
-**Barnskydd:** i centralen kan en agent göras till **moderator** och
-**ordfiltret** redigeras (tillägg/ta bort; 12 startord ingår). Telegram
+**Barnskydd:** i centralen kan en agent göras till **moderator**. Admin och
+moderatorer redigerar **ordfiltret** (lägg till/ta bort; 12 startord ingår). Telegram
 med ett filterord stoppas innan det sparas – barnet får en vänlig
 uppmaning att skriva om, och försöket loggas. På `http://<värd>:8080/mod`
 (**telegraf-tillsynen**, syns för admin och utsedda moderatorer, alla
