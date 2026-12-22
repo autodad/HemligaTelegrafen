@@ -4,6 +4,8 @@ package auth
 import (
 	"errors"
 	"regexp"
+	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"golang.org/x/crypto/bcrypt"
@@ -38,6 +40,22 @@ func ValidateUsername(u string) error {
 		return errors.New("agentnamnet ska vara 3–20 tecken: a-z, 0-9, _ eller -")
 	}
 	return nil
+}
+
+// CleanDisplayName städar och kontrollerar ett visningsnamn: bokstäver (även
+// stora och å/ä/ö), siffror, mellanslag och enkla skiljetecken. Tomt är
+// tillåtet och betyder att agentnamnet visas.
+func CleanDisplayName(v string) (string, error) {
+	v = strings.Join(strings.Fields(v), " ")
+	if utf8.RuneCountInString(v) > 20 {
+		return "", errors.New("visningsnamnet får vara högst 20 tecken")
+	}
+	for _, r := range v {
+		if !unicode.IsLetter(r) && !unicode.IsDigit(r) && !strings.ContainsRune(" _-.'", r) {
+			return "", errors.New("visningsnamnet får bara innehålla bokstäver, siffror, mellanslag och _ - . '")
+		}
+	}
+	return v, nil
 }
 
 // ValidatePassword kräver minst 4 tecken. Lösenorden ska vara så korta

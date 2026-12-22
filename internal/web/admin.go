@@ -331,6 +331,35 @@ func (s *Server) handleAdminRename(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// handleAdminDisplayName sätter namnet andra ser. Inloggningen ändras inte.
+func (s *Server) handleAdminDisplayName(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
+		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		return
+	}
+	name := trimName(r.PostFormValue("username"))
+	display, err := auth.CleanDisplayName(r.PostFormValue("display"))
+	if err == nil {
+		err = db.SetDisplayName(s.db, name, display)
+	}
+	if err != nil {
+		msg := "Kunde inte spara visningsnamnet: " + err.Error()
+		switch err {
+		case db.ErrNotFound:
+			msg = "Det finns ingen agent med det namnet."
+		case db.ErrTaken:
+			msg = "Namnet " + display + " används redan av en annan agent."
+		}
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
+		return
+	}
+	text := "Agenten " + name + " visas nu med sitt agentnamn."
+	if display != "" {
+		text = "Agenten " + name + " visas nu som " + display + ". Inloggningen är oförändrad."
+	}
+	s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Agent: name, Text: text})
+}
+
 // adminRedirectFlash lagrar ett engångsmeddelande och skickar till /admin.
 func (s *Server) adminRedirectFlash(w http.ResponseWriter, r *http.Request, msg adminFlashMsg) {
 	http.Redirect(w, r, "/admin?msg="+admin.putFlash(msg), http.StatusSeeOther)
@@ -354,6 +383,11 @@ func (s *Server) handleAdminCreate(w http.ResponseWriter, r *http.Request) {
 		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: err.Error(), Agent: name})
 		return
 	}
+	display, err := auth.CleanDisplayName(r.PostFormValue("display"))
+	if err != nil {
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: err.Error(), Agent: name})
+		return
+	}
 	if password == "" {
 		password, generated = randomPassword(), true
 	}
@@ -374,9 +408,14 @@ func (s *Server) handleAdminCreate(w http.ResponseWriter, r *http.Request) {
 		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
 		return
 	}
+	text := "Agenten " + name + " är skapad och kan logga in."
+	if display != "" {
+		if err := db.SetDisplayName(s.db, name, display); err != nil {
+			text += " Visningsnamnet kunde inte sparas: " + err.Error() + "."
+		}
+	}
 	s.adminRedirectFlash(w, r, adminFlashMsg{
-		Kind: "ok", Agent: name, Password: password, ShowPW: generated,
-		Text: "Agenten " + name + " är skapad och kan logga in.",
+		Kind: "ok", Agent: name, Password: password, ShowPW: generated, Text: text,
 	})
 }
 

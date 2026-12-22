@@ -40,6 +40,10 @@
           <input class="input" name="username" required maxlength="20" minlength="3" spellcheck="false" autocomplete="off">
         </label>
         <label class="block">
+          <span class="label">Visningsnamn (valfritt)</span>
+          <input class="input" name="display" maxlength="20" spellcheck="false" autocomplete="off" placeholder="t.ex. Eda B">
+        </label>
+        <label class="block">
           <span class="label">Lösenord (valfritt)</span>
           <input class="input" type="text" name="password" maxlength="72" autocomplete="off" placeholder="lämna tomt = slumpat">
         </label>
@@ -55,7 +59,7 @@
         <label class="block">
           <span class="label">Agent</span>
           <select class="input" name="username" required>
-            {{range .Data.Agents}}<option value="{{.Username}}">{{.Username}}</option>{{end}}
+            {{range .Data.Agents}}<option value="{{.Username}}">{{.DisplayName}}{{if ne .DisplayName .Username}} ({{.Username}}){{end}}</option>{{end}}
           </select>
         </label>
         <label class="block">
@@ -67,14 +71,33 @@
     </section>
 
     <section class="panel p-5">
+      <h2 class="panel-title">Visningsnamn</h2>
+      <p class="hint">Namnet som syns i spelet. Här går det bra med stora bokstäver, å, ä, ö och mellanslag. Inloggningen ändras inte. Undvik barnets fullständiga namn. Lämna tomt för att visa agentnamnet.</p>
+      <form method="post" action="/admin/agents/display" class="mt-3 space-y-3">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <label class="block">
+          <span class="label">Agent</span>
+          <select class="input" name="username" required>
+            {{range .Data.Agents}}<option value="{{.Username}}">{{.DisplayName}}{{if ne .DisplayName .Username}} ({{.Username}}){{end}}</option>{{end}}
+          </select>
+        </label>
+        <label class="block">
+          <span class="label">Visningsnamn</span>
+          <input class="input" name="display" maxlength="20" spellcheck="false" autocomplete="off" placeholder="t.ex. Eda B">
+        </label>
+        <button class="btn btn-brass w-full" type="submit">Spara visningsnamnet</button>
+      </form>
+    </section>
+
+    <section class="panel p-5">
       <h2 class="panel-title">Byt agentnamn</h2>
-      <p class="hint">Välj agent och ge den ett nytt namn. Allt agenten gjort – telegram, stjärnor och märken – följer med; sessionen fortsätter gälla, men nästa inloggning sker med det nya namnet.</p>
+      <p class="hint">Välj agent och ge den ett nytt namn. Allt agenten gjort – telegram, stjärnor och märken – följer med; sessionen fortsätter gälla, men nästa inloggning sker med det nya namnet. Visningsnamnet ändras inte.</p>
       <form method="post" action="/admin/agents/rename" class="mt-3 space-y-3">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <label class="block">
           <span class="label">Agent</span>
           <select class="input" name="username" required>
-            {{range .Data.Agents}}<option value="{{.Username}}">{{.Username}}</option>{{end}}
+            {{range .Data.Agents}}<option value="{{.Username}}">{{.DisplayName}}{{if ne .DisplayName .Username}} ({{.Username}}){{end}}</option>{{end}}
           </select>
         </label>
         <label class="block">
@@ -95,8 +118,9 @@
     <ul class="mt-2 space-y-2">
       {{range .Data.Agents}}
       <li class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-olive-700/60 bg-olive-900/60 px-3 py-2">
-        {{avatarHTML .Avatar .Username}}
-        <span class="font-semibold text-brass-300">{{.Username}}</span>
+        {{avatarHTML .Avatar .DisplayName}}
+        <span class="font-semibold text-brass-300">{{.DisplayName}}</span>
+        {{if ne .DisplayName .Username}}<span class="text-xs text-stone-400">loggar in som {{.Username}}</span>{{end}}
         {{if .IsModerator}}<span class="chip">moderator</span>{{end}}
         {{if .MutedUntil}}<span class="chip chip-locked">tystad till {{svTime .MutedUntil}}</span>{{end}}
         <span class="ml-auto text-xs text-stone-500">skapad {{svTime .CreatedAt}}</span>

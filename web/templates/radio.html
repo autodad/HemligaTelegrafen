@@ -22,12 +22,12 @@
       </p>
     {{else}}
     <div class="flex items-center gap-2 text-sm">
-      <span class="sr-only">Från agent {{.User.Username}}</span>
-      {{avatarHTML .User.Avatar .User.Username}}
+      <span class="sr-only">Från agent {{.User.DisplayName}}</span>
+      {{avatarHTML .User.Avatar .User.DisplayName}}
       <span class="text-stone-400" aria-hidden="true">till</span>
       <span class="relative shrink-0" data-recipient-avatar>{{avatarHTML "" ""}}</span>
       <select data-recipient class="input min-w-0 flex-1" aria-label="Till agent">
-        {{range .Data.Recipients}}<option value="{{.Username}}" data-avatar="{{.Avatar}}" data-rank="{{.Rank.Name}}" data-stars="{{.Rank.StarText}}">{{.Username}}</option>{{end}}
+        {{range .Data.Recipients}}<option value="{{.Username}}" data-avatar="{{.Avatar}}" data-rank="{{.Rank.Name}}" data-stars="{{.Rank.StarText}}">{{.DisplayName}}</option>{{end}}
       </select>
       <button type="button" class="btn-icon" data-sent-open>Skickade</button>
     </div>
@@ -90,7 +90,7 @@
       {{range .Data.Sent}}
       <li class="rounded-lg border border-olive-700/60 bg-olive-900/60 px-3 py-2">
         <div class="flex items-center gap-2 text-sm">
-          {{avatarHTML $.User.Avatar $.User.Username}}
+          {{avatarHTML $.User.Avatar $.User.DisplayName}}
           <span class="text-stone-400">till</span><strong>{{.Recipient}}</strong>
           <span class="ml-auto text-xs text-stone-500">{{svTime .CreatedAt}}</span>
         </div>

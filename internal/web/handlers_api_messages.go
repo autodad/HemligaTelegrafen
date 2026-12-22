@@ -75,7 +75,7 @@ func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, sessi
 		s.logger.Printf("märke: %v", err)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"id": id, "to": recipient.Username, "text": text, "morse": morseText,
+		"id": id, "to": recipient.DisplayName, "text": text, "morse": morseText,
 	})
 }
 

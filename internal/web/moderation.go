@@ -202,7 +202,7 @@ func (s *Server) handleAdminModerator(w http.ResponseWriter, r *http.Request) {
 	}
 	text := name + " är inte längre moderator."
 	if on {
-		text = name + " är nu moderator och kan öppna telegraf-tillsynen på /mod."
+		text = name + " är nu moderator och har fått knappen Moderator på startsidan."
 	}
 	s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Agent: name, Text: text})
 }

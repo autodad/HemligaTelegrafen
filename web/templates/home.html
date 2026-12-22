@@ -16,13 +16,13 @@
 
     <!-- Agenten: avataren hänger över tavlans ram -->
     <div class="relative -mt-9 flex flex-col items-center gap-2 sm:-mt-14">
-      <span data-avatar-hero>{{avatarHTML .User.Avatar .User.Username "msg-avatar avatar-hero"}}</span>
+      <span data-avatar-hero>{{avatarHTML .User.Avatar .User.DisplayName "msg-avatar avatar-hero"}}</span>
       <div class="flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-2">
         <h1 class="min-w-0 text-2xl font-bold text-brass-300">
           <button type="button" class="name-toggle" data-avatar-toggle
                   aria-expanded="false" aria-controls="avatar-panel"
                   title="Tryck för att byta din avatar">
-            {{.User.Username}}
+            {{.User.DisplayName}}
             <svg data-avatar-chevron width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
         </h1>
@@ -61,6 +61,16 @@
     </a>
   </div>
 
+  {{if .User.IsModerator}}
+  <a class="quicklink flex items-center justify-between gap-3" href="/mod">
+    <span>
+      <span class="quicklink-title">Moderator</span>
+      <span class="quicklink-sub">Granska telegram, ta bort och tysta</span>
+    </span>
+    <span class="text-brass-300" aria-hidden="true">→</span>
+  </a>
+  {{end}}
+
   <section class="panel p-5 hidden" id="avatar-panel" data-avatar-panel>
     <div class="flex items-start gap-2">
       <h2 class="panel-title mb-0">Din avatar</h2>
@@ -69,7 +79,7 @@
       </button>
     </div>
     <div class="flex flex-wrap items-center gap-4">
-      <span data-avatar-preview>{{avatarHTML .User.Avatar .User.Username "msg-avatar avatar-big"}}</span>
+      <span data-avatar-preview>{{avatarHTML .User.Avatar .User.DisplayName "msg-avatar avatar-big"}}</span>
       <p class="min-w-0 flex-1 text-sm text-stone-300">Välj din agent-avatar! Den syns vid ditt namn när du sänder och tar emot hemliga telegram.</p>
     </div>
     <div class="avatar-grid mt-4" data-avatar-picker>

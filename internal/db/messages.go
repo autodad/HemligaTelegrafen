@@ -4,7 +4,7 @@ import "database/sql"
 
 type Message struct {
 	ID            int64
-	Sender        string
+	Sender        string // visningsnamn, liksom Recipient
 	SenderAvatar  string
 	Recipient     string
 	BodyText      string
@@ -28,7 +28,7 @@ func UnreadCount(database *sql.DB, userID int64) (int, error) {
 	return n, err
 }
 
-const messageCols = `m.id, su.username, su.avatar, ru.username, m.body_text, m.morse, m.created_at, m.read_at, m.decoded_at`
+const messageCols = `m.id, COALESCE(NULLIF(su.display_name, ''), su.username), su.avatar, COALESCE(NULLIF(ru.display_name, ''), ru.username), m.body_text, m.morse, m.created_at, m.read_at, m.decoded_at`
 
 func scanMessage(scan func(dest ...any) error) (*Message, error) {
 	var m Message

@@ -15,10 +15,12 @@ import (
 
 // UserInfo är den inloggade agenten i templates.
 type UserInfo struct {
-	ID       int64
-	Username string
-	Rank     morse.Rank
-	Avatar   string
+	ID          int64
+	Username    string
+	DisplayName string
+	IsModerator bool
+	Rank        morse.Rank
+	Avatar      string
 }
 
 // Page är allt en sid-template behöver.
@@ -61,7 +63,7 @@ func (s *Server) userData(title, page string, session *sess) (Page, error) {
 	}
 	return Page{
 		Title:      title,
-		User:       &UserInfo{ID: session.UserID, Username: session.Username, Rank: rank, Avatar: user.Avatar},
+		User:       &UserInfo{ID: session.UserID, Username: session.Username, DisplayName: user.DisplayName, IsModerator: user.IsModerator, Rank: rank, Avatar: user.Avatar},
 		Unread:     unread,
 		CSRF:       session.CSRF,
 		Alphabet:   s.morse.Alphabet.Letters,

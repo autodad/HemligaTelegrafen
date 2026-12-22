@@ -73,14 +73,14 @@
           {{if .SenderMuted}}
           <form method="post" action="/mod/mute">
             <input type="hidden" name="csrf" value="{{$.CSRF}}">
-            <input type="hidden" name="username" value="{{.Sender}}">
+            <input type="hidden" name="username" value="{{.SenderUsername}}">
             <input type="hidden" name="action" value="unmute">
             <button class="btn btn-small" type="submit">Släpp fram {{.Sender}}</button>
           </form>
           {{else}}
           <form method="post" action="/mod/mute">
             <input type="hidden" name="csrf" value="{{$.CSRF}}">
-            <input type="hidden" name="username" value="{{.Sender}}">
+            <input type="hidden" name="username" value="{{.SenderUsername}}">
             <input type="hidden" name="action" value="mute">
             <button class="btn btn-small" type="submit"
                     data-confirm="Tysta {{.Sender}} i 24 timmar? Agenten kan inte sända under den tiden.">Tysta i 24 h</button>

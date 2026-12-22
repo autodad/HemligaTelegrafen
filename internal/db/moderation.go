@@ -99,25 +99,26 @@ const RemovedMessageNotice = "[Meddelandet borttaget av radiooperatören]"
 // ModMessage är ett telegram sett från moderatorns sida: samma data som
 // mottagaren ser, plus avsändarens moderator-/tystnads-status.
 type ModMessage struct {
-	ID           int64
-	Sender       string
-	SenderAvatar string
-	SenderMuted  string // tomt = får sända
-	SenderIsMod  bool
-	Recipient    string
-	BodyText     string
-	Morse        string
-	CreatedAt    string
-	Read         bool
+	ID             int64
+	Sender         string // visningsnamn, liksom Recipient
+	SenderUsername string // agentnamnet, för att tysta rätt agent
+	SenderAvatar   string
+	SenderMuted    string // tomt = får sända
+	SenderIsMod    bool
+	Recipient      string
+	BodyText       string
+	Morse          string
+	CreatedAt      string
+	Read           bool
 }
 
-const modMessageCols = `m.id, su.username, su.avatar, su.muted_until, su.is_moderator,
-	ru.username, m.body_text, m.morse, m.created_at, (m.read_at IS NOT NULL)`
+const modMessageCols = `m.id, su.username, COALESCE(NULLIF(su.display_name, ''), su.username), su.avatar, su.muted_until, su.is_moderator,
+	COALESCE(NULLIF(ru.display_name, ''), ru.username), m.body_text, m.morse, m.created_at, (m.read_at IS NOT NULL)`
 
 func scanModMessage(scan func(dest ...any) error) (*ModMessage, error) {
 	var m ModMessage
 	var muted sql.NullString
-	if err := scan(&m.ID, &m.Sender, &m.SenderAvatar, &muted, &m.SenderIsMod,
+	if err := scan(&m.ID, &m.SenderUsername, &m.Sender, &m.SenderAvatar, &muted, &m.SenderIsMod,
 		&m.Recipient, &m.BodyText, &m.Morse, &m.CreatedAt, &m.Read); err != nil {
 		return nil, err
 	}
@@ -179,8 +180,9 @@ func InsertModerationEvent(database *sql.DB, agentID sql.NullInt64, agentName, t
 
 // ListModerationEvents ger de senaste stoppade försöken för /mod.
 func ListModerationEvents(database *sql.DB, limit int) ([]ModEvent, error) {
-	rows, err := database.Query(`SELECT id, agent_name, text, matched_word, created_at
-		FROM moderation_events ORDER BY created_at DESC, id DESC LIMIT ?`, limit)
+	rows, err := database.Query(`SELECT e.id, COALESCE(NULLIF(u.display_name, ''), e.agent_name), e.text, e.matched_word, e.created_at
+		FROM moderation_events e LEFT JOIN users u ON u.id = e.agent_id
+		ORDER BY e.created_at DESC, e.id DESC LIMIT ?`, limit)
 	if err != nil {
 		return nil, err
 	}

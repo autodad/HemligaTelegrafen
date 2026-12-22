@@ -58,7 +58,7 @@ export function init(cfg, audio) {
   function syncRecipient() {
     if (!recipientPreview || !recipientEl) return;
     const opt = recipientEl.selectedOptions[0];
-    recipientPreview.replaceChildren(avatarNode(opt ? opt.dataset.avatar : '', opt ? opt.value : ''));
+    recipientPreview.replaceChildren(avatarNode(opt ? opt.dataset.avatar : '', opt ? opt.textContent : ''));
     if (!opt) return;
     // Stjärnorna visar mottagarens nivå (samma som i graden på Hem).
     recipientPreview.title = opt.dataset.rank;
