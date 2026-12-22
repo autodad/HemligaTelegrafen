@@ -193,8 +193,8 @@ func TestMigrationsAreIdempotent(t *testing.T) {
 	if err := handle2.QueryRow(`SELECT COUNT(*) FROM schema_migrations`).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
-	if n != 10 {
-		t.Errorf("tio migreringar ska vara registrerade, fick %d", n)
+	if n != 11 {
+		t.Errorf("elva migreringar ska vara registrerade, fick %d", n)
 	}
 	u, err := GetUserByID(handle2, id)
 	if err != nil || u.Difficulty != "agent" {

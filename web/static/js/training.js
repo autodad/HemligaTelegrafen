@@ -125,6 +125,9 @@ export function init(cfg, audio) {
 }
 
 
+// Kodord som betyder något på riktigt: förklaringen visas när de är lösta.
+const SECRET_CODES = { 73: 'Hemligt kodord! 73 betyder ”vänliga hälsningar” på radiospråk.' };
+
 function initMissionFlow(ctx) {
   const { cfg, audio, tree, alphabet, treePanel, useLevelAlphabet, els, refreshFromServer, backToList, setTopbarMission } = ctx;
   const { levelList, missionEl, titleEl, subEl, slotsEl, answerSlotsEl, targetLabel, feedbackEl,
@@ -535,12 +538,14 @@ function initMissionFlow(ctx) {
     feedbackEl.textContent = clean
       ? (state.promptMistakes ? 'Meningen gick fram! Bra jobbat, agent!' : 'Rätt på första försöket! Bra jobbat, agent!')
       : 'Klart! (Det behövdes några försök.)';
+    const secret = SECRET_CODES[state.prompt];
+    if (secret) feedbackEl.textContent = secret;
     state.idx++;
     if (key) key.setExpected(null);
     if (alphabet) alphabet.setGuide(null);
     updatePromptDots();
     const current = state; // backar man ut under pausen ska inget hända
-    setTimeout(() => { if (state === current) nextPrompt(); }, 900);
+    setTimeout(() => { if (state === current) nextPrompt(); }, secret ? 4000 : 900);
   }
 
   async function finishMission() {

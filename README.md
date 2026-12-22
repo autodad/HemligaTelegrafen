@@ -151,7 +151,7 @@ befintlig `telegrafen.db` är säkra och bevarar all data.
 ## Ordlistor
 
 Träningens ord och meningar ligger i tabellen `wordlists` (`language`,
-`level`, `text`, `kind`, `enabled`). Svenska (`sv`) läggs in av migrering 006, 007 och 010.
+`level`, `text`, `kind`, `enabled`). Svenska (`sv`) läggs in av migrering 006, 007, 010 och 011.
 Nya ord eller språk läggs till i en **ny** numrerad migrering i
 `internal/db/migrations/`; `go test ./internal/db` kontrollerar att varje
 svenskt ord bara använder nivåns bokstäver. Ett enskilt ord stängs av med
