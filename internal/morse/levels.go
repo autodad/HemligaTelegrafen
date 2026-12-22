@@ -13,6 +13,10 @@ type Level struct {
 	Listen     string   `json:"listen"`  // nyckel till timing.profiles
 	Keyer      string   `json:"keyer"`   // nyckel till timing.keyer
 	Requires   int      `json:"requires"`
+	// Alphabet och Tree finns bara på nivåer som använder andra tecken än
+	// det gemensamma alfabetet; annars gäller PublicConfig.Alphabet och Tree.
+	Alphabet []Letter  `json:"alphabet,omitempty"`
+	Tree     *TreeNode `json:"tree,omitempty"`
 }
 
 // StarsFor räknar stjärnor: allt rätt på första försöket = 3, ett fel = 2,
@@ -30,15 +34,18 @@ func StarsFor(firstTry, total int) int {
 }
 
 // allLetters är hela grundalfabetet A–Z.
-func allLetters() []string {
-	out := make([]string, len(baseAlphabet))
-	for i, l := range baseAlphabet {
+func allLetters() []string { return chars(baseAlphabet) }
+
+func chars(letters []Letter) []string {
+	out := make([]string, len(letters))
+	for i, l := range letters {
 		out[i] = l.Char
 	}
 	return out
 }
 
 func Levels() []Level {
+	full := FullAlphabet()
 	return []Level{
 		{
 			ID: 1, Name: "Signalen",
@@ -96,6 +103,15 @@ func Levels() []Level {
 			// En mening är lång – tre räcker för ett uppdrag.
 			Prompts: 3,
 			Listen:  "level7", Keyer: "level7", Requires: 6,
+		},
+		{
+			ID: 8, Name: "Siffror och ÅÄÖ",
+			Desc:       "De sista tecknen – nu kan du sända tal och hemliga koder.",
+			NewLetters: chars(full[len(baseAlphabet):]),
+			Letters:    chars(full),
+			Prompts:    5,
+			Listen:     "level8", Keyer: "level8", Requires: 7,
+			Alphabet: full, Tree: BuildTree(full),
 		},
 	}
 }

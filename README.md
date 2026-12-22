@@ -9,8 +9,8 @@ med retro-känsla av militärradio och hemliga agenter. Helt självhostat:
 <table>
   <tr>
     <td align="center" width="33%"><img src="docs/screenshots/hem.webp" alt="Startsidan med utrustningstavlan, avatar, grad och uppdragsstapel" width="240"><br><sub><b>Hem</b> – tavlan fylls med prylar</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/uppdrag.webp" alt="Listan med träningsuppdrag och stjärnor" width="240"><br><sub><b>Träna</b> – sju nivåer med stjärnor</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/skicka.webp" alt="Ordet RADAR nycklas med telegrafnyckeln" width="240"><br><sub><b>Skicka</b> – nyckla ordet</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/uppdrag.webp" alt="Listan med träningsuppdrag och stjärnor" width="240"><br><sub><b>Träna</b> – åtta nivåer med stjärnor</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/skicka.webp" alt="Ett ord nycklas med telegrafnyckeln" width="240"><br><sub><b>Skicka</b> – nyckla ordet</sub></td>
   </tr>
   <tr>
     <td align="center" width="33%"><img src="docs/screenshots/lyssna.webp" alt="Avkodningsträdet tänds medan en bokstav spelas upp" width="240"><br><sub><b>Lyssna</b> – följ koden i trädet</sub></td>
@@ -31,12 +31,15 @@ Agenterna på bilderna är påhittade.
   *Hela trädet*, *Sista noden*, *Proffs* (gömt).
 - **Kodboken** – rutnät med bokstav + morse som pulserar som guidning och
   spelar upp bokstäverns mönster vid klick.
-- **Träningsuppdrag** – 7 nivåer som introducerar bokstäver stegvis
-  (E/T → I/M → A,N,S,O,L → R,K,D,U → B,F,G,H,J,P,V → C,Q,W,X,Y,Z → korta meningar), först *skicka* (guidat) sedan
+- **Träningsuppdrag** – 8 nivåer som introducerar bokstäver stegvis
+  (E/T → I/M → A,N,S,O,L → R,K,D,U → B,F,G,H,J,P,V → C,Q,W,X,Y,Z → korta meningar
+  → siffror och Å, Ä, Ö), först *skicka* (guidat) sedan
   *lyssna & avkoda*, med Farnsworth-timing och ökande tempo.
   Stjärnor (0–3), märken och en gradstege från *Nybörjare* via bland annat
   *Rekryt* och *Mästertelegrafist* till *Hemlig agent*, *detektiv*,
   *spökjägare* eller *spion*, beroende på avatar.
+  Siffrorna finns bara i nivå 8, som har ett eget träd och en egen kodbok, så
+  att det inte blir för mycket för nybörjare.
 - **En i taget** – i Lyssna och i telegrammen kan en bokstav spelas och
   besvaras innan nästa kommer.
 - **Hemlig radio** – sänd telegram till en annan agent. Mottagaren får
@@ -146,7 +149,7 @@ befintlig `telegrafen.db` är säkra och bevarar all data.
 ## Ordlistor
 
 Träningens ord och meningar ligger i tabellen `wordlists` (`language`,
-`level`, `text`, `kind`, `enabled`). Svenska (`sv`) läggs in av migrering 006 och 007.
+`level`, `text`, `kind`, `enabled`). Svenska (`sv`) läggs in av migrering 006, 007 och 010.
 Nya ord eller språk läggs till i en **ny** numrerad migrering i
 `internal/db/migrations/`; `go test ./internal/db` kontrollerar att varje
 svenskt ord bara använder nivåns bokstäver. Ett enskilt ord stängs av med

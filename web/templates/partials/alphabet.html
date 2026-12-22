@@ -8,6 +8,13 @@
       <span class="alpha-code">{{.Code}}</span>
     </button>
     {{end}}
+    {{range .Data.ExtraAlphabet}}
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="{{.Char}}" data-code="{{.Code}}"
+            title="{{.Char}} = {{.Code}}">
+      <span class="alpha-char">{{.Char}}</span>
+      <span class="alpha-code">{{.Code}}</span>
+    </button>
+    {{end}}
     <!-- Trädets hjälpnivå bor i kodbokens tomma hörn; när kodboken är dold
          flyttas knapparna in under trädet (placeHelpButtons i fx.js). -->
     <div class="alpha-help" data-help-slot>

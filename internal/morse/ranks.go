@@ -20,7 +20,8 @@ type rankStep struct {
 	Key, Name string
 }
 
-// rankTracks har de svårare spåren sist. I det svåraste byts %s mot
+// rankTracks har de svårare spåren sist. Högsta graden kräver nivå 1–7 (14
+// uppdrag); nivå 8 kom till senare och ska inte ta graden från någon. I det svåraste byts %s mot
 // avatarens yrke: agent, detektiv, spökjägare eller spion.
 var rankTracks = []struct {
 	Difficulty string
@@ -83,6 +84,7 @@ var Badges = []Badge{
 	{"level5", "Signalspanare", "Klara nivå 5 – Signalspanaren."},
 	{"level6", "Alfabetsmästare", "Klara nivå 6 – Hela alfabetet."},
 	{"level7", "Meningsmästare", "Klara nivå 7 – Korta meningar."},
+	{"level8", "Siffermästare", "Klara nivå 8 – Siffror och ÅÄÖ."},
 	{"master_agent", "Telegraflegend", "Klara alla nivåer i båda lägena."},
 	// Märken för att klara samma nivå många gånger (se Milestones).
 	{"lvl4_m5", "Mästeragenten ×5", "Klara nivå 4 fem gånger."},

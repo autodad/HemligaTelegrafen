@@ -42,6 +42,8 @@ func Public(extra []string) *PublicConfig {
 				"level6": Farnsworth(12, 7),
 				// Meningar: ännu längre pauser (ordpaus ~2,5 s).
 				"level7": Farnsworth(12, 6),
+				// Siffrorna har fem tecken var: samma lugna tempo som nivå 5 och 6.
+				"level8": Farnsworth(12, 7),
 				// Chatten: barnet väljer tempo själv.
 				"chatSlow":   Farnsworth(8, 5),
 				"chatMedium": Farnsworth(12, 8),
@@ -59,6 +61,7 @@ func Public(extra []string) *PublicConfig {
 				"level5": {MinPressMs: 30, DotMaxMs: 260, PauseMs: 1300},
 				"level6": {MinPressMs: 30, DotMaxMs: 260, PauseMs: 1300},
 				"level7": {MinPressMs: 30, DotMaxMs: 260, PauseMs: 1200},
+				"level8": {MinPressMs: 30, DotMaxMs: 260, PauseMs: 1300},
 				"chat":   {MinPressMs: 30, DotMaxMs: 260, PauseMs: 1400},
 			},
 		},

@@ -20,6 +20,20 @@ const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 export class MorseTree {
   constructor(container, rootNode) {
     this.container = container;
+    this._seq = 0;           // token som avbryter pågående blink
+    this.setRoot(rootNode);
+    this._onResize = () => this.refreshCamera();
+    // Hjälpnivåbyte: nollställ tändning direkt, så att valet "Proffs"
+    // syns ögonblickligt (inga kvarvarande slutnoder från föregående läge).
+    this._onHelpChange = () => this.reset();
+    window.addEventListener('resize', this._onResize);
+    window.addEventListener('ht:helpchange', this._onHelpChange);
+  }
+
+  // setRoot ritar ett annat träd på samma plats (nivå 8 har ett eget).
+  setRoot(rootNode) {
+    if (this.root === rootNode) return;
+    this._seq++;
     this.root = rootNode;
     this.nodes = new Map(); // kod -> nodobjekt (med _x/_y/_el)
     this.edges = new Map(); // barnkod -> {line, label}
@@ -29,13 +43,6 @@ export class MorseTree {
     this._build();
     this.currentPath = null; // aktiv bokstavs kod
     this._activeCode = null; // kod för noden kameran siktar på
-    this._seq = 0;           // token som avbryter pågående blink
-    this._onResize = () => this.refreshCamera();
-    // Hjälpnivåbyte: nollställ tändning direkt, så att valet "Proffs"
-    // syns ögonblickligt (inga kvarvarande slutnoder från föregående läge).
-    this._onHelpChange = () => this.reset();
-    window.addEventListener('resize', this._onResize);
-    window.addEventListener('ht:helpchange', this._onHelpChange);
     this.refreshCamera();
   }
 
@@ -45,6 +52,9 @@ export class MorseTree {
   }
 
   _layout() {
+    // Med fem rader (siffrorna) skulle det finnas 32 lövplatser, de flesta
+    // tomma. Då får bara löven som finns varsin plats, så trädet blir smalt.
+    if (this._maxDepth > 4) return this._layoutCompact();
     const slots = 2 ** this._maxDepth;
     const place = (node, depth, slotStart, slotSpan) => {
       if (!node.left && !node.right) {
@@ -61,6 +71,21 @@ export class MorseTree {
     };
     place(this.root, 0, 0, slots);
     this.width = slots * SPACING;
+    this.height = 2 * TOP + (this._maxDepth - 1) * ROW;
+  }
+
+  _layoutCompact() {
+    let leaves = 0;
+    const place = (node, depth) => {
+      const kids = [node.left, node.right].filter(Boolean);
+      kids.forEach((k) => place(k, depth + 1));
+      node._x = kids.length
+        ? kids.reduce((sum, k) => sum + k._x, 0) / kids.length
+        : (leaves++ + 0.5) * SPACING;
+      node._y = TOP + Math.max(0, depth - 1) * ROW;
+    };
+    place(this.root, 0);
+    this.width = leaves * SPACING;
     this.height = 2 * TOP + (this._maxDepth - 1) * ROW;
   }
 

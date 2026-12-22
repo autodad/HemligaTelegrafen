@@ -12,8 +12,6 @@ const root = document.querySelector('[data-training]');
 
 export function init(cfg, audio) {
   if (!root) return;
-  const codeMap = codeToCharMap(cfg);
-  const charMap = charToCodeMap(cfg);
 
   const treeContainer = document.querySelector('[data-tree]');
   let tree = null;
@@ -26,7 +24,7 @@ export function init(cfg, audio) {
     ? new AlphabetPanel(alphaEl, cfg, audio, cfg.timing.profiles.pattern, {
         onPick: (ch) => {
           // Kodbokens kort tänder bokstavens väg i avkodningsträdet.
-          const code = charMap.get(ch);
+          const code = alphaEl.querySelector(`[data-char="${ch}"]`)?.dataset.code;
           if (code && tree) tree.flashLetter(code, 260);
         },
       })
@@ -64,7 +62,17 @@ export function init(cfg, audio) {
     document.body.classList.toggle('in-game', on);
   }
 
+  // Nivå 8 har egna tecken: då visas dess träd och alla kort i kodboken.
+  // Övriga nivåer och uppdragslistan har det vanliga trädet utan siffror.
+  function useLevelAlphabet(level) {
+    tree?.setRoot(level?.tree || cfg.tree);
+    const own = !!level?.alphabet;
+    alphaEl?.querySelector('[data-alpha-grid]')?.classList.toggle('alpha-wide', own);
+    alphaEl?.querySelectorAll('[data-extra-char]').forEach((el) => el.classList.toggle('hidden', !own));
+  }
+
   function backToList() {
+    useLevelAlphabet(null);
     mission?.stop();
     missionEl.classList.add('hidden');
     levelList.classList.remove('hidden');
@@ -106,7 +114,7 @@ export function init(cfg, audio) {
 
   // ---- uppdragsflödet ligger i initMissionFlow nedan ----
   mission = initMissionFlow({
-    cfg, audio, codeMap, charMap, tree, alphabet, treePanel,
+    cfg, audio, tree, alphabet, treePanel, useLevelAlphabet,
     els: { levelList, missionEl, titleEl, subEl, slotsEl, answerSlotsEl, targetLabel, feedbackEl,
       listenTools, sendTools, summaryEl, taskArea, stripEl, controlsEl,
       sendStrip, listenStrip, choicesEl, dotsEl, backBtn, playBtn },
@@ -118,10 +126,13 @@ export function init(cfg, audio) {
 
 
 function initMissionFlow(ctx) {
-  const { cfg, audio, codeMap, charMap, tree, alphabet, treePanel, els, refreshFromServer, backToList, setTopbarMission } = ctx;
+  const { cfg, audio, tree, alphabet, treePanel, useLevelAlphabet, els, refreshFromServer, backToList, setTopbarMission } = ctx;
   const { levelList, missionEl, titleEl, subEl, slotsEl, answerSlotsEl, targetLabel, feedbackEl,
     listenTools, sendTools, summaryEl, taskArea, stripEl, controlsEl,
     sendStrip, listenStrip, choicesEl, dotsEl, playBtn } = els;
+  // Tecknen följer nivån som spelas (sätts i startMission).
+  let codeMap = codeToCharMap(cfg);
+  let charMap = charToCodeMap(cfg);
   const targetWordEl = root.querySelector('[data-target-word]');
   const keyerWordEl = root.querySelector('[data-keyer-word]');
 
@@ -197,6 +208,11 @@ function initMissionFlow(ctx) {
     const prompts = pickPrompts(level, level.prompts || 5);
     if (!prompts.length) { toast('Nivån saknar ord just nu.'); return; }
 
+    const signs = level.alphabet ? { alphabet: { letters: level.alphabet } } : cfg;
+    codeMap = codeToCharMap(signs);
+    charMap = charToCodeMap(signs);
+    useLevelAlphabet(level);
+
     levelList.classList.add('hidden');
     missionEl.classList.remove('hidden');
     showSummary(false);
@@ -268,6 +284,7 @@ function initMissionFlow(ctx) {
     } else {
       // Toleranserna följer nivån som spelas.
       key.kp = keyerProfile(cfg, level.keyer || 'level1');
+      key.codeToChar = codeMap;
     }
   }
 

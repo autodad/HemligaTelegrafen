@@ -40,6 +40,18 @@ func Alphabet(extra []string) []Letter {
 	return out
 }
 
+// digits är siffrorna. De ingår bara i nivå 8, aldrig i det vanliga
+// alfabetet eller trädet: för nybörjare blir det för mycket på en gång.
+var digits = []Letter{
+	{"1", ".----"}, {"2", "..---"}, {"3", "...--"}, {"4", "....-"}, {"5", "....."},
+	{"6", "-...."}, {"7", "--..."}, {"8", "---.."}, {"9", "----."}, {"0", "-----"},
+}
+
+// FullAlphabet är A–Z, Å, Ä, Ö och siffrorna, oavsett HT_EXTRA_LETTERS.
+func FullAlphabet() []Letter {
+	return append(Alphabet([]string{"Å", "Ä", "Ö"}), digits...)
+}
+
 // CodeMap mappar morsesevens -> bokstav (t.ex. ".-" -> "A").
 func CodeMap(letters []Letter) map[string]string {
 	m := make(map[string]string, len(letters))

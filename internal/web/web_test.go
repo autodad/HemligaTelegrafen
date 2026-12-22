@@ -313,8 +313,8 @@ func TestTrainingCompleteAndBadges(t *testing.T) {
 	}
 
 	// Stapeln på Hem räknar uppdrag (Skicka och Lyssna var för sig).
-	if _, home := c.get(t, "/hem"); !strings.Contains(home, "1 av 14") || strings.Count(home, `class="is-done"`) != 1 {
-		t.Error("hem ska visa 1 av 14 klarade uppdrag")
+	if _, home := c.get(t, "/hem"); !strings.Contains(home, "1 av 16") || strings.Count(home, `class="is-done"`) != 1 {
+		t.Error("hem ska visa 1 av 16 klarade uppdrag")
 	}
 
 	// Lyssna-läget klart med 4/5.
@@ -378,8 +378,25 @@ func TestSentenceMission(t *testing.T) {
 	for _, b := range resp["progress"].(map[string]any)["newBadges"].([]any) {
 		got[b.(map[string]any)["key"].(string)] = true
 	}
-	if !got["level7"] || !got["master_agent"] {
-		t.Errorf("klar nivå 7 ska ge level7 och master_agent: %v", got)
+	if !got["level7"] || got["master_agent"] {
+		t.Errorf("klar nivå 7 ska ge level7 men inte master_agent: %v", got)
+	}
+	// Nivå 8 låses upp av nivå 7, och först då är alla nivåer klara.
+	complete(8, "send", 5, 5)
+	_, resp = complete(8, "listen", 5, 5)
+	got = map[string]bool{}
+	for _, b := range resp["progress"].(map[string]any)["newBadges"].([]any) {
+		got[b.(map[string]any)["key"].(string)] = true
+	}
+	if !got["level8"] || !got["master_agent"] {
+		t.Errorf("klar nivå 8 ska ge level8 och master_agent: %v", got)
+	}
+	// Kodboken på träningssidan har siffrorna, dolda tills nivå 8 spelas.
+	if _, body := c.get(t, "/trana"); !strings.Contains(body, `class="alpha-card hidden" data-extra-char data-char="7"`) {
+		t.Error("träningens kodbok ska ha siffrorna dolda")
+	}
+	if _, body := c.get(t, "/radio"); strings.Contains(body, `data-char="7"`) {
+		t.Error("radions kodbok ska inte ha siffror")
 	}
 }
 
@@ -939,8 +956,8 @@ func TestConfigAndSecurityHeaders(t *testing.T) {
 		t.Fatalf("config är inte giltig JSON: %v", err)
 	}
 	levels := cfg["levels"].([]any)
-	if len(levels) != 7 {
-		t.Errorf("7 nivåer i konfigen, fick %d", len(levels))
+	if len(levels) != 8 {
+		t.Errorf("8 nivåer i konfigen, fick %d", len(levels))
 	}
 	for _, l := range levels {
 		lvl := l.(map[string]any)

@@ -1,6 +1,9 @@
 package morse
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestAlphabetCodes(t *testing.T) {
 	letters := Alphabet([]string{"Å", "Ä", "Ö"})
@@ -54,6 +57,26 @@ func TestTreeMatchesCodes(t *testing.T) {
 			t.Fatalf("dubblerad kod: %s", l.Code)
 		}
 		seen[l.Code] = true
+	}
+}
+
+// TestDigitsOnlyInLevel8: siffrorna får bara synas i nivå 8:s eget träd.
+func TestDigitsOnlyInLevel8(t *testing.T) {
+	var hasDigit func(n *TreeNode) bool
+	hasDigit = func(n *TreeNode) bool {
+		return n != nil && (strings.ContainsAny(n.Char, "0123456789") || hasDigit(n.Left) || hasDigit(n.Right))
+	}
+	cfg := Public([]string{"Å", "Ä", "Ö"})
+	if hasDigit(cfg.Tree) || len(cfg.Alphabet.Letters) != 29 {
+		t.Error("det vanliga trädet och alfabetet ska sakna siffror")
+	}
+	for _, l := range cfg.Levels {
+		if l.ID < 8 && (l.Tree != nil || l.Alphabet != nil || strings.ContainsAny(strings.Join(l.Letters, ""), "0123456789ÅÄÖ")) {
+			t.Errorf("nivå %d ska bara använda A–Z", l.ID)
+		}
+		if l.ID == 8 && (!hasDigit(l.Tree) || len(l.Alphabet) != 39 || len(CodeMap(l.Alphabet)) != 39) {
+			t.Errorf("nivå 8 ska ha ett eget träd med 39 unika koder: %d", len(l.Alphabet))
+		}
 	}
 }
 
@@ -163,10 +186,10 @@ func TestRankFor(t *testing.T) {
 				c.beginner, c.aspirant, c.agent, c.profession, got.Name, got.Stars, c.name, c.stars)
 		}
 	}
-	// Högsta graden i varje spår kräver alla uppdrag (Skicka + Lyssna).
+	// Högsta graden kräver nivå 1–7 (Skicka + Lyssna), men inte nivå 8.
 	for _, track := range rankTracks {
-		if last := track.Steps[len(track.Steps)-1].Missions; last != 2*len(Levels()) {
-			t.Errorf("%s: högsta graden kräver %d uppdrag, men det finns %d", track.Difficulty, last, 2*len(Levels()))
+		if last := track.Steps[len(track.Steps)-1].Missions; last != 2*7 {
+			t.Errorf("%s: högsta graden kräver %d uppdrag, vill ha 14", track.Difficulty, last)
 		}
 	}
 }

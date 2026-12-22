@@ -173,6 +173,19 @@ func (s *Server) handleTraining(w http.ResponseWriter, r *http.Request, session 
 		return
 	}
 	page.Data["Levels"] = levels
+	// Tecken som bara vissa nivåer använder ligger dolda i kodboken tills
+	// en sådan nivå spelas (training.js).
+	have := morse.CharMap(s.morse.Alphabet.Letters)
+	var extra []morse.Letter
+	for _, lvl := range s.morse.Levels {
+		for _, l := range lvl.Alphabet {
+			if _, ok := have[l.Char]; !ok {
+				have[l.Char] = l.Code
+				extra = append(extra, l)
+			}
+		}
+	}
+	page.Data["ExtraAlphabet"] = extra
 	s.render(w, http.StatusOK, "training", page)
 }
 
