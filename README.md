@@ -42,6 +42,8 @@ Agenterna på bilderna är påhittade.
   att det inte blir för mycket för nybörjare.
 - **En i taget** – i Lyssna och i telegrammen kan en bokstav spelas och
   besvaras innan nästa kommer.
+- **Lek på startsidan** – logotypen är en morsenyckel (ton och röd stjärna), och
+  med förstoringsglaset under tavlan kan man titta på sina prylar på nära håll.
 - **Hemlig radio** – sänd telegram till en annan agent. Mottagaren får
   blinkande "Nytt Telegram"-lampa, kan spela upp i tre hastigheter med
   ljud, lampa och träd, gissa innehållet (minispel) och sedan visa
@@ -192,6 +194,13 @@ Vid serverstart används optimerade kopior i `web/static/img/`:
 magick images/nyckel.png -resize 512x512 -strip -define png:compression-level=9 web/static/img/nyckel.png
 # Bakgrund (träskrivbord, läggs under panelerna med mörk overlay)
 magick images/bakgrund.jpeg -resize 1080x -strip -quality 82 web/static/img/bakgrund.jpeg
+```
+
+Tavlan, prylarna, inloggningsskylten, logotypen och förstoringsglaset görs ur
+originalen i `images/`. Behåll storlek och placering när du ändrar i dem:
+
+```sh
+python3 scripts/bilder.py      # kräver Pillow
 ```
 
 Efter bildändringar: kör `make build` igen (bilderna bäddas in i binären).

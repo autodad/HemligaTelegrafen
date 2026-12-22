@@ -17,7 +17,7 @@ func TestGadgetSlotClassesInStylesheet(t *testing.T) {
 	}
 	esc := strings.NewReplacer("[", `\[`, "]", `\]`, ".", `\.`, "%", `\%`)
 	for _, sl := range gadgetSlots {
-		for _, cls := range strings.Fields(sl.Cls) {
+		for _, cls := range strings.Fields(sl.Cls + " " + sl.Full) {
 			if !strings.Contains(string(raw), "."+esc.Replace(cls)+"{") {
 				t.Errorf("%s: app.css saknar %q – kör `make css`", sl.Key, cls)
 			}

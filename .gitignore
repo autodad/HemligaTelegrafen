@@ -18,6 +18,7 @@ dist/
 sbom.json
 
 # OS / Editor
+*~
 .DS_Store
 .vscode
 .idea

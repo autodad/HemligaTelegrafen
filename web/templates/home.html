@@ -4,18 +4,25 @@
     <!-- Utrustningstavlan: märken blir prylar på tavlan. På mobil går ramen
          från kant till kant; bildens genomskinliga marginal beskärs bort. -->
     <div class="relative -mx-4 -mt-4 aspect-[1112/526] overflow-hidden lg:mx-0">
-      <div class="absolute left-[-3.96%] top-[-14.26%] aspect-[16/9] w-[107.92%]">
-        <img src="/static/img/agent-board-empty.png" alt="" draggable="false"
+      <div class="absolute left-[-3.96%] top-[-14.26%] aspect-[16/9] w-[107.92%]" data-board>
+        <img src="/static/img/agent-board-empty.webp" alt="" draggable="false"
              class="pointer-events-none absolute inset-0 h-full w-full select-none object-contain">
         {{range .Data.Gadgets}}
-        <img src="{{.Img}}" alt="{{.Name}}" title="{{.Tip}}" draggable="false"
-             class="pointer-events-none absolute h-auto select-none object-contain {{.Cls}} {{if .Earned}}opacity-100 drop-shadow-md{{else}}opacity-25 brightness-0 contrast-200{{end}}">
+        <img src="{{.Img}}" alt="{{.Name}}" title="{{.Tip}}" data-gadget="{{if .Earned}}1{{else}}0{{end}}" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain {{.Cls}} {{if not .Earned}}opacity-25 brightness-0 contrast-200{{end}}">
         {{end}}
+        <button type="button" class="logo-key left-[34%] top-[22%] h-[56%] w-[32%]" data-logo-key
+                aria-label="Logotypen är en morsenyckel. Håll in för att höra tonen.">{{template "logo_star"}}</button>
       </div>
     </div>
 
     <!-- Agenten: avataren hänger över tavlans ram -->
     <div class="relative -mt-9 flex flex-col items-center gap-2 sm:-mt-14">
+      <!-- Förstoringsglaset ligger under tavlan tills man plockar upp det -->
+      <button type="button" class="lens-rest" data-lens-rest aria-pressed="false"
+              aria-label="Förstoringsglas: dra det över tavlan för att se prylarna på nära håll">
+        <img src="/static/img/forstoringsglas.webp" alt="" draggable="false">
+      </button>
       <span data-avatar-hero>{{avatarHTML .User.Avatar .User.DisplayName "msg-avatar avatar-hero"}}</span>
       <div class="flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-2">
         <h1 class="min-w-0 text-2xl font-bold text-brass-300">

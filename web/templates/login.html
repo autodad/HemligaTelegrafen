@@ -1,6 +1,6 @@
 {{define "content"}}
 <div class="relative mx-auto w-full max-w-md aspect-[3/4]">
-  <img src="/static/img/login-plaque.png" alt="" draggable="false"
+  <img src="/static/img/login-plaque.webp" alt="" draggable="false"
        class="pointer-events-none absolute inset-0 h-full w-full select-none object-contain">
   {{with .Data.Error}}
   <p class="absolute left-[10%] top-[89.5%] w-[80%] text-center text-xs font-semibold text-red-300" role="alert">{{.}}</p>
@@ -19,6 +19,8 @@
       Kliva in i radiorummet
     </button>
   </form>
+  <button type="button" class="logo-key left-[32%] top-[9.5%] h-[24.5%] w-[36%]" data-logo-key
+          aria-label="Logotypen är en morsenyckel. Håll in för att höra tonen.">{{template "logo_star"}}</button>
 </div>
 {{end}}
 

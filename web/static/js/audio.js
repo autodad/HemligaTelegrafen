@@ -91,6 +91,7 @@ export class AudioEngine {
 
   blipOK() { this._short(880, 0.09, 0.25); }
   blipLock() { this._short(660, 0.07, 0.2); this._short(990, 0.09, 0.2, 0.08); }
+  tick() { this._short(1500, 0.03, 0.1); }
   blipErr() { this._short(200, 0.14, 0.3); this._short(150, 0.2, 0.3, 0.14); }
 
   fanfare() {

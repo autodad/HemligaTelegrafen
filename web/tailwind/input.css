@@ -403,6 +403,62 @@
   .fx-layer { @apply pointer-events-none fixed inset-0 z-50; }
   .fx-layer.hidden { display: none; }
 
+  /* ---- Logotypen som morsenyckel (logokey.js) ---- */
+  .logo-key {
+    @apply absolute cursor-pointer select-none rounded-full border-0 bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-300;
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Stjärnan färgas röd (multiply behåller detaljerna) och får ett sken. Inget
+     på .logo-star får skapa ett eget lager, då slutar blandningen att fungera. */
+  .logo-star { @apply absolute aspect-square; }
+  .logo-star::before, .logo-star::after {
+    content: '';
+    @apply absolute rounded-full opacity-0;
+    transition: opacity 70ms ease-out;
+  }
+  .logo-star::before { inset: 0; background: #ff2a1a; mix-blend-mode: multiply; }
+  .logo-star::after {
+    inset: -110%;
+    background: radial-gradient(circle, rgba(255, 90, 60, 0.95) 0%, rgba(255, 30, 20, 0.6) 24%, rgba(255, 0, 0, 0.22) 45%, transparent 70%);
+    mix-blend-mode: screen;
+  }
+  .logo-key.is-on .logo-star::before, .logo-key.is-on .logo-star::after { opacity: 1; }
+
+  /* ---- Förstoringsglaset (magnifier.js) ---- */
+  .lens-rest {
+    @apply absolute left-4 top-10 h-24 w-10 cursor-grab border-0 bg-transparent p-0 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-300 sm:left-10 sm:top-16 sm:h-36 sm:w-16;
+    touch-action: none;
+    transform: rotate(-18deg);
+  }
+  .lens-rest img { @apply pointer-events-none h-full w-full object-contain; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.6)); }
+  .lens-rest.is-out { opacity: 0.2; }
+  /* .lens är ringens yttre cirkel; skaftet sticker ut nedanför. */
+  .lens {
+    @apply absolute left-0 top-0 aspect-square cursor-grabbing select-none;
+    width: clamp(8.5rem, 36vw, 14rem);
+    touch-action: none;
+  }
+  .lens.hidden { display: none; }
+  .lens-frame { @apply absolute left-0 top-0 h-auto w-full max-w-none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55)); }
+  /* Lagret klipper glaset vid skärmkanten, så att sidan inte blir bredare. */
+  body[data-page="home"] { position: relative; }
+  .lens-layer { @apply pointer-events-none absolute inset-0 z-50 overflow-hidden; }
+  .lens-layer .lens { pointer-events: auto; }
+  .lens-glass { @apply absolute block overflow-hidden rounded-full; inset: 5%; background: #15180f; }
+  .lens-glass::after {
+    content: '';
+    @apply absolute inset-0 rounded-full;
+    background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.28), transparent 32%);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.6);
+  }
+  .lens-copy { @apply absolute left-0 top-0 max-w-none; aspect-ratio: 16 / 9; transform-origin: 0 0; }
+  .lens-label {
+    @apply pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-lg border border-brass-500/60 bg-olive-900 px-4 py-2 text-center text-sm text-brass-200 shadow-glowAmber;
+  }
+  .lens-label.hidden { display: none; }
+
   /* ---- Kodboken ---- */
   .alpha-grid { @apply grid grid-cols-4 gap-1.5 sm:grid-cols-6; }
   .alpha-card {

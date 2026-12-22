@@ -2,6 +2,8 @@
 import { loadConfig, getJSON, postJSON } from './config.js';
 import { AudioEngine } from './audio.js';
 import { toast, wireHelpButtons } from './fx.js';
+import { initLogoKey } from './logokey.js';
+import { initMagnifier } from './magnifier.js';
 import { syncResults, queueResult, pendingCount } from './results-queue.js';
 
 // Delad audio-instans för hela sidan (exponeras även för tester).
@@ -194,6 +196,9 @@ document.addEventListener('click', (e) => {
 });
 
 const page = document.body.dataset.page;
+
+initLogoKey(audio);
+initMagnifier(audio);
 
 if (page === 'login') {
   // Inget extra.
