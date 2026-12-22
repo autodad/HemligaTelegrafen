@@ -500,8 +500,10 @@ func TestSendSwedishLettersAndDigits(t *testing.T) {
 	if code != http.StatusOK || resp["text"] != "ÅÄÖ 73" || resp["morse"] != ".--.- .-.- ---. / --... ...--" {
 		t.Fatalf("sändning: %d %v", code, resp)
 	}
-	if code, _ := c.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "DIN ÅSNA"}, csrf); code != http.StatusBadRequest {
-		t.Errorf("ÅSNA ska stoppas av ordfiltret (400), fick %d", code)
+	for _, text := range []string{"DIN ÅSNA", "DIN 1D1OT"} {
+		if code, _ := c.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": text}, csrf); code != http.StatusBadRequest {
+			t.Errorf("%s ska stoppas av ordfiltret (400), fick %d", text, code)
+		}
 	}
 }
 

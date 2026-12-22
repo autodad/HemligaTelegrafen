@@ -85,6 +85,32 @@ func TestModAccessControl(t *testing.T) {
 	}
 }
 
+// TestFilterHitDigits: siffror som ersätter bokstäver lurar inte filtret,
+// men tal och vanliga ord med siffror släpps igenom.
+func TestFilterHitDigits(t *testing.T) {
+	words := []string{"idiot", "asna", "javla", "helvete", "skit", "dum", "fan", "hata", "ass"}
+	for text, want := range map[string]string{
+		"DU ÄR EN 1D1OT": "idiot",
+		"1D10T":          "idiot",
+		"Å5NA":           "asna",
+		"JÄV1A":          "javla",
+		"HE1VETE":        "helvete",
+		"5K1T":           "skit",
+		"DUM5":           "dum",
+		"F4N":            "fan",
+		"73":             "",
+		"455":            "",
+		"VI SES KL 18":   "",
+		"AGENT 007":      "",
+		"RUM 4B":         "",
+		"F4NTASTISK":     "",
+	} {
+		if got := filterHit(text, words); got != want {
+			t.Errorf("filterHit(%q) = %q, ska vara %q", text, got, want)
+		}
+	}
+}
+
 func TestProfanityFilterBlocksSending(t *testing.T) {
 	s, database := newServer(t)
 	seedAgents(t, database)

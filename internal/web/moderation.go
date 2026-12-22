@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"hemligatelegrafen/internal/db"
 	"hemligatelegrafen/internal/morse"
@@ -35,15 +36,44 @@ func normalizeForFilter(s string) string {
 	return strings.Join(strings.Fields(b.String()), " ")
 }
 
+// Siffror som liknar bokstäver ("1D1OT"). Ettan kan vara både I och L, så
+// båda läsningarna prövas.
+var (
+	digitsOneAsI = strings.NewReplacer("0", "O", "1", "I", "3", "E", "4", "A", "5", "S", "6", "G", "7", "T", "8", "B", "9", "G")
+	digitsOneAsL = strings.NewReplacer("0", "O", "1", "L", "3", "E", "4", "A", "5", "S", "6", "G", "7", "T", "8", "B", "9", "G")
+)
+
+// digitsAsLetters byter siffror mot bokstäver i ord som blandar båda. Rena
+// tal lämnas i fred, så att till exempel 455 aldrig läses som ett ord.
+func digitsAsLetters(s string, digits *strings.Replacer) string {
+	fields := strings.Fields(s)
+	for i, f := range fields {
+		if strings.IndexFunc(f, unicode.IsLetter) >= 0 {
+			fields[i] = digits.Replace(f)
+		}
+	}
+	return strings.Join(fields, " ")
+}
+
 // filterHit returnerar det första filterord som förekommer som helt ord
 // (eller hel fras) i texten, eller "" när texten är ren. Båda sidor
-// normaliseras, så "Åsna" i listan fångar "ASNA" i telegrammet.
+// normaliseras, så "Åsna" i listan fångar "ASNA" i telegrammet. Siffror
+// prövas både som mellanrum ("DUM5") och som bokstäver ("1D1OT").
 func filterHit(text string, words []string) string {
-	norm := " " + normalizeForFilter(text) + " "
+	readings := []string{
+		" " + normalizeForFilter(text) + " ",
+		" " + normalizeForFilter(digitsAsLetters(text, digitsOneAsI)) + " ",
+		" " + normalizeForFilter(digitsAsLetters(text, digitsOneAsL)) + " ",
+	}
 	for _, w := range words {
 		nw := normalizeForFilter(w)
-		if nw != "" && strings.Contains(norm, " "+nw+" ") {
-			return w
+		if nw == "" {
+			continue
+		}
+		for _, norm := range readings {
+			if strings.Contains(norm, " "+nw+" ") {
+				return w
+			}
 		}
 	}
 	return ""

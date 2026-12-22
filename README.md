@@ -130,7 +130,8 @@ avstängd. I Docker sätts variabeln i `.env`, som `installera.sh` skapar.
 **Barnskydd:** i centralen kan en agent göras till **moderator**. Admin och
 moderatorer redigerar **ordfiltret** (lägg till/ta bort; 12 startord ingår). Telegram
 med ett filterord stoppas innan det sparas – barnet får en vänlig
-uppmaning att skriva om, och försöket loggas. På `http://<värd>:8080/mod`
+uppmaning att skriva om, och försöket loggas. Siffror som ersätter bokstäver
+(`1D1OT`) stoppas också. På `http://<värd>:8080/mod`
 (**telegraf-tillsynen**, syns för admin och utsedda moderatorer, alla
 andra får 404) granskas de senaste telegrammen med text och morse; elaka
 telegram tas bort (mottagaren ser notisen
