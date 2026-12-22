@@ -1,19 +1,10 @@
-{{define "maprow"}}
-<span class="font-semibold text-brass-300">Nivå {{.ID}} · {{.Name}}</span>
-<span class="text-xs text-stone-400">{{.NewLetters}}</span>
-<span class="ml-auto flex items-center gap-3 text-sm" title="Bästa resultat (i din nuvarande svårighetsgrad)">
-  <span class="text-stone-400 text-xs">Sänd <span class="stars stars-diff-{{.Difficulty}}" data-level-stars-send>{{stars .SendStars}}</span></span>
-  <span class="text-stone-400 text-xs">Lyssna <span class="stars stars-diff-{{.Difficulty}}" data-level-stars-listen>{{stars .ListenStars}}</span></span>
-</span>
-{{if .Locked}}<span class="chip chip-locked">Låst</span>{{else}}<span class="map-go" aria-hidden="true">→</span>{{end}}
-{{end}}
-
 {{define "content"}}
-<div class="grid gap-5 lg:grid-cols-[1fr_340px]">
-  <section class="space-y-5">
-    <div class="panel p-5">
-      <!-- Utrustningstavlan: märken materialiseras som gadgets på pegboarden -->
-      <div class="relative mx-auto w-full max-w-3xl aspect-[16/9]">
+<div class="mx-auto w-full max-w-4xl space-y-4">
+  <section>
+    <!-- Utrustningstavlan: märken blir prylar på tavlan. På mobil går ramen
+         från kant till kant; bildens genomskinliga marginal beskärs bort. -->
+    <div class="relative -mx-4 -mt-4 aspect-[1112/526] overflow-hidden lg:mx-0">
+      <div class="absolute left-[-3.96%] top-[-14.26%] aspect-[16/9] w-[107.92%]">
         <img src="/static/img/agent-board-empty.png" alt="" draggable="false"
              class="pointer-events-none absolute inset-0 h-full w-full select-none object-contain">
         {{range .Data.Gadgets}}
@@ -21,116 +12,115 @@
              class="pointer-events-none absolute h-auto select-none object-contain {{.Cls}} {{if .Earned}}opacity-100 drop-shadow-md{{else}}opacity-25 brightness-0 contrast-200{{end}}">
         {{end}}
       </div>
-      <div class="mt-3 flex flex-wrap items-center justify-center gap-4">
-        <span data-avatar-hero>{{avatarHTML .User.Avatar .User.Username "msg-avatar avatar-hero"}}</span>
-        <div class="text-center">
-          <p class="text-sm uppercase tracking-widest text-stone-400">Agent i tjänst</p>
-          <h1 class="text-2xl font-bold text-brass-300">
-            <button type="button" class="name-toggle" data-avatar-toggle
-                    aria-expanded="false" aria-controls="avatar-panel"
-                    title="Tryck för att byta din avatar">
-              {{.User.Username}}
-              <svg data-avatar-chevron width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-          </h1>
-        </div>
-        <div class="rank-chip" title="Din agentgrad">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/></svg>
-          <span data-home-rank>{{.User.Rank}}</span>
-        </div>
-      </div>
-      <div class="mt-4 grid gap-3 sm:grid-cols-3">
-        <a class="quicklink" href="/trana">
-          <span class="quicklink-title">Träna</span>
-          <span class="quicklink-sub">Nyckel- & lyssningsuppdrag</span>
-        </a>
-        <a class="quicklink" href="/radio">
-          <span class="quicklink-title">Hemlig radio</span>
-          <span class="quicklink-sub">Sänd ett telegram</span>
-        </a>
-        <a class="quicklink" href="/inkorg">
-          <span class="quicklink-title">Inkorg <span class="lamp lamp-small{{if gt .Unread 0}} lamp-on{{end}}" data-nav-lamp aria-hidden="true"></span></span>
-          <span class="quicklink-sub">{{if gt .Unread 0}}{{.Unread}} nytt telegram!{{else}}Inga nya telegram{{end}}</span>
-        </a>
-      </div>
     </div>
 
-    <section class="panel p-5 hidden" id="avatar-panel" data-avatar-panel>
-      <div class="flex items-start gap-2">
-        <h2 class="panel-title mb-0">Din avatar</h2>
-        <button type="button" class="btn-icon ml-auto" data-avatar-close aria-label="Stäng avatarväljaren">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
+    <!-- Agenten: avataren hänger över tavlans ram -->
+    <div class="relative -mt-9 flex flex-col items-center gap-2 sm:-mt-14">
+      <span data-avatar-hero>{{avatarHTML .User.Avatar .User.Username "msg-avatar avatar-hero"}}</span>
+      <div class="flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-2">
+        <h1 class="min-w-0 text-2xl font-bold text-brass-300">
+          <button type="button" class="name-toggle" data-avatar-toggle
+                  aria-expanded="false" aria-controls="avatar-panel"
+                  title="Tryck för att byta din avatar">
+            {{.User.Username}}
+            <svg data-avatar-chevron width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </h1>
+        <button type="button" class="diff-btn diff-tone-{{.Difficulty}}" data-diff-open
+                aria-label="Svårighetsgrad: {{index .Data.DiffNames .Difficulty}}. Tryck för att byta.">{{index .Data.DiffNames .Difficulty}}</button>
       </div>
-      <div class="flex flex-wrap items-center gap-4">
-        <span data-avatar-preview>{{avatarHTML .User.Avatar .User.Username "msg-avatar avatar-big"}}</span>
-        <p class="min-w-0 flex-1 text-sm text-stone-300">Välj din agent-avatar! Den syns vid ditt namn när du sänder och tar emot hemliga telegram.</p>
-      </div>
-      <div class="avatar-grid mt-4" data-avatar-picker>
-        {{range .Data.Avatars}}
-        <button type="button" class="avatar-card{{if eq . $.User.Avatar}} avatar-active{{end}}"
-                data-avatar="{{.}}"
-                aria-pressed="{{if eq . $.User.Avatar}}true{{else}}false{{end}}"
-                aria-label="Välj avatar {{.}}">
-          <img src="/static/img/avatar/{{.}}.png" alt="" loading="lazy">
-        </button>
-        {{end}}
-      </div>
-      <p class="hint mt-2">Tryck på en avatar för att välja den. Valen sparas för din agent.</p>
-    </section>
-
-    <div class="panel p-5">
-      <h2 class="panel-title">Svårighetsgrad</h2>
-      <div class="grid gap-2 sm:grid-cols-3">
-        {{range .Data.Difficulties}}
-        <button type="button" class="diff-card{{if eq .Key $.Difficulty}} diff-active{{end}}"
-                data-set-difficulty="{{.Key}}" aria-pressed="{{if eq .Key $.Difficulty}}true{{else}}false{{end}}">
-          <span class="diff-name">{{.Name}}</span>
-          <span class="diff-desc">{{.Desc}}</span>
-        </button>
-        {{end}}
-      </div>
-      <p class="hint mt-2">Ändras direkt och sparas för din agent.</p>
-    </div>
-
-    <div class="panel p-5">
-      <h2 class="panel-title">Uppdragskartan</h2>
-      <p class="hint">Stjärnorna räknas separat för varje svårighetsgrad – i din nuvarande svårighetsgrad visas dess egna stjärnor, i sin egen färg (Nybörjare = grön, Aspirant = guld, {{index .Data.DiffNames "agent"}} = röd).</p>
-      <ul class="space-y-2">
-        {{range .Data.Levels}}
-        <li>
-          {{if .Locked}}
-          <div class="map-row map-locked" aria-disabled="true">{{template "maprow" .}}</div>
-          {{else}}
-          <a class="map-row" href="/trana">{{template "maprow" .}}</a>
-          {{end}}
-        </li>
-        {{end}}
-      </ul>
-    </div>
-
-    <div class="panel p-5">
-      <h2 class="panel-title">Dina märken</h2>
-      <div class="grid gap-2 sm:grid-cols-2">
-        {{range .Data.Badges}}
-        <div class="badge-card{{if .Earned}} badge-earned{{end}}">
-          <span class="badge-star" aria-hidden="true">★</span>
-          <span>
-            <span class="badge-name">{{.Name}}</span>
-            <span class="badge-desc">{{.Desc}}</span>
-          </span>
-        </div>
-        {{end}}
+      <div class="rank-chip" title="Din agentgrad">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/></svg>
+        <span data-home-rank>{{.User.Rank}}</span>
       </div>
     </div>
   </section>
 
-  <aside class="space-y-5">
-    {{template "alphabet_panel" .}}
-    <section class="panel p-3">
-      <h2 class="panel-title">Så funkar morse</h2>
-      <p class="text-sm text-stone-300">En <span class="phos">prick ·</span> är en kort ton och ett <span class="phos">streck –</span> är en lång. Bokstäverna byggs av prickar och streck – öppna <strong>Fusk-lappen</strong> på Träna- eller Radio-sidan för att se kodboken och avkodningsträdet.</p>
-    </section>
-  </aside>
+  <!-- Klarade uppdrag i den valda svårighetsgraden: en bit per uppdrag -->
+  <a class="quicklink diff-tone-{{.Difficulty}}" href="/trana">
+    <span class="flex items-baseline justify-between gap-2">
+      <span class="quicklink-title">Klarade uppdrag</span>
+      <span class="text-sm text-stone-300">{{.Data.MissionsDone}} av {{len .Data.Missions}}</span>
+    </span>
+    <span class="mission-bar" aria-hidden="true">{{range .Data.Missions}}<i{{if .}} class="is-done"{{end}}></i>{{end}}</span>
+  </a>
+
+  <div class="grid grid-cols-3 gap-2">
+    <a class="quicklink text-center sm:text-left" href="/trana">
+      <span class="quicklink-title">Träna</span>
+      <span class="quicklink-sub hidden sm:block">Nyckel- & lyssningsuppdrag</span>
+    </a>
+    <a class="quicklink text-center sm:text-left" href="/radio">
+      <span class="quicklink-title">Radio</span>
+      <span class="quicklink-sub hidden sm:block">Sänd ett telegram</span>
+    </a>
+    <a class="quicklink text-center sm:text-left" href="/inkorg">
+      <span class="quicklink-title">Inkorg <span class="lamp lamp-small{{if gt .Unread 0}} lamp-on{{end}}" data-nav-lamp aria-hidden="true"></span></span>
+      <span class="quicklink-sub hidden sm:block">{{if gt .Unread 0}}{{.Unread}} nytt telegram!{{else}}Inga nya telegram{{end}}</span>
+    </a>
+  </div>
+
+  <section class="panel p-5 hidden" id="avatar-panel" data-avatar-panel>
+    <div class="flex items-start gap-2">
+      <h2 class="panel-title mb-0">Din avatar</h2>
+      <button type="button" class="btn-icon ml-auto" data-avatar-close aria-label="Stäng avatarväljaren">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-4">
+      <span data-avatar-preview>{{avatarHTML .User.Avatar .User.Username "msg-avatar avatar-big"}}</span>
+      <p class="min-w-0 flex-1 text-sm text-stone-300">Välj din agent-avatar! Den syns vid ditt namn när du sänder och tar emot hemliga telegram.</p>
+    </div>
+    <div class="avatar-grid mt-4" data-avatar-picker>
+      {{range .Data.Avatars}}
+      <button type="button" class="avatar-card{{if eq . $.User.Avatar}} avatar-active{{end}}"
+              data-avatar="{{.}}"
+              aria-pressed="{{if eq . $.User.Avatar}}true{{else}}false{{end}}"
+              aria-label="Välj avatar {{.}}">
+        <img src="/static/img/avatar/{{.}}.png" alt="" loading="lazy">
+      </button>
+      {{end}}
+    </div>
+    <p class="hint mt-2">Tryck på en avatar för att välja den. Valen sparas för din agent.</p>
+  </section>
+
+  <div class="panel p-5">
+    <h2 class="panel-title">Dina märken</h2>
+    <div class="grid gap-2 sm:grid-cols-2">
+      {{range .Data.Badges}}
+      <div class="badge-card{{if .Earned}} badge-earned{{end}}">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">{{.Name}}</span>
+          <span class="badge-desc">{{.Desc}}</span>
+        </span>
+      </div>
+      {{end}}
+    </div>
+  </div>
+
+  <section class="panel p-3">
+    <h2 class="panel-title">Så funkar morse</h2>
+    <p class="text-sm text-stone-300">En <span class="phos">prick ·</span> är en kort ton och ett <span class="phos">streck –</span> är en lång. Bokstäverna byggs av prickar och streck – öppna <strong>Fusk-lappen</strong> på Träna- eller Radio-sidan för att se kodboken och avkodningsträdet.</p>
+  </section>
+
+  <dialog class="dialog-panel" data-diff-dialog aria-label="Välj svårighetsgrad">
+    <div class="mb-2 flex items-center justify-between gap-2">
+      <h2 class="panel-title mb-0">Svårighetsgrad</h2>
+      <form method="dialog"><button class="btn-icon" aria-label="Stäng">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button></form>
+    </div>
+    <div class="grid gap-2">
+      {{range .Data.Difficulties}}
+      <button type="button" class="diff-card diff-tone-{{.Key}}{{if eq .Key $.Difficulty}} diff-active{{end}}"
+              data-set-difficulty="{{.Key}}" aria-pressed="{{if eq .Key $.Difficulty}}true{{else}}false{{end}}">
+        <span class="diff-name">{{.Name}}</span>
+        <span class="diff-desc">{{.Desc}}</span>
+      </button>
+      {{end}}
+    </div>
+    <p class="hint">Stjärnor och klarade uppdrag räknas för varje svårighetsgrad för sig.</p>
+  </dialog>
 </div>
 {{end}}

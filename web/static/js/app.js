@@ -145,6 +145,11 @@ if (avatarPicker) {
   });
 }
 
+// Svårighetsknappen vid agentnamnet öppnar valen i en ruta.
+const diffDialog = document.querySelector('[data-diff-dialog]');
+document.querySelector('[data-diff-open]')?.addEventListener('click', () => diffDialog.showModal());
+diffDialog?.addEventListener('click', (e) => { if (e.target === diffDialog) diffDialog.close(); });
+
 // Svårighetsgradsväljaren på Hem – sparar per agent och laddar om sidan.
 document.querySelectorAll('[data-set-difficulty]').forEach((b) => b.addEventListener('click', async () => {
   if (b.dataset.busy) return;

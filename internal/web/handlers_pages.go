@@ -15,13 +15,9 @@ type levelView struct {
 	Name        string
 	Desc        string
 	Letters     string
-	NewLetters  string
 	SendStars   int
 	ListenStars int
 	Locked      bool
-	// Difficulty följer med i varje rad så att sub-templaten (maprow)
-	// kan färga stjärnorna efter aktuell svårighetsgrad.
-	Difficulty string
 }
 
 func (s *Server) levelViews(userID int64, difficulty string) ([]levelView, error) {
@@ -34,8 +30,7 @@ func (s *Server) levelViews(userID int64, difficulty string) ([]levelView, error
 	prevDone := true
 	for _, lvl := range levels {
 		view := levelView{ID: lvl.ID, Name: lvl.Name, Desc: lvl.Desc,
-			Letters: strings.Join(lvl.Letters, " "), NewLetters: strings.Join(lvl.NewLetters, " "),
-			Difficulty: difficulty}
+			Letters: strings.Join(lvl.Letters, " ")}
 		for _, r := range rows {
 			if r.LevelID != lvl.ID {
 				continue
@@ -150,7 +145,23 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request, session *ses
 	}
 	page.Data["DiffNames"] = diffNames
 	page.Data["Avatars"] = db.ValidAvatars
-	page.Data["Levels"] = levels
+	// Stapeln: Skicka och Lyssna på varje nivå är varsitt uppdrag, klart med
+	// minst en stjärna. Den fylls från vänster.
+	done := 0
+	for _, l := range levels {
+		if l.SendStars >= 1 {
+			done++
+		}
+		if l.ListenStars >= 1 {
+			done++
+		}
+	}
+	missions := make([]bool, 2*len(levels))
+	for i := range missions {
+		missions[i] = i < done
+	}
+	page.Data["Missions"] = missions
+	page.Data["MissionsDone"] = done
 	page.Data["Badges"] = badgesView
 	page.Data["Rank"] = morse.RankFor(completed)
 	s.render(w, http.StatusOK, "home", page)

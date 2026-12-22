@@ -46,7 +46,16 @@
     @apply flex touch-manipulation select-none flex-col items-start gap-1 rounded-xl border border-olive-600 bg-olive-850 p-3 text-left transition hover:border-brass-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400;
   }
   .diff-card.diff-active { @apply border-brass-400 bg-brass-800/30 shadow-glowAmber; }
-  .diff-name { @apply text-sm font-bold text-brass-200; }
+  .diff-name { @apply text-sm font-bold; color: var(--tone); }
+  /* Knappen vid agentnamnet; färgen (--tone) följer svårighetsgraden. */
+  .diff-btn {
+    @apply inline-flex h-9 touch-manipulation select-none items-center rounded-full border-2 bg-olive-900 px-3.5 text-sm font-bold transition hover:bg-olive-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400;
+    border-color: var(--tone);
+    color: var(--tone);
+  }
+  .mission-bar { @apply mt-2 flex gap-1; }
+  .mission-bar i { @apply h-3 flex-1 rounded-sm bg-black/50 ring-1 ring-inset ring-olive-600/70; }
+  .mission-bar i.is-done { background: var(--tone); }
   .diff-desc { @apply text-xs text-stone-400; }
 
   /* ---- Avatarer ---- */
@@ -56,12 +65,12 @@
   }
   .avatar-fallback { @apply flex items-center justify-center font-bold text-brass-300; }
   .avatar-big { @apply h-16 w-16; }
-  /* Stor hemskärms-avatar: 96px med tydlig mässingsring och varm glöd –
+  /* Stor hemskärms-avatar: 128px (160 på bredare skärm) med tydlig mässingsring och varm glöd –
      "det här är DU". Fallback-märket får större bokstav i samma storlek. */
   .avatar-hero {
-    @apply h-24 w-24 border-4 border-brass-400/80 shadow-glowAmber;
+    @apply h-32 w-32 border-4 border-brass-400/80 shadow-glowAmber sm:h-40 sm:w-40;
   }
-  .avatar-hero.avatar-fallback { @apply text-4xl; }
+  .avatar-hero.avatar-fallback { @apply text-5xl; }
   /* Engångsbump när barnet väljer en ny avatar (läggs på av JS). */
   .avatar-pop { animation: avatar-pop 240ms cubic-bezier(0.34, 1.56, 0.64, 1); }
   @keyframes avatar-pop {
@@ -86,15 +95,6 @@
   svg[data-avatar-chevron] { transition: transform 180ms ease; }
   .name-toggle[aria-expanded="true"] svg[data-avatar-chevron] { transform: rotate(180deg); }
 
-  /* Uppdragskartan: hela nivåraden är en klickbar knapp (låsta är inte). */
-  .map-row {
-    @apply flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-olive-700/60 bg-olive-900/60 px-3 py-2;
-  }
-  a.map-row {
-    @apply cursor-pointer touch-manipulation transition hover:border-brass-500 hover:bg-olive-850 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400;
-  }
-  .map-go { @apply text-brass-300; }
-  .map-locked { @apply opacity-70; }
   /* Destruktiva knappar (Ta bort agent i /admin). */
   .btn-danger {
     @apply border-red-500/50 bg-red-950/40 text-red-300 transition hover:border-red-400 hover:bg-red-900/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400;
@@ -201,10 +201,10 @@
     @apply h-12 w-14 shrink-0 touch-manipulation select-none rounded-xl border border-olive-600 bg-olive-850 text-xs font-semibold leading-tight text-stone-300 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400;
   }
   .step-btn[aria-pressed="true"] { @apply border-brass-400 bg-brass-500/30 text-brass-200; }
-  .sent-dialog {
+  .dialog-panel {
     @apply m-auto max-h-[80dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border border-brass-700/60 bg-olive-900 p-4 text-stone-200 shadow-2xl;
   }
-  .sent-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+  .dialog-panel::backdrop { background: rgba(0, 0, 0, 0.7); }
   @media (max-height: 900px) {
     body[data-page="radio"] .alpha-card { @apply flex-row items-baseline justify-center gap-1; }
     body[data-page="radio"] .keyer-hit { @apply h-36 w-36; }
@@ -566,3 +566,9 @@
 .stars-diff-nyborjare { color: #8ef58a; }
 .stars-diff-aspirant { color: #f0d19a; }
 .stars-diff-agent { color: #f87171; }
+
+/* Svårighetsgradens färg på Hem: grön, gul eller röd (klassnamnet byggs i
+   mallen, därför utanför @layer precis som stjärnorna ovan). */
+.diff-tone-nyborjare { --tone: #8ef58a; }
+.diff-tone-aspirant { --tone: #ffd23f; }
+.diff-tone-agent { --tone: #f87171; }

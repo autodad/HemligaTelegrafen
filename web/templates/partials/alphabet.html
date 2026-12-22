@@ -8,7 +8,6 @@
       <span class="alpha-code">{{.Code}}</span>
     </button>
     {{end}}
-    {{if ne (index .Data "Page") "home"}}
     <!-- Trädets hjälpnivå bor i kodbokens tomma hörn; när kodboken är dold
          flyttas knapparna in under trädet (placeHelpButtons i fx.js). -->
     <div class="alpha-help" data-help-slot>
@@ -18,7 +17,6 @@
         <button type="button" class="seg" data-help="off">Proffs</button>
       </div>
     </div>
-    {{end}}
   </div>
 </section>
 {{end}}

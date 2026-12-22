@@ -151,26 +151,27 @@ func TestStylesheetHasCoreClasses(t *testing.T) {
 		t.Errorf("app.css är %d byte – ser ut som Tailwind skannade inga filer", len(css))
 	}
 	must := []string{
-		".keyer-hit",                   // telegrafknappen
-		".keyer-ring-svg",              // pausringen
-		".panel",                       // panelkomponent
-		".btn",                         // knappar
-		".alpha-card",                  // kodboken
-		".tree-node",                   // avkodningsträdet
-		".slot",                        // bokstavsslots i träning
-		".lamp",                        // oläst-lampan
-		".toast",                       // toast
-		".fusk-inline",                 // nybörjarlägets always-open-panel
-		".drawer-sheet",                // aspirantens fusk-lapp
-		".diff-card",                   // svårighetsgradsväljaren
-		".choice-btn",                  // lyssna-lägets bokstadsval
-		".hidden{",                     // JS-växling av paneler
-		".flex{",                       // layout
-		".grid{",                       // layout
-		".bg-olive-950",                // sidbakgrund
-		".text-stone-200",              // textfärg
-		".min-h-\\[100dvh\\]",          // body
-		`.lg\:grid-cols-\[1fr_340px\]`, // sidlayout på desktop (raw string: ett backslash)
+		".keyer-hit",          // telegrafknappen
+		".keyer-ring-svg",     // pausringen
+		".panel",              // panelkomponent
+		".btn",                // knappar
+		".alpha-card",         // kodboken
+		".tree-node",          // avkodningsträdet
+		".slot",               // bokstavsslots i träning
+		".lamp",               // oläst-lampan
+		".toast",              // toast
+		".fusk-inline",        // nybörjarlägets always-open-panel
+		".drawer-sheet",       // aspirantens fusk-lapp
+		".diff-card",          // svårighetsgradsväljaren
+		".choice-btn",         // lyssna-lägets bokstadsval
+		".hidden{",            // JS-växling av paneler
+		".flex{",              // layout
+		".grid{",              // layout
+		".bg-olive-950",       // sidbakgrund
+		".text-stone-200",     // textfärg
+		".min-h-\\[100dvh\\]", // body
+		".diff-tone-agent",    // svårighetsgradens färg på Hem
+		".mission-bar",        // uppdragsstapeln på Hem
 		"@keyframes lamp-blink",
 		"@keyframes card-guide",
 	}
@@ -309,6 +310,11 @@ func TestTrainingCompleteAndBadges(t *testing.T) {
 	prog := resp["progress"].(map[string]any)
 	if prog["rank"].(map[string]any)["key"] != "recruit" {
 		t.Errorf("endast skicka räknas inte som klarad nivå: %v", prog["rank"])
+	}
+
+	// Stapeln på Hem räknar uppdrag (Skicka och Lyssna var för sig).
+	if _, home := c.get(t, "/hem"); !strings.Contains(home, "1 av 14") || strings.Count(home, `class="is-done"`) != 1 {
+		t.Error("hem ska visa 1 av 14 klarade uppdrag")
 	}
 
 	// Lyssna-läget klart med 4/5.
