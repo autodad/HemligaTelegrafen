@@ -3,8 +3,10 @@
 .gitignore
 bin
 data
+data-*
 dist
 images
+docs
 scripts
 node_modules
 *.db

@@ -4,6 +4,23 @@ Ett morsekod-spel och en asynkron "hemlig radio"-chatt för barn (ca 8 år),
 med retro-känsla av militärradio och hemliga agenter. Helt självhostat:
 **ingen registrering, inga personuppgifter, inga externa anrop.**
 
+## Så ser det ut
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/hem.webp" alt="Startsidan med utrustningstavlan, avatar, grad och uppdragsstapel" width="240"><br><sub><b>Hem</b> – tavlan fylls med prylar</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/uppdrag.webp" alt="Listan med träningsuppdrag och stjärnor" width="240"><br><sub><b>Träna</b> – sju nivåer med stjärnor</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/skicka.webp" alt="Ordet RADAR nycklas med telegrafnyckeln" width="240"><br><sub><b>Skicka</b> – nyckla ordet</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/lyssna.webp" alt="Avkodningsträdet tänds medan en bokstav spelas upp" width="240"><br><sub><b>Lyssna</b> – följ koden i trädet</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/radio.webp" alt="Ett telegram skrivs till en annan agent" width="240"><br><sub><b>Hemlig radio</b> – sänd telegram</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/telegram.webp" alt="Ett mottaget telegram avkodas bokstav för bokstav" width="240"><br><sub><b>Telegram</b> – avkoda en bokstav i taget</sub></td>
+  </tr>
+</table>
+
+Agenterna på bilderna är påhittade.
+
 ## Funktioner
 
 - **Telegrafnyckeln** – en stor taktil knapp (mus, touch eller mellanslag).
@@ -17,8 +34,11 @@ med retro-känsla av militärradio och hemliga agenter. Helt självhostat:
 - **Träningsuppdrag** – 7 nivåer som introducerar bokstäver stegvis
   (E/T → I/M → A,N,S,O,L → R,K,D,U → B,F,G,H,J,P,V → C,Q,W,X,Y,Z → korta meningar), först *skicka* (guidat) sedan
   *lyssna & avkoda*, med Farnsworth-timing och ökande tempo.
-  Stjärnor (0–3), agentgrader (*Rekryt → Spanare → Kodknäckare →
-  Mästertelegrafist*) och märken sparas i SQLite.
+  Stjärnor (0–3), märken och en gradstege från *Nybörjare* via bland annat
+  *Rekryt* och *Mästertelegrafist* till *Hemlig agent*, *detektiv*,
+  *spökjägare* eller *spion*, beroende på avatar.
+- **En i taget** – i Lyssna och i telegrammen kan en bokstav spelas och
+  besvaras innan nästa kommer.
 - **Hemlig radio** – sänd telegram till en annan agent. Mottagaren får
   blinkande "Nytt Telegram"-lampa, kan spela upp i tre hastigheter med
   ljud, lampa och träd, gissa innehållet (minispel) och sedan visa
@@ -27,10 +47,32 @@ med retro-känsla av militärradio och hemliga agenter. Helt självhostat:
   radioknaster (valbart), fanfar + konfetti vid framgång, oscilloskop/VU,
   och en tydlig *Ljud av*-knapp.
 
-## Kom igång
+## Kör en egen server
+
+Du behöver Docker med Compose och Git. Kör som vanlig användare, utan `sudo`:
 
 ```sh
-# 1. Bygg (kräver Go 1.22+; CSS byggs en gång med node/npx)
+git clone https://github.com/autodad/HemligaTelegrafen.git
+cd HemligaTelegrafen
+sh installera.sh
+```
+
+Skriptet skapar `data` med rätt ägare, skapar `.env` med ett adminlösenord och
+startar spelet på `http://localhost:8080`. Agenterna skapar du sedan i `/admin`.
+
+**[Guide för föräldrar, steg för steg](docs/INSTALLERA.md)** – installation på
+Linux, Mac och Windows, telefoner, säkerhetskopior, uppdatering och felsökning av
+filrättigheter.
+
+All speldata ligger i `./data`, utanför containern. Inställningar görs i `.env`
+(se `.env.example`). Konton kan också hanteras i terminalen:
+`docker compose run --rm agentctl list` (eller `create`, `passwd`, `delete` och
+ett agentnamn).
+
+## Kör utan Docker (för utvecklare)
+
+```sh
+# 1. Bygg (kräver Go 1.24+; CSS byggs en gång med node/npx)
 make css      # genererar web/static/css/app.css (Tailwind, lokalt)
 make build    # bin/telegrafen + bin/agentctl
 
@@ -47,42 +89,6 @@ make build    # bin/telegrafen + bin/agentctl
 
 Logga in som `agent1` i en flik och `agent2` i en annan för att sända
 telegram mellan agenter.
-
-## Kör i Docker (Alpine 3.25 + Go 1.26.12)
-
-```sh
-# 1. Starta stacken (bygger imagen första gången)
-docker compose up -d --build
-
-# 2. Skapa konton via agentctl-tjänsten
-docker compose run --rm agentctl create agent1
-docker compose run --rm agentctl create agent2
-#   lösenorden skrivs ut en gång – sista ordet på sista raden
-#   (andra kommandon: list, passwd agent1, delete agent1, seed-demo)
-
-# 3. Spela
-#   http://localhost:8080
-```
-
-Databasen ligger i mappen **`./data` i projektet** – utanför containern.
-Den följer alltså med när du bygger om eller uppdaterar containern; bara
-`containern` byts, `data/` består. Containern körs som värddatorns
-användare (uid/gid 1000 i default, ställ in `HT_UID`/`HT_GID` i `.env` om
-mappen ägs av någon annan) och mounten är märkt med `:z` för SELinux
-(Fedora/RHEL). Backup och återställning är bara att kopiera mappen:
-
-```sh
-docker compose stop            # tryggest vid backup
-cp -a data data-backup-$(date +%F)
-docker compose start
-```
-
-Inställningar görs i `docker-compose.yml` (`HT_SECURE_COOKIES=1` bakom
-HTTPS-reverse-proxy, `HT_EXTRA_LETTERS` för Å/Ä/Ö, annars se tabellen
-under *Miljövariabler*). Byt port genom att ändra `"8080:8080"` i
-`ports:`. Vill du se databasen som en vanlig mapp i stället för volym,
-byt volymraden mot `- ./data:/data` och se till att mappen är skrivbar
-av containeranvändaren (uid 100, se Dockerfile).
 
 ## Installera som app i telefonen
 
@@ -111,10 +117,10 @@ tjänstearbetaren.
 ## Agentcentralen (/admin) och telegraf-tillsyn (/mod)
 
 För den vuxna radioperatören: på `http://<värd>:8080/admin` skapas agenter,
-byter namn, och deras slumpade lösenord byts mot sådana åttaåringar kommer
+får visningsnamn, byter namn, och deras slumpade lösenord byts mot sådana åttaåringar kommer
 ihåg (t.ex. `dino123`). Dörren låses av miljövariabeln `HT_ADMIN_PASSWORD`
 (minst **12 tecken**); är den tom – eller för kort – är hela `/admin`
-avstängd. I Docker sätts variabeln i `.env` (kopiera `.env.example`).
+avstängd. I Docker sätts variabeln i `.env`, som `installera.sh` skapar.
 
 **Barnskydd:** i centralen kan en agent göras till **moderator** och
 **ordfiltret** redigeras (tillägg/ta bort; 12 startord ingår). Telegram
@@ -130,10 +136,11 @@ befintlig `telegrafen.db` är säkra och bevarar all data.
 
 | Variabel            | Default               | Beskrivning |
 |---------------------|-----------------------|-------------|
+| `HT_PORT`           | `8080`                | Bara i Docker: porten utåt |
 | `HT_ADDR`           | `:8080`               | Lyssningsadress |
 | `HT_DB`             | `data/telegrafen.db`  | SQLite-fil |
 | `HT_SECURE_COOKIES` | `0`                   | `1` bakom HTTPS-reverse-proxy |
-| `HT_EXTRA_LETTERS`  | (tom)                 | T.ex. `ÅÄÖ` för svenska bokstäver |
+| `HT_EXTRA_LETTERS`  | (tom)                 | T.ex. `Å,Ä,Ö` för svenska bokstäver |
 | `HT_ADMIN_PASSWORD` | (tom)                 | Låser `/admin`; minst 12 tecken |
 
 ## Ordlistor
@@ -162,7 +169,8 @@ scripts/          Automatiserat webbläsar-röktest (playwright-core)
 
 ## Integritet & säkerhet (GDPR)
 
-- Endast `username` + bcrypt-lösenordshash lagras. Ingen e-post, inga
+- Om agenten lagras bara `username`, ett valfritt visningsnamn, bcrypt-hash av
+  lösenordet, spelinställningar och framsteg. Ingen e-post, inga
   riktiga namn, inga IP-loggar (loggningen skriver bara metod/sökväg/status/tid).
 - Sessioner: slumpad token i HttpOnly/SameSite-cookie, endast SHA-256
   hash lagras; CSRF-token per session (header) + dubbel-submit vid inloggning.

@@ -1,6 +1,8 @@
 # Hemliga Telegrafen – self-hostad stack för familjens hemliga radio.
 #
-# Kom igång:
+# Kom igång: sh installera.sh   (steg för steg: docs/INSTALLERA.md)
+# Eller för hand, när .env är ifylld:
+#   mkdir -p data                (före första starten, annars äger root mappen)
 #   docker compose up -d --build
 #   docker compose run --rm agentctl create agent1
 #   docker compose run --rm agentctl create agent2
@@ -17,7 +19,7 @@ services:
     container_name: hemliga-telegrafen
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "${HT_PORT:-8080}:8080"
     environment:
       HT_DB: /data/telegrafen.db
       HT_ADDR: ":8080"
@@ -25,11 +27,11 @@ services:
       # tecken). Sätt det i filen .env (se .env.example) – utan det är
       # /admin helt avstängd.
       HT_ADMIN_PASSWORD: "${HT_ADMIN_PASSWORD:?Skapa .env med HT_ADMIN_PASSWORD (se .env.example)}"
-      # Sätt till 1 när servern ligger bakom HTTPS-reverse-proxy
-      # så cookies bara skickas över TLS:
-      # HT_SECURE_COOKIES: "1"
-      # Extra bokstäver i kodboken (frivilligt): "Å,Ä,Ö"
-      # HT_EXTRA_LETTERS: "Å,Ä,Ö"
+      # Sätts i .env så att den här filen aldrig behöver ändras:
+      # 1 när spelet alltid nås via https, så cookies bara skickas över TLS.
+      HT_SECURE_COOKIES: "${HT_SECURE_COOKIES:-0}"
+      # Extra bokstäver i kodboken, t.ex. Å,Ä,Ö
+      HT_EXTRA_LETTERS: "${HT_EXTRA_LETTERS:-}"
     # Databasen ligger i ./data UTANFÖR containern och överlever därför
     # varje ombyggnad och uppdatering (containern byts, mappen består).
     # ":z" märker mappen för SELinux (Fedora/RHEL kräver det för bind

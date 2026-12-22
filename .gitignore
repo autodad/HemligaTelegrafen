@@ -1,5 +1,6 @@
 # Databas och binärer lämnar aldrig datorn
 data/
+data-*/
 *.db
 *.db-shm
 *.db-wal

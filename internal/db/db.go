@@ -25,6 +25,9 @@ func Open(path string) (*sql.DB, error) {
 				return nil, fmt.Errorf("skapa datakatalog: %w", err)
 			}
 		}
+		if err := checkWritable(path); err != nil {
+			return nil, err
+		}
 	}
 	dsn := fmt.Sprintf("file:%s?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)&_pragma=synchronous(NORMAL)", path)
 	handle, err := sql.Open("sqlite", dsn)
@@ -126,6 +129,31 @@ func applyMigration(database *sql.DB, name, content string) (err error) {
 	}
 	if _, err = database.Exec(`COMMIT`); err != nil {
 		return fmt.Errorf("migrering %s: slutför transaktion: %w", name, err)
+	}
+	return nil
+}
+
+// checkWritable ger ett begripligt fel när datamappen har fel ägare. SQLite
+// svarar annars "out of memory (14)", som inte hjälper någon.
+func checkWritable(path string) error {
+	dir := filepath.Dir(path)
+	probe, err := os.CreateTemp(dir, ".skrivtest-*")
+	if err == nil {
+		probe.Close()
+		os.Remove(probe.Name())
+		for _, name := range []string{path, path + "-wal", path + "-shm"} {
+			f, ferr := os.OpenFile(name, os.O_RDWR, 0)
+			if ferr == nil {
+				f.Close()
+			} else if !os.IsNotExist(ferr) {
+				err = ferr
+				break
+			}
+		}
+	}
+	if err != nil {
+		return fmt.Errorf("kan inte skriva i datamappen %s som användare %d:%d. "+
+			"Kör sh installera.sh eller se Felsökning i docs/INSTALLERA.md: %w", dir, os.Getuid(), os.Getgid(), err)
 	}
 	return nil
 }
