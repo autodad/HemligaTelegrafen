@@ -211,3 +211,8 @@ HT_DB=/tmp/smoke.db HT_ADDR=:18082 ./bin/telegrafen &
 # läs lösenorden från agentctl-utskriften, sedan:
 PW1=... PW2=... BASE=http://127.0.0.1:18082 node scripts/browser-smoke.js
 ```
+
+## Licens
+
+[MIT](LICENSE) © 2026 Erik Littorin. Du får använda, ändra och sprida spelet
+fritt, så länge licenstexten följer med.
