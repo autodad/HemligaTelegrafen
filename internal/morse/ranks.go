@@ -45,11 +45,27 @@ var Badges = []Badge{
 	{"level6", "Alfabetsmästare", "Klara nivå 6 – Hela alfabetet."},
 	{"level7", "Meningsmästare", "Klara nivå 7 – Korta meningar."},
 	{"master_agent", "Telegraflegend", "Klara alla nivåer i båda lägena."},
-	// Miljömärken för nivå 4 (Mästeragenten) – bonusnivån som är värd att
-	// tas om flera gånger. Räknas per svårighetsgrad (båda lägena tillsammans).
-	{"lvl4_m10", "Mästeragent ×10", "Gör bonusnivå 4 tio gånger."},
-	{"lvl4_m20", "Mästeragent ×20", "Gör bonusnivå 4 tjugo gånger."},
-	{"lvl4_m30", "Mästeragent ×30", "Gör bonusnivå 4 trettio gånger."},
-	{"lvl4_m40", "Mästeragent ×40", "Gör bonusnivå 4 fyrtio gånger."},
-	{"lvl4_m50", "Mästeragent ×50", "Gör bonusnivå 4 femtio gånger."},
+	// Märken för att klara samma nivå många gånger (se Milestones).
+	{"lvl4_m5", "Mästeragenten ×5", "Klara nivå 4 fem gånger."},
+	{"lvl5_m5", "Signalspanaren ×5", "Klara nivå 5 fem gånger."},
+	{"lvl6_m5", "Hela alfabetet ×5", "Klara nivå 6 fem gånger."},
+	{"lvl6_m10", "Hela alfabetet ×10", "Klara nivå 6 tio gånger."},
+	{"lvl7_m10", "Korta meningar ×10", "Klara nivå 7 tio gånger."},
+	{"lvl7_m50", "Korta meningar ×50", "Klara nivå 7 femtio gånger."},
+}
+
+// Milestone ger ett märke när en nivå klarats Count gånger. Skicka och
+// Lyssna räknas tillsammans, men varje svårighetsgrad för sig.
+type Milestone struct {
+	Level, Count int
+	Badge        string
+}
+
+var Milestones = []Milestone{
+	{4, 5, "lvl4_m5"},
+	{5, 5, "lvl5_m5"},
+	{6, 5, "lvl6_m5"},
+	{6, 10, "lvl6_m10"},
+	{7, 10, "lvl7_m10"},
+	{7, 50, "lvl7_m50"},
 }

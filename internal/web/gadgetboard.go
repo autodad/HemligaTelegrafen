@@ -1,9 +1,5 @@
 package web
 
-import (
-	"fmt"
-)
-
 // gadgetboard.go – utrustningstavlan på Hem: en hemlig agent-pegboard
 // där barnets märken materialiseras som riktiga civilagent-gadgets.
 // Tavlan (agent-board-empty.png) ligger som bas; gadgets överlaysas med
@@ -38,9 +34,7 @@ var gadgetSlots = []gadgetSlot{
 		"left-[77.72%] top-[21.63%] w-[12.95%]"},
 	{"losskagg", "Lösskägg", "master_agent",
 		"left-[69.87%] top-[51.98%] w-[10.38%]"},
-	// Kompassen låses upp av nivå 4-miljömärkena (×10 och uppåt) och
-	// visar hur långt barnet kommit i bonus-spåret.
-	{"kompass", "Kompass", "lvl4_m10",
+	{"kompass", "Kompass", "lvl4_m5",
 		"left-[81.88%] top-[55.49%] w-[10.01%]"},
 }
 
@@ -59,7 +53,7 @@ type gadgetView struct {
 
 // gadgetBoard bygger tavlans rader. Låsta gadgets visas som mörka
 // silhuetter med låst-tooltip; tjänade som verkliga verktyg.
-func (s *Server) gadgetBoard(earned map[string]bool, lvl4Count int) []gadgetView {
+func (s *Server) gadgetBoard(earned map[string]bool) []gadgetView {
 	badgeTip := map[string]string{}
 	for _, b := range s.morse.Badges {
 		badgeTip[b.Key] = b.Name + ": " + b.Desc
@@ -72,11 +66,7 @@ func (s *Server) gadgetBoard(earned map[string]bool, lvl4Count int) []gadgetView
 			Cls:    sl.Cls,
 			Earned: earned[sl.Badge],
 		}
-		if sl.Badge == "lvl4_m10" {
-			// Kompassen: nedräkningen av bonusnivå-körningar.
-			g.Earned = earned["lvl4_m10"]
-			g.Tip = fmt.Sprintf("Nivå 4 klarad %d gång(er) – samla märkena vid 10, 20, 30, 40 och 50!", lvl4Count)
-		} else if g.Earned {
+		if g.Earned {
 			g.Tip = "Tjänat! " + badgeTip[sl.Badge]
 		} else {
 			g.Tip = "Låst – " + badgeTip[sl.Badge]

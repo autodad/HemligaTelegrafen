@@ -96,7 +96,7 @@ func LevelStars(database *sql.DB, userID int64, levelID int, difficulty string) 
 }
 
 // LevelCompletions räknar hur många gånger en nivå klarats (båda lägena
-// summerade) i en svårighetsgrad – grunden för miljömärkena på nivå 4.
+// summerade) i en svårighetsgrad – grunden för upprepningsmärkena.
 func LevelCompletions(database *sql.DB, userID int64, levelID int, difficulty string) (int, error) {
 	var n int
 	err := database.QueryRow(`SELECT COALESCE(SUM(completions), 0) FROM level_progress

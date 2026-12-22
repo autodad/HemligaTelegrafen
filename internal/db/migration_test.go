@@ -193,8 +193,8 @@ func TestMigrationsAreIdempotent(t *testing.T) {
 	if err := handle2.QueryRow(`SELECT COUNT(*) FROM schema_migrations`).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
-	if n != 7 {
-		t.Errorf("sju migreringar ska vara registrerade, fick %d", n)
+	if n != 8 {
+		t.Errorf("åtta migreringar ska vara registrerade, fick %d", n)
 	}
 	u, err := GetUserByID(handle2, id)
 	if err != nil || u.Difficulty != "agent" {
@@ -246,5 +246,54 @@ func TestMigration007KeepsProgress(t *testing.T) {
 	badges, _ := GetBadges(handle, id)
 	if len(badges) != 4 {
 		t.Errorf("märken = %v, vill ha level4–level7", badges)
+	}
+}
+
+// TestMigration008GrantsMilestones: den som redan klarat en nivå många
+// gånger får de nya märkena direkt, räknat per svårighetsgrad.
+func TestMigration008GrantsMilestones(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "milestones.db")
+	handle, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := CreateUser(handle, "agent1", "hash")
+	if err != nil {
+		t.Fatal(err)
+	}
+	run := func(level int64, difficulty, mode string, times int) {
+		for i := 0; i < times; i++ {
+			if err := UpsertProgress(handle, id, level, difficulty, mode, 3, 100); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	run(5, "agent", "send", 4) // 4 + 4 i olika svårighetsgrader räcker inte
+	run(5, "nyborjare", "send", 4)
+	run(6, "agent", "send", 6) // 6 + 4 i samma svårighetsgrad ger ×5 och ×10
+	run(6, "agent", "listen", 4)
+	if _, err := GrantBadge(handle, id, "lvl4_m10"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := handle.Exec(`DELETE FROM schema_migrations WHERE name LIKE '008%'`); err != nil {
+		t.Fatal(err)
+	}
+	handle.Close()
+	if handle, err = Open(path); err != nil {
+		t.Fatal(err)
+	}
+	defer handle.Close()
+
+	got := map[string]bool{}
+	badges, _ := GetBadges(handle, id)
+	for _, b := range badges {
+		got[b] = true
+	}
+	for key, want := range map[string]bool{
+		"lvl4_m5": true, "lvl5_m5": false, "lvl6_m5": true, "lvl6_m10": true, "lvl7_m10": false,
+	} {
+		if got[key] != want {
+			t.Errorf("%s = %v, vill ha %v (%v)", key, got[key], want, badges)
+		}
 	}
 }

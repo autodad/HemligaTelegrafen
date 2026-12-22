@@ -71,17 +71,11 @@ func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, 
 				grant("master_agent")
 			}
 		}
-		// Miljömärken: bonusnivå 4 är värd att tas om många gånger –
-		// märken vid 10/20/30/40/50 klarade uppdrag (båda lägena tillsammans).
-		if level.ID == 4 {
-			if done, err := db.LevelCompletions(s.db, session.UserID, level.ID, difficulty); err == nil {
-				for _, m := range []struct {
-					n   int
-					key string
-				}{{10, "lvl4_m10"}, {20, "lvl4_m20"}, {30, "lvl4_m30"}, {40, "lvl4_m40"}, {50, "lvl4_m50"}} {
-					if done >= m.n {
-						grant(m.key)
-					}
+		// Märken för att klara samma nivå många gånger.
+		if done, err := db.LevelCompletions(s.db, session.UserID, level.ID, difficulty); err == nil {
+			for _, m := range morse.Milestones {
+				if m.Level == level.ID && done >= m.Count {
+					grant(m.Badge)
 				}
 			}
 		}

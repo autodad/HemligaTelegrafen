@@ -377,6 +377,58 @@ func TestSentenceMission(t *testing.T) {
 	}
 }
 
+// TestMilestoneBadges: upprepningsmärkena delas ut vid exakt rätt antal och
+// varje märke i Milestones finns i märkeslistan.
+func TestMilestoneBadges(t *testing.T) {
+	s, database := newServer(t)
+	seedAgents(t, database)
+	c := newClient(t, s.Routes())
+	c.login(t, "agent1", "losen-agent1")
+	csrf := c.sessionCSRF(t)
+
+	names := map[string]bool{}
+	for _, b := range morse.Badges {
+		names[b.Key] = true
+	}
+	want := map[int]map[int]string{} // nivå -> antal -> märke
+	for _, m := range morse.Milestones {
+		if !names[m.Badge] {
+			t.Errorf("märket %q saknas i Badges", m.Badge)
+		}
+		if want[m.Level] == nil {
+			want[m.Level] = map[int]string{}
+		}
+		want[m.Level][m.Count] = m.Badge
+	}
+	for level := 4; level <= 7; level++ {
+		total := 5
+		if level == 7 {
+			total = 3
+		}
+		for n := 1; n <= 51; n++ {
+			mode := "send"
+			if n%2 == 0 {
+				mode = "listen"
+			}
+			_, resp := c.postJSON(t, "/api/training/complete",
+				map[string]any{"levelId": level, "mode": mode, "firstTry": total, "total": total}, csrf)
+			got := ""
+			for _, b := range resp["progress"].(map[string]any)["newBadges"].([]any) {
+				if key := b.(map[string]any)["key"].(string); strings.HasPrefix(key, "lvl") {
+					got += key
+				}
+			}
+			if got != want[level][n] {
+				t.Errorf("nivå %d, gång %d: nytt märke %q, vill ha %q", level, n, got, want[level][n])
+			}
+		}
+	}
+	_, body := c.get(t, "/hem")
+	if strings.Contains(body, "×20") || !strings.Contains(body, "Korta meningar ×50") {
+		t.Error("hem ska visa de nya upprepningsmärkena, inte de gamla")
+	}
+}
+
 func TestSendMessageValidation(t *testing.T) {
 	s, database := newServer(t)
 	seedAgents(t, database)
