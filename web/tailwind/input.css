@@ -354,6 +354,11 @@
     text-shadow: 0 0 12px rgba(142, 245, 138, 0.7);
   }
   .rank-chip { @apply flex items-center gap-2 rounded-full border border-brass-600/60 bg-brass-800/40 px-3 py-1.5 text-sm font-semibold text-brass-300; }
+  .rank-stars { @apply text-base leading-none tracking-tight text-brass-400; }
+  /* Mottagarens stjärnor hänger i avatarens nederkant på radion. */
+  .avatar-stars {
+    @apply absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-olive-950 px-1 text-[11px] leading-[14px] tracking-tighter text-brass-300;
+  }
   .quicklink { @apply block rounded-xl border border-olive-600/70 bg-olive-850 p-3 transition hover:border-brass-500/70 hover:bg-olive-800; }
   .quicklink-title { @apply block font-semibold text-brass-300; }
   .quicklink-sub { @apply block text-xs text-stone-400; }

@@ -53,6 +53,12 @@ func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, 
 	if difficulty == "" {
 		difficulty = "nyborjare"
 	}
+	// Avataren påverkar bara gradens namn, inte om den är ny.
+	before, err := s.rankOf(session.UserID, "")
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "internt fel")
+		return
+	}
 	if stars >= 1 {
 		accuracy := req.FirstTry * 100 / total
 		if err := db.UpsertProgress(s.db, session.UserID, int64(level.ID), difficulty, req.Mode, stars, accuracy); err != nil {
@@ -85,6 +91,7 @@ func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, 
 		writeJSONError(w, http.StatusInternalServerError, "internt fel")
 		return
 	}
+	resp.RankUp = resp.Rank.Key != before.Key
 	writeJSON(w, http.StatusOK, map[string]any{"stars": stars, "progress": resp})
 }
 

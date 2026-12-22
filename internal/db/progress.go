@@ -103,3 +103,24 @@ func LevelCompletions(database *sql.DB, userID int64, levelID int, difficulty st
 		WHERE user_id = ? AND level_id = ? AND difficulty = ?`, userID, levelID, difficulty).Scan(&n)
 	return n, err
 }
+
+// ClearedMissions räknar klarade uppdrag (minst en stjärna) per
+// svårighetsgrad, där Skicka och Lyssna på en nivå är varsitt uppdrag.
+func ClearedMissions(database *sql.DB, userID int64, maxLevel int) (map[string]int, error) {
+	rows, err := database.Query(`SELECT difficulty, COUNT(*) FROM level_progress
+		WHERE user_id = ? AND best_stars >= 1 AND level_id BETWEEN 1 AND ? GROUP BY difficulty`, userID, maxLevel)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]int{}
+	for rows.Next() {
+		var difficulty string
+		var n int
+		if err := rows.Scan(&difficulty, &n); err != nil {
+			return nil, err
+		}
+		out[difficulty] = n
+	}
+	return out, rows.Err()
+}

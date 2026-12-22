@@ -17,7 +17,7 @@ import (
 type UserInfo struct {
 	ID       int64
 	Username string
-	Rank     string
+	Rank     morse.Rank
 	Avatar   string
 }
 
@@ -55,15 +55,13 @@ func (s *Server) userData(title, page string, session *sess) (Page, error) {
 	if err != nil {
 		return Page{}, err
 	}
-	// completed räknas i agentens nuvarande svårighetsgrad (per spår).
-	completed, err := s.completedLevelCount(session.UserID, session.Difficulty)
+	rank, err := s.rankOf(session.UserID, user.Avatar)
 	if err != nil {
 		return Page{}, err
 	}
-	rank := morse.RankFor(completed)
 	return Page{
 		Title:      title,
-		User:       &UserInfo{ID: session.UserID, Username: session.Username, Rank: rank.Name, Avatar: user.Avatar},
+		User:       &UserInfo{ID: session.UserID, Username: session.Username, Rank: rank, Avatar: user.Avatar},
 		Unread:     unread,
 		CSRF:       session.CSRF,
 		Alphabet:   s.morse.Alphabet.Letters,
@@ -72,30 +70,14 @@ func (s *Server) userData(title, page string, session *sess) (Page, error) {
 	}, nil
 }
 
-// completedLevelCount räknar nivåer som är klara i båda lägena (stjärna ≥ 1)
-// i den angivna svårighetsgraden – graden och kartan räknas per spår.
-func (s *Server) completedLevelCount(userID int64, difficulty string) (int, error) {
-	rows, err := db.GetProgress(s.db, userID, difficulty)
+// rankOf ger en agents grad; avatarens grupp avgör yrket i de högsta
+// graderna (agent, detektiv, spökjägare eller spion).
+func (s *Server) rankOf(userID int64, avatar string) (morse.Rank, error) {
+	cleared, err := db.ClearedMissions(s.db, userID, len(s.morse.Levels))
 	if err != nil {
-		return 0, err
+		return morse.Rank{}, err
 	}
-	completed := 0
-	for _, lvl := range s.morse.Levels {
-		sendOK, listenOK := false, false
-		for _, r := range rows {
-			if r.LevelID == lvl.ID && r.BestStars >= 1 {
-				if r.Mode == "send" {
-					sendOK = true
-				} else {
-					listenOK = true
-				}
-			}
-		}
-		if sendOK && listenOK {
-			completed++
-		}
-	}
-	return completed, nil
+	return morse.RankFor(cleared, difficultyName("agent", avatar)), nil
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

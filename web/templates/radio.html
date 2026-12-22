@@ -25,9 +25,9 @@
       <span class="sr-only">Från agent {{.User.Username}}</span>
       {{avatarHTML .User.Avatar .User.Username}}
       <span class="text-stone-400" aria-hidden="true">till</span>
-      <span class="contents" data-recipient-avatar>{{avatarHTML "" ""}}</span>
+      <span class="relative shrink-0" data-recipient-avatar>{{avatarHTML "" ""}}</span>
       <select data-recipient class="input min-w-0 flex-1" aria-label="Till agent">
-        {{range .Data.Recipients}}<option value="{{.Username}}" data-avatar="{{.Avatar}}">{{.Username}}</option>{{end}}
+        {{range .Data.Recipients}}<option value="{{.Username}}" data-avatar="{{.Avatar}}" data-rank="{{.Rank.Name}}" data-stars="{{.Rank.StarText}}">{{.Username}}</option>{{end}}
       </select>
       <button type="button" class="btn-icon" data-sent-open>Skickade</button>
     </div>

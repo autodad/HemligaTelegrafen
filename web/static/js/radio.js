@@ -59,6 +59,17 @@ export function init(cfg, audio) {
     if (!recipientPreview || !recipientEl) return;
     const opt = recipientEl.selectedOptions[0];
     recipientPreview.replaceChildren(avatarNode(opt ? opt.dataset.avatar : '', opt ? opt.value : ''));
+    if (!opt) return;
+    // Stjärnorna visar mottagarens nivå (samma som i graden på Hem).
+    recipientPreview.title = opt.dataset.rank;
+    if (opt.dataset.stars) {
+      const s = document.createElement('span');
+      s.className = 'avatar-stars';
+      s.textContent = opt.dataset.stars;
+      s.setAttribute('role', 'img');
+      s.setAttribute('aria-label', `Grad: ${opt.dataset.rank}`);
+      recipientPreview.appendChild(s);
+    }
   }
   if (recipientEl) {
     recipientEl.addEventListener('change', syncRecipient);

@@ -11,7 +11,6 @@ type PublicConfig struct {
 	Tree   *TreeNode         `json:"tree"`
 	Timing TimingSet         `json:"timing"`
 	Levels []Level           `json:"levels"`
-	Ranks  []Rank            `json:"ranks"`
 	Badges []Badge           `json:"badges"`
 	Limits Limits            `json:"limits"`
 	Chat   map[string]string `json:"chat"`
@@ -64,7 +63,6 @@ func Public(extra []string) *PublicConfig {
 			},
 		},
 		Levels: Levels(),
-		Ranks:  Ranks,
 		Badges: Badges,
 		Limits: Limits{MaxMessageLength: 120},
 		Chat: map[string]string{

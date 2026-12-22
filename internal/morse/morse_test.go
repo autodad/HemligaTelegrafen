@@ -137,20 +137,37 @@ func TestLevelsChain(t *testing.T) {
 }
 
 func TestRankFor(t *testing.T) {
-	if RankFor(0).Key != "recruit" {
-		t.Error("0 nivåer = Rekryt")
+	cases := []struct {
+		beginner, aspirant, agent int
+		profession, name          string
+		stars                     int
+	}{
+		{0, 0, 0, "Agent", "Nybörjare", 0},
+		{1, 0, 0, "Agent", "Rekryt", 1},
+		{3, 0, 0, "Agent", "Rekryt", 1},
+		{4, 0, 0, "Agent", "Spanare", 1},
+		{8, 0, 0, "Agent", "Kodknäckare", 1},
+		{14, 0, 0, "Agent", "Telegrafist", 1},
+		{14, 1, 0, "Agent", "Signalist", 2},
+		{0, 14, 0, "Agent", "Mästertelegrafist", 2},
+		{14, 14, 1, "Spökjägare", "Fältspökjägare", 3},
+		{0, 0, 14, "Agent", "Hemlig agent", 3},
+		{0, 0, 14, "Detektiv", "Hemlig detektiv", 3},
+		{0, 0, 14, "Spökjägare", "Hemlig spökjägare", 3},
+		{0, 0, 14, "Spion", "Hemlig spion", 3},
 	}
-	if RankFor(1).Key != "scout" {
-		t.Error("1 nivå = Spanare")
+	for _, c := range cases {
+		got := RankFor(map[string]int{"nyborjare": c.beginner, "aspirant": c.aspirant, "agent": c.agent}, c.profession)
+		if got.Name != c.name || got.Stars != c.stars {
+			t.Errorf("%d/%d/%d %s: %q med %d stjärnor, vill ha %q med %d",
+				c.beginner, c.aspirant, c.agent, c.profession, got.Name, got.Stars, c.name, c.stars)
+		}
 	}
-	if RankFor(2).Key != "codebreaker" {
-		t.Error("2 nivåer = Kodknäckare")
-	}
-	if RankFor(3).Key != "master_telegraphist" {
-		t.Error("3 nivåer = Mästertelegrafist")
-	}
-	if RankFor(99).Key != "master_telegraphist" {
-		t.Error("99 nivåer ska inte slå upp över högsta graden")
+	// Högsta graden i varje spår kräver alla uppdrag (Skicka + Lyssna).
+	for _, track := range rankTracks {
+		if last := track.Steps[len(track.Steps)-1].Missions; last != 2*len(Levels()) {
+			t.Errorf("%s: högsta graden kräver %d uppdrag, men det finns %d", track.Difficulty, last, 2*len(Levels()))
+		}
 	}
 }
 

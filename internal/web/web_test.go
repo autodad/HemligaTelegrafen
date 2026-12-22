@@ -215,7 +215,7 @@ func TestLoginFlow(t *testing.T) {
 	if !strings.Contains(body, "agent1") {
 		t.Error("hem-sidan ska visa agentnamnet")
 	}
-	if !strings.Contains(body, "Rekryt") {
+	if !strings.Contains(body, "Nybörjare") {
 		t.Error("ny agent ska ha graden Rekryt")
 	}
 }
@@ -308,8 +308,8 @@ func TestTrainingCompleteAndBadges(t *testing.T) {
 		t.Errorf("5/5 första försöket ska ge 3 stjärnor: %v", resp["stars"])
 	}
 	prog := resp["progress"].(map[string]any)
-	if prog["rank"].(map[string]any)["key"] != "recruit" {
-		t.Errorf("endast skicka räknas inte som klarad nivå: %v", prog["rank"])
+	if prog["rank"].(map[string]any)["key"] != "recruit" || prog["rankUp"] != true {
+		t.Errorf("första uppdraget ska ge den nya graden Rekryt: %v", prog)
 	}
 
 	// Stapeln på Hem räknar uppdrag (Skicka och Lyssna var för sig).
@@ -324,8 +324,8 @@ func TestTrainingCompleteAndBadges(t *testing.T) {
 		t.Fatalf("4/5 ska ge 2 stjärnor: %d %v", code, resp)
 	}
 	prog = resp["progress"].(map[string]any)
-	if prog["rank"].(map[string]any)["key"] != "scout" {
-		t.Errorf("klarad nivå 1 ska ge Spanare: %v", prog["rank"])
+	if prog["rank"].(map[string]any)["key"] != "recruit" || prog["rankUp"] != false {
+		t.Errorf("andra uppdraget ska inte ge en ny grad: %v", prog)
 	}
 	badges := prog["badges"].([]any)
 	found := map[string]bool{}
@@ -380,6 +380,37 @@ func TestSentenceMission(t *testing.T) {
 	}
 	if !got["level7"] || !got["master_agent"] {
 		t.Errorf("klar nivå 7 ska ge level7 och master_agent: %v", got)
+	}
+}
+
+// TestRankFollowsDifficulty: graden följer det svåraste spåret, sjunker inte
+// när man byter tillbaka, tar yrke efter avataren och syns för avsändaren.
+func TestRankFollowsDifficulty(t *testing.T) {
+	s, database := newServer(t)
+	seedAgents(t, database)
+	h := s.Routes()
+	c := newClient(t, h)
+	c.login(t, "agent1", "losen-agent1")
+	csrf := c.sessionCSRF(t)
+	c.postJSON(t, "/api/settings/avatar", map[string]any{"avatar": "dino_ghost"}, csrf)
+	set := func(d string) {
+		if code, _ := c.postJSON(t, "/api/settings/difficulty", map[string]any{"difficulty": d}, csrf); code != http.StatusOK {
+			t.Fatalf("svårighetsgrad %s: %d", d, code)
+		}
+	}
+	set("agent")
+	if _, body := c.get(t, "/hem"); strings.Contains(body, "Fältspökjägare") {
+		t.Error("att bara byta svårighetsgrad ska inte ge en grad")
+	}
+	c.postJSON(t, "/api/training/complete", map[string]any{"levelId": 1, "mode": "send", "firstTry": 5, "total": 5}, csrf)
+	set("nyborjare")
+	if _, body := c.get(t, "/hem"); !strings.Contains(body, "Fältspökjägare") || !strings.Contains(body, "★★★") {
+		t.Error("graden ska finnas kvar i en lättare svårighetsgrad")
+	}
+	other := newClient(t, h)
+	other.login(t, "agent2", "losen-agent2")
+	if _, body := other.get(t, "/radio"); !strings.Contains(body, `data-rank="Fältspökjägare" data-stars="★★★"`) {
+		t.Error("radion ska visa mottagarens grad")
 	}
 }
 

@@ -90,6 +90,7 @@ func UpdateUserAvatar(database *sql.DB, userID int64, avatar string) error {
 // Agent är ett kort namn+avatar-objekt för mottagarlistor i gränssnittet.
 // IsModerator/MutedUntil används i /admin (moderator-markering, tystnad).
 type Agent struct {
+	ID          int64
 	Username    string
 	Avatar      string
 	CreatedAt   string
@@ -99,7 +100,7 @@ type Agent struct {
 
 // ListAgents returnerar alla agentnamn (med avatar) utom en själv, sorterade.
 func ListAgents(database *sql.DB, excludeID int64) ([]Agent, error) {
-	rows, err := database.Query(`SELECT username, avatar, created_at, is_moderator, muted_until FROM users WHERE id <> ? ORDER BY username`, excludeID)
+	rows, err := database.Query(`SELECT id, username, avatar, created_at, is_moderator, muted_until FROM users WHERE id <> ? ORDER BY username`, excludeID)
 	if err != nil {
 		return nil, err
 	}
@@ -108,7 +109,7 @@ func ListAgents(database *sql.DB, excludeID int64) ([]Agent, error) {
 	for rows.Next() {
 		var a Agent
 		var muted sql.NullString
-		if err := rows.Scan(&a.Username, &a.Avatar, &a.CreatedAt, &a.IsModerator, &muted); err != nil {
+		if err := rows.Scan(&a.ID, &a.Username, &a.Avatar, &a.CreatedAt, &a.IsModerator, &muted); err != nil {
 			return nil, err
 		}
 		a.MutedUntil = activeMutedUntil(muted)

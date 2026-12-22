@@ -27,6 +27,7 @@ func (s *Server) handleGetConfig(w http.ResponseWriter, r *http.Request, session
 // progressResponse är lägesrapporten som UI använder efter varje uppdrag.
 type progressResponse struct {
 	Rank            morse.Rank      `json:"rank"`
+	RankUp          bool            `json:"rankUp"` // ny grad med det här uppdraget
 	Levels          []progressLevel `json:"levels"`
 	Badges          []string        `json:"badges"`
 	NewBadges       []morse.Badge   `json:"newBadges"`
@@ -75,11 +76,19 @@ func (s *Server) buildProgress(userID int64, difficulty string, newBadges []mors
 	if err != nil {
 		return nil, err
 	}
+	user, err := db.GetUserByID(s.db, userID)
+	if err != nil {
+		return nil, err
+	}
+	rank, err := s.rankOf(userID, user.Avatar)
+	if err != nil {
+		return nil, err
+	}
 	if newBadges == nil {
 		newBadges = []morse.Badge{}
 	}
 	return &progressResponse{
-		Rank:            morse.RankFor(completed),
+		Rank:            rank,
 		Levels:          levels,
 		Badges:          badges,
 		NewBadges:       newBadges,

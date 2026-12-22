@@ -1,26 +1,65 @@
 package morse
 
-// Rank är agentens grad, beräknad av hur många nivåer som är klara (båda
-// lägena med minst en stjärna).
+import "strings"
+
+// Rank är agentens grad. Stars är antalet stjärnor på var sida om namnet:
+// en för Nybörjare, två för Aspirant och tre för den svåraste graden.
 type Rank struct {
-	Key               string `json:"key"`
-	Name              string `json:"name"`
-	MinCompletedLevel int    `json:"minCompletedLevel"`
+	Key   string `json:"key"`
+	Name  string `json:"name"`
+	Stars int    `json:"stars"`
 }
 
-var Ranks = []Rank{
-	{"recruit", "Rekryt", 0},
-	{"scout", "Spanare", 1},
-	{"codebreaker", "Kodknäckare", 2},
-	{"master_telegraphist", "Mästertelegrafist", 3},
+// StarText är stjärnorna på ena sidan om namnet, t.ex. "★★".
+func (r Rank) StarText() string { return strings.Repeat("★", r.Stars) }
+
+// rankStep är en grad som nås efter ett antal klarade uppdrag (Skicka och
+// Lyssna var för sig) i sin svårighetsgrad.
+type rankStep struct {
+	Missions  int
+	Key, Name string
 }
 
-// RankFor väljer den högsta graden som uppnåtts.
-func RankFor(completedLevels int) Rank {
-	best := Ranks[0]
-	for _, r := range Ranks {
-		if completedLevels >= r.MinCompletedLevel && r.MinCompletedLevel >= best.MinCompletedLevel {
-			best = r
+// rankTracks har de svårare spåren sist. I det svåraste byts %s mot
+// avatarens yrke: agent, detektiv, spökjägare eller spion.
+var rankTracks = []struct {
+	Difficulty string
+	Steps      []rankStep
+}{
+	{"nyborjare", []rankStep{
+		{1, "recruit", "Rekryt"},
+		{4, "scout", "Spanare"},
+		{8, "codebreaker", "Kodknäckare"},
+		{14, "telegraphist", "Telegrafist"},
+	}},
+	{"aspirant", []rankStep{
+		{1, "signalist", "Signalist"},
+		{4, "courier", "Kurir"},
+		{8, "code_master", "Kodmästare"},
+		{14, "master_telegraphist", "Mästertelegrafist"},
+	}},
+	{"agent", []rankStep{
+		{1, "field_agent", "Fält%s"},
+		{4, "special_agent", "Special%s"},
+		{8, "elite_agent", "Elit%s"},
+		{14, "secret_agent", "Hemlig %s"},
+	}},
+}
+
+// RankFor ger graden ur antalet klarade uppdrag per svårighetsgrad. Det
+// svåraste spåret man klarat något i avgör, så att graden aldrig sjunker
+// när man byter tillbaka till en lättare svårighetsgrad.
+func RankFor(cleared map[string]int, profession string) Rank {
+	best := Rank{Key: "beginner", Name: "Nybörjare"}
+	for i, track := range rankTracks {
+		for _, step := range track.Steps {
+			if cleared[track.Difficulty] >= step.Missions {
+				best = Rank{
+					Key:   step.Key,
+					Name:  strings.ReplaceAll(step.Name, "%s", strings.ToLower(profession)),
+					Stars: i + 1,
+				}
+			}
 		}
 	}
 	return best

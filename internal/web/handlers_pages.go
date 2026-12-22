@@ -123,11 +123,6 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request, session *ses
 		badgesView = append(badgesView, badgeView{Badge: b, Earned: earned[b.Key]})
 	}
 	page.Data["Gadgets"] = s.gadgetBoard(earned)
-	completed, err := s.completedLevelCount(session.UserID, session.Difficulty)
-	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
-		return
-	}
 	// Svårighetsgradernas namn: det svåraste spåret namnges efter
 	// avatar-gruppen (Agent/Detektiv/Spökjägare/Spion).
 	diffNames := map[string]string{
@@ -163,7 +158,6 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request, session *ses
 	page.Data["Missions"] = missions
 	page.Data["MissionsDone"] = done
 	page.Data["Badges"] = badgesView
-	page.Data["Rank"] = morse.RankFor(completed)
 	s.render(w, http.StatusOK, "home", page)
 }
 
@@ -196,7 +190,21 @@ func (s *Server) handleRadio(w http.ResponseWriter, r *http.Request, session *se
 	if len(recipients) == 0 {
 		page.Data["NoAgents"] = true
 	}
-	page.Data["Recipients"] = recipients
+	// Mottagarens grad visas som stjärnor vid avataren.
+	type recipientView struct {
+		db.Agent
+		Rank morse.Rank
+	}
+	views := make([]recipientView, 0, len(recipients))
+	for _, a := range recipients {
+		rank, err := s.rankOf(a.ID, a.Avatar)
+		if err != nil {
+			http.Error(w, "internt fel", http.StatusInternalServerError)
+			return
+		}
+		views = append(views, recipientView{Agent: a, Rank: rank})
+	}
+	page.Data["Recipients"] = views
 	sent, err := db.ListSent(s.db, session.UserID)
 	if err != nil {
 		http.Error(w, "internt fel", http.StatusInternalServerError)

@@ -101,8 +101,6 @@ export function init(cfg, audio) {
         if (sendEl) sendEl.textContent = stars(lvl.sendStars);
         if (listenEl) listenEl.textContent = stars(lvl.listenStars);
       });
-      const rankEl = document.querySelector('[data-home-rank]');
-      if (rankEl) rankEl.textContent = p.rank.name;
     } catch (e) { /* tyst */ }
   }
 
@@ -568,13 +566,13 @@ function initMissionFlow(ctx) {
       note.textContent = `Nästan! Få minst ${Math.floor(total * 3 / 5)} av ${total} rätt på första försöket för att klara uppdraget.`;
     }
     const badgeEl = document.querySelector('[data-summary-badges]');
-    if (resp.progress.newBadges && resp.progress.newBadges.length) {
-      badgeEl.textContent = 'Nytt märke: ' + resp.progress.newBadges.map(b => b.name).join(', ');
-    } else {
-      badgeEl.textContent = '';
+    const news = [];
+    if (resp.progress.rankUp) {
+      const side = '★'.repeat(resp.progress.rank.stars);
+      news.push(`Ny grad: ${side} ${resp.progress.rank.name} ${side}`);
     }
-    const rankEl = document.querySelector('[data-home-rank]');
-    if (rankEl) rankEl.textContent = resp.progress.rank.name;
+    if (resp.progress.newBadges?.length) news.push('Nytt märke: ' + resp.progress.newBadges.map(b => b.name).join(', '));
+    badgeEl.textContent = news.join('\n');
     if (resp.stars >= 1) {
       celebrate(audio);
       refreshFromServer();
