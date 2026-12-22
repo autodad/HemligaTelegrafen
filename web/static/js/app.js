@@ -52,7 +52,7 @@ if (drawerSheet) {
   const sizeDrawer = () => {
     const top = nav ? nav.offsetHeight : 56;
     const reserve = controls ? controls.offsetHeight + 8 : 300;
-    drawerSheet.style.top = `${top}px`;
+    drawerSheet.style.setProperty('--drawer-top', `${top}px`);
     drawerSheet.style.maxHeight = `max(240px, calc(100dvh - ${top + reserve}px))`;
   };
   // Startas ett uppdrag med lådan öppen ska den lämna plats för nyckeln.

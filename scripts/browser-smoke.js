@@ -88,7 +88,9 @@ function ok(name, cond, extra) {
   composed = await A.textContent('[data-compose-text]');
   ok('mellanslag + klick på A', composed.trim() === 'ET A', JSON.stringify(composed));
   await A.click('[data-drawer-close]');
-  await A.waitForTimeout(300);
+  await A.waitForTimeout(500);
+  const drawerBottom = await A.locator('.drawer-sheet').evaluate(el => el.getBoundingClientRect().bottom);
+  ok('stängd fusk-lapp helt utanför skärmen', drawerBottom <= 0, String(drawerBottom));
 
   const morsePreview = await A.textContent('[data-compose-morse]');
   ok('morse-förhandsvisning', morsePreview.trim() === '. - / .-', morsePreview.trim());
@@ -104,27 +106,37 @@ function ok(name, cond, extra) {
   ok('oläst-lampa i inkorg', await B.locator('.inbox-new').count() === 1);
   await B.click('.inbox-item');
   await B.waitForSelector('[data-telegram]');
-  const morseShown = await B.textContent('[data-morse-display]');
-  ok('morse visas för mottagaren', morseShown.trim() === '. - / .-', morseShown.trim());
+  // En ruta per bokstav, grupperade per ord; koden ritas som prickar/streck.
+  const readTiles = (page) => page.locator('.tele-word').evaluateAll(words => words
+    .map(w => [...w.querySelectorAll('.tele-code')]
+      .map(c => [...c.children].map(s => (s.classList.contains('sym-dit') ? '.' : '-')).join('')).join(' '))
+    .join(' / '));
+  const morseShown = await readTiles(B);
+  ok('morse visas för mottagaren', morseShown === '. - / .-', morseShown);
+  const hiddenChars = await B.locator('.tele-char').allTextContents();
+  ok('bokstäverna är dolda före avkodning', hiddenChars.join('') === '···', hiddenChars.join(''));
   const noLeak = (await B.content()).indexOf('data-revealed') === -1;
   ok('ingen klartext-läcka', noLeak);
 
   const nodeCount = await B.locator('.tree-node').count();
   ok('träd renderat', nodeCount >= 27, String(nodeCount));
 
-  await B.click('[data-play]');
-  let litNodes = 0;
-  for (let i = 0; i < 20 && litNodes === 0; i++) {
-    await B.waitForTimeout(250);
-    litNodes = await B.locator('.tree-node.is-lit, .tree-node.is-final').count();
-  }
-  ok('träd tänder under uppspelning', litNodes > 0, String(litNodes));
-  const lampOn = await B.evaluate(() => {
-    const el = document.querySelector('[data-morse-display]');
-    return el.classList.contains('is-on');
-  });
-  ok('lampa lyser under uppspelning', lampOn);
-  await B.waitForTimeout(4000);
+  // Väntan startas före klicket, så att korta blink inte missas.
+  const appears = (page, sel) => page.waitForSelector(sel, { timeout: 8000, state: 'attached' })
+    .then(() => true, () => false);
+  const [treeLit, playLit, tileLit, symLit] = await Promise.all([
+    appears(B, '.tree-node.is-lit, .tree-node.is-final'),
+    appears(B, '[data-play].is-playing'),
+    appears(B, '.tele-tile.is-playing'),
+    appears(B, '.tele-code i.is-on'),
+    B.click('[data-play]'),
+  ]);
+  ok('träd tänder under uppspelning', treeLit);
+  ok('uppspelningsknappen lyser i takt', playLit);
+  ok('bokstavsrutan och tecknet lyser i takt', tileLit && symLit);
+  // Markeringarna släcks när signalen är slut.
+  await B.waitForFunction(() => !document.querySelector('.tele-tile.is-playing, .tele-tile.is-played'),
+    null, { timeout: 15000 });
 
   await B.fill('[data-guess-input]', 'HELLO');
   await B.click('[data-guess]');
@@ -136,6 +148,33 @@ function ok(name, cond, extra) {
   await B.waitForTimeout(600);
   const revealed = await B.textContent('[data-reveal-text]');
   ok('rätt gissning avslöjar text', revealed.trim() === 'ET A', revealed.trim());
+  const solvedChars = await B.locator('.tele-tile.is-solved .tele-char').allTextContents();
+  ok('rutorna fylls med bokstäverna', solvedChars.join('') === 'ETA', solvedChars.join(''));
+
+  // --- Telegram i läget "En i taget": välj bokstav för bokstav ---
+  await A.click('[data-drawer-toggle]');
+  await A.waitForSelector('.drawer-sheet.is-open');
+  await A.click('.alpha-card[data-char="T"]');
+  await A.click('.alpha-card[data-char="E"]');
+  await A.click('[data-drawer-close]');
+  await A.waitForTimeout(500);
+  await A.selectOption('[data-recipient]', 'agent2');
+  await A.click('[data-send]');
+  await A.waitForTimeout(600);
+  await B.goto(BASE + '/inkorg');
+  await B.click('.inbox-new');
+  await B.waitForSelector('[data-telegram]');
+  await B.click('[data-step="1"]');
+  ok('En i taget: bokstavsval i stället för textfält',
+    await B.locator('[data-choices]').isVisible() && !(await B.locator('[data-guess-whole]').isVisible()));
+  await B.click('[data-choices] [data-choice]:not([data-choice="T"])');
+  ok('En i taget: fel bokstav avslöjar inget', await B.locator('.tele-tile.is-solved').count() === 0);
+  await B.click('[data-choice="T"]');
+  ok('En i taget: rätt bokstav fyller rutan', await B.locator('.tele-tile.is-solved').count() === 1);
+  await B.click('[data-choice="E"]');
+  await B.waitForSelector('[data-reveal-box]:not(.hidden)', { timeout: 5000 });
+  const stepText = await B.textContent('[data-reveal-text]');
+  ok('En i taget: hela telegrammet avkodat', stepText.trim() === 'TE', stepText.trim());
 
   // --- Träning: lyssna-uppdrag på nivå 1 ---
   await A.goto(BASE + '/trana');
