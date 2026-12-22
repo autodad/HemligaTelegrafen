@@ -300,6 +300,52 @@ function ok(name, cond, extra) {
   });
   ok('nybörjare: ordet visas INTE i lyssna-läget', wordHidden);
 
+  // --- iPhone: plats för klockan och inga textmarkeringar på nyckeln ---
+  const phone = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true });
+  const P = await phone.newPage();
+  P.on('pageerror', e => results.push('PAGEERROR-P ' + e.message));
+  await login(P, 'agent1', PW1);
+  // Chromium saknar iPhones säkra yta, så måttet sätts för hand.
+  const SAFE = 59;
+  const safeTop = () => P.evaluate(px => document.documentElement.style.setProperty('--safe-top', `${px}px`), SAFE);
+  const topOf = (sel) => P.locator(sel).first().evaluate(el => el.getBoundingClientRect().top);
+  for (const [path, sel] of [['/hem', 'header a'], ['/radio', 'header a'], ['/inkorg', 'header a'], ['/offline', '#main section']]) {
+    await P.goto(BASE + path);
+    await safeTop();
+    const top = await topOf(sel);
+    ok(`iPhone: ${path} går fri från klockan`, top >= SAFE, String(top));
+  }
+  await P.goto(BASE + '/trana');
+  await safeTop();
+  await P.locator('[data-level-id="1"] [data-start-mission="send"]').tap();
+  await P.waitForSelector('[data-mission]:not(.hidden)');
+  const backTop = await topOf('[data-mission-back]');
+  ok('iPhone: uppdraget går fritt från klockan', backTop >= SAFE, String(backTop));
+  const fits = await P.evaluate(() => document.documentElement.scrollHeight <= innerHeight);
+  ok('iPhone: uppdraget ryms utan rullning', fits);
+
+  await P.goto(BASE + '/radio');
+  await P.evaluate(() => {
+    window.touchStopped = [];
+    document.addEventListener('touchstart', e => window.touchStopped.push(e.defaultPrevented));
+  });
+  // Riktiga touch-händelser: tap() är kortare än nyckelns gräns på 30 ms.
+  const cdp = await phone.newCDPSession(P);
+  const box = await P.locator('[data-keyer-button-el]').boundingBox();
+  const finger = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }];
+  for (let i = 0; i < 2; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger });
+    await P.waitForTimeout(70);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await P.waitForTimeout(90);
+  }
+  await P.waitForTimeout(1900);
+  const tapped = (await P.textContent('[data-compose-text]')).trim();
+  ok('iPhone: två snabba tryck blir I', tapped === 'I', JSON.stringify(tapped));
+  const guarded = await P.evaluate(() => window.touchStopped.length === 2 && window.touchStopped.every(Boolean)
+    && getComputedStyle(document.querySelector('.hint, h1')).userSelect === 'none');
+  ok('iPhone: trycken markerar ingen text', guarded);
+
   const exitCode = results.some(r => r.startsWith('FAIL') || r.startsWith('PAGEERROR')) ? 1 : 0;
   // Säkerhetsnät: browser.close() kan i sällsynda fall hänga – tvinga exit.
   setTimeout(() => process.exit(exitCode), 4000).unref();

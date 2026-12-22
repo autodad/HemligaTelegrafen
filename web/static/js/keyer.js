@@ -36,6 +36,9 @@ export class TelegraphKey {
     this.btn.addEventListener('pointerup', (e) => this._up(e));
     this.btn.addEventListener('pointercancel', () => this._up(null));
     this.btn.addEventListener('lostpointercapture', () => { if (this.pressed) this._up(null); });
+    // iOS gör snabba tryck till dubbeltryck som markerar text. Nyckeln lyssnar
+    // på pointer-händelser, som kommer även när touch-standarden stoppas.
+    this.btn.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
     this.btn.addEventListener('contextmenu', (e) => e.preventDefault());
     this.btn.addEventListener('dragstart', (e) => e.preventDefault());
 

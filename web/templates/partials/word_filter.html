@@ -2,7 +2,7 @@
 {{define "word_filter"}}
   <section class="panel p-5">
     <h2 class="panel-title">Ordfilter ({{len .Data.FilterWords}} ord)</h2>
-    <p class="hint">Telegram med något av dessa orden stoppas innan det skickas. Barnet får en vänlig uppmaning att skriva om, och försöket loggas under <a class="text-brass-300 underline" href="/mod">/mod</a>. Orden matchas som hela ord, oavsett versaler/gemener (å/ä/ö jämförs som a/a/o eftersom telegrafen bara sänder A–Z).</p>
+    <p class="hint">Telegram med något av dessa orden stoppas innan det skickas. Barnet får en vänlig uppmaning att skriva om, och försöket loggas under <a class="text-brass-300 underline" href="/mod">/mod</a>. Orden matchas som hela ord, oavsett versaler/gemener (å/ä/ö jämförs som a/a/o, och siffror som bokstäverna de liknar: 1D1OT stoppas också).</p>
     <form method="post" action="{{.Data.FilterAction}}/add" class="mt-3 flex flex-wrap items-end gap-2">
       <input type="hidden" name="csrf" value="{{.CSRF}}">
       <label class="block grow">

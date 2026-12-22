@@ -5,6 +5,8 @@
 @layer base {
   :root {
     color-scheme: dark;
+    /* Klockan och kameran på iPhone: den installerade appen ritar under dem. */
+    --safe-top: env(safe-area-inset-top, 0px);
   }
   body {
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -24,6 +26,18 @@
   /* Inne i ett spel (pågående uppdrag) gömmer sig bannern – hela skärmen
      blir spelyta, och "Tillbaka" i uppdragsraden tar en till menyn igen. */
   body.in-game > header { display: none; }
+  /* Menyn fyller ytan bakom klockan; sidor utan meny flyttar ner innehållet. */
+  body > header { padding-top: var(--safe-top); }
+  body:not(:has(> header)) #main { padding-top: calc(1.25rem + var(--safe-top)); }
+  body.in-game .drawer-sheet { padding-top: calc(0.5rem + var(--safe-top)); }
+  /* Snabba tryck på nyckeln ska inte markera text (iOS ser dem som
+     dubbeltryck). Fälten måste undantas, annars går de inte att skriva i. */
+  body:is([data-page="home"], [data-page="login"], [data-page="training"], [data-page="radio"], [data-page="telegram"]) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  input, textarea { -webkit-user-select: text; user-select: text; }
   .btn-icon {
     @apply inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-brass-600/50 bg-olive-800/80 px-3 text-sm font-semibold text-brass-200 transition select-none hover:bg-olive-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400;
   }
@@ -141,13 +155,13 @@
   /* I spel: mindre luft runt hela spelytan så att Skicka-läget ryms
      utan scroll på mobil. */
   body.in-game #main {
-    padding-top: 0.5rem;
+    padding-top: calc(0.5rem + var(--safe-top));
     padding-bottom: 0.5rem;
   }
 
   /* Menyraden är dold i spel: spelytan får hela höjden, så att nyckeln och
      bokstavsvalen ligger längst ner vid tummen. */
-  body.in-game [data-training] { min-height: calc(100dvh - 1rem); }
+  body.in-game [data-training] { min-height: calc(100dvh - 1rem - var(--safe-top)); }
 
   /* Låga skärmar (mobil med webbläsarens fält framme): spelytan trycks
      ihop i två steg så att nyckeln och bokstavsvalen syns utan scroll. */
@@ -187,6 +201,7 @@
   body[data-page="inbox"] #main { padding-top: 0.75rem; padding-bottom: 1rem; }
   @media (max-width: 639px) {
     body[data-page="telegram"] > header { display: none; }
+    body[data-page="telegram"] #main { padding-top: calc(0.5rem + var(--safe-top)); }
   }
   @media (max-width: 389px) {
     body[data-page="telegram"] .seg { @apply px-2; }
@@ -280,6 +295,7 @@
     touch-action: none;
     -webkit-user-select: none;
     user-select: none;
+    -webkit-tap-highlight-color: transparent;
     transition: transform 60ms ease;
   }
   .keyer-hit:focus-visible {

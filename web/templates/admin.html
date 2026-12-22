@@ -3,7 +3,8 @@
   <div class="flex flex-wrap items-center gap-3">
     <h1 class="text-2xl font-bold text-brass-300">Agentcentralen</h1>
     <span class="chip">Vuxen-ingång</span>
-    <form method="post" action="/admin/logout" class="ml-auto">
+    <a class="btn btn-small ml-auto" href="/hem">Till Hem</a>
+    <form method="post" action="/admin/logout">
       <input type="hidden" name="csrf" value="{{.CSRF}}">
       <button class="btn btn-small" type="submit">Stäng centralen</button>
     </form>

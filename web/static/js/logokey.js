@@ -23,6 +23,8 @@ export function initLogoKey(audio) {
     press();
   });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) key.addEventListener(ev, release);
+  // Se keyer.js: annars markerar iOS text vid snabba tryck.
+  key.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
   key.addEventListener('contextmenu', (e) => e.preventDefault());
   key.addEventListener('keydown', (e) => {
     if (e.code !== 'Space' && e.code !== 'Enter') return;

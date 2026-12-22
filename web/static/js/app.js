@@ -10,8 +10,9 @@ import { syncResults, queueResult, pendingCount } from './results-queue.js';
 export const audio = new AudioEngine();
 window.__htAudio = audio;
 
-// Ljudet får startas efter första användargesten (webbläsarnorm).
-for (const ev of ['pointerdown', 'keydown']) {
+// Ljudet får startas efter första användargesten (webbläsarnorm). På
+// pekskärm räknas gesten först när fingret släpps.
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) {
   document.addEventListener(ev, () => audio.ensure(), { once: false, passive: true });
 }
 
