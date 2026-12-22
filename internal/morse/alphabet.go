@@ -40,8 +40,9 @@ func Alphabet(extra []string) []Letter {
 	return out
 }
 
-// digits är siffrorna. De ingår bara i nivå 8, aldrig i det vanliga
-// alfabetet eller trädet: för nybörjare blir det för mycket på en gång.
+// digits är siffrorna. De ingår bara i nivå 8 och i radion (där man själv
+// tar fram dem), aldrig i det vanliga alfabetet eller trädet: för nybörjare
+// blir det för mycket på en gång.
 var digits = []Letter{
 	{"1", ".----"}, {"2", "..---"}, {"3", "...--"}, {"4", "....-"}, {"5", "....."},
 	{"6", "-...."}, {"7", "--..."}, {"8", "---.."}, {"9", "----."}, {"0", "-----"},

@@ -61,9 +61,9 @@ func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, sessi
 		writeJSONError(w, http.StatusBadRequest, "Agenten finns inte i radiorummet.")
 		return
 	}
-	morseText, err := morse.EncodeText(text, morse.CharMap(s.morse.Alphabet.Letters))
+	morseText, err := morse.EncodeText(text, morse.CharMap(s.morse.Radio.Full.Alphabet.Letters))
 	if err != nil {
-		writeJSONError(w, http.StatusBadRequest, "Telegrafen kan bara sända bokstäverna i kodboken.")
+		writeJSONError(w, http.StatusBadRequest, "Telegrafen kan bara sända tecknen i kodboken.")
 		return
 	}
 	id, err := db.InsertMessage(s.db, session.UserID, recipient.ID, text, morseText)

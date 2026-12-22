@@ -15,6 +15,9 @@
       <span class="alpha-code">{{.Code}}</span>
     </button>
     {{end}}
+    {{if .Data.DigitsToggle}}
+    <button type="button" class="digits-toggle" data-digits-toggle aria-pressed="false" aria-label="Visa siffrorna" title="Visa eller dölj siffrorna">0–9</button>
+    {{end}}
     <!-- Trädets hjälpnivå bor i kodbokens tomma hörn; när kodboken är dold
          flyttas knapparna in under trädet (placeHelpButtons i fx.js). -->
     <div class="alpha-help" data-help-slot>

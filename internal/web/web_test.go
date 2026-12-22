@@ -395,8 +395,12 @@ func TestSentenceMission(t *testing.T) {
 	if _, body := c.get(t, "/trana"); !strings.Contains(body, `class="alpha-card hidden" data-extra-char data-char="7"`) {
 		t.Error("träningens kodbok ska ha siffrorna dolda")
 	}
-	if _, body := c.get(t, "/radio"); strings.Contains(body, `data-char="7"`) {
-		t.Error("radions kodbok ska inte ha siffror")
+	// Radions kodbok har Å, Ä, Ö framme och siffrorna dolda bakom 0–9-knappen.
+	_, radio := c.get(t, "/radio")
+	for _, want := range []string{`class="alpha-card" data-char="Å"`, `class="alpha-card hidden" data-extra-char data-char="7"`, "data-digits-toggle"} {
+		if !strings.Contains(radio, want) {
+			t.Errorf("radions kodbok saknar %s", want)
+		}
 	}
 }
 
@@ -480,6 +484,24 @@ func TestMilestoneBadges(t *testing.T) {
 	_, body := c.get(t, "/hem")
 	if strings.Contains(body, "×20") || !strings.Contains(body, "Korta meningar ×50") {
 		t.Error("hem ska visa de nya upprepningsmärkena, inte de gamla")
+	}
+}
+
+// TestSendSwedishLettersAndDigits: radion sänder A–Ö och siffror även utan
+// HT_EXTRA_LETTERS, och ordfiltret känner igen orden med prickar.
+func TestSendSwedishLettersAndDigits(t *testing.T) {
+	s, database := newServer(t)
+	seedAgents(t, database)
+	c := newClient(t, s.Routes())
+	c.login(t, "agent1", "losen-agent1")
+	csrf := c.sessionCSRF(t)
+
+	code, resp := c.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "åäö 73"}, csrf)
+	if code != http.StatusOK || resp["text"] != "ÅÄÖ 73" || resp["morse"] != ".--.- .-.- ---. / --... ...--" {
+		t.Fatalf("sändning: %d %v", code, resp)
+	}
+	if code, _ := c.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "DIN ÅSNA"}, csrf); code != http.StatusBadRequest {
+		t.Errorf("ÅSNA ska stoppas av ordfiltret (400), fick %d", code)
 	}
 }
 

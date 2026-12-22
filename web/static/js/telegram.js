@@ -13,9 +13,12 @@ export function init(cfg, audio) {
   const $ = (sel) => article.querySelector(sel);
 
   const id = Number(article.dataset.id);
-  const codeMap = codeToCharMap(cfg);
-  const charMap = charToCodeMap(cfg);
   const words = parseMorse(article.dataset.morse).filter(w => w.length);
+  // Siffrorna är med i trädet och bland svaren bara när telegrammet har några.
+  const known = codeToCharMap(cfg.radio.letters);
+  const signs = words.flat().every(code => known.has(code)) ? cfg.radio.letters : cfg.radio.full;
+  const codeMap = codeToCharMap(signs);
+  const charMap = charToCodeMap(signs);
   // Alla bokstäver i ordning, oberoende av ord.
   const letters = words.flatMap((w, wi) => w.map((code, li) => ({ wi, li, code, char: codeMap.get(code) })));
 
@@ -34,7 +37,7 @@ export function init(cfg, audio) {
   const speedGroup = $('[data-speed-group]');
 
   attachMeter(audio, $('[data-meter]'));
-  const tree = new MorseTree($('[data-tree]'), cfg.tree);
+  const tree = new MorseTree($('[data-tree]'), signs.tree);
 
   let player = null;
   let solved = 0;        // avkodade bokstäver i läget "En i taget"

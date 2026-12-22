@@ -151,6 +151,35 @@ function ok(name, cond, extra) {
   const solvedChars = await B.locator('.tele-tile.is-solved .tele-char').allTextContents();
   ok('rutorna fylls med bokstäverna', solvedChars.join('') === 'ETA', solvedChars.join(''));
 
+  // --- Radio: Å, Ä, Ö framme, siffrorna bakom knappen 0–9 ---
+  await A.click('[data-drawer-toggle]');
+  await A.waitForSelector('.drawer-sheet.is-open');
+  const digit7 = A.locator('.alpha-card[data-char="7"]');
+  ok('radio: Å framme, siffrorna dolda',
+    await A.locator('.alpha-card[data-char="Å"]').isVisible() && !(await digit7.isVisible()));
+  await A.click('.alpha-card[data-char="Ö"]');
+  await A.click('[data-digits-toggle]');
+  const radioNodes = await A.locator('.tree-node text').allTextContents();
+  ok('radio: 0–9 visar siffrorna i kodbok och träd', await digit7.isVisible() && radioNodes.includes('7'));
+  await digit7.click();
+  await A.click('[data-digits-toggle]');
+  ok('radio: 0–9 döljer siffrorna igen', !(await digit7.isVisible()));
+  await A.click('[data-drawer-close]');
+  await A.waitForTimeout(500);
+  await A.selectOption('[data-recipient]', 'agent2');
+  await A.click('[data-send]');
+  await A.waitForTimeout(600);
+  await B.goto(BASE + '/inkorg');
+  await B.click('.inbox-new');
+  await B.waitForSelector('[data-telegram]');
+  const signNodes = await B.locator('.tree-node text').allTextContents();
+  ok('telegram med siffra: trädet har Ö och 7', signNodes.includes('Ö') && signNodes.includes('7'));
+  await B.fill('[data-guess-input]', 'ö7');
+  await B.click('[data-guess]');
+  await B.waitForSelector('[data-reveal-box]:not(.hidden)', { timeout: 5000 });
+  const signText = await B.textContent('[data-reveal-text]');
+  ok('telegram med Ö och siffra avkodat', signText.trim() === 'Ö7', signText.trim());
+
   // --- Telegram i läget "En i taget": välj bokstav för bokstav ---
   await A.click('[data-drawer-toggle]');
   await A.waitForSelector('.drawer-sheet.is-open');

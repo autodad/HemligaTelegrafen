@@ -16,8 +16,8 @@ import (
 )
 
 // normalizeForFilter gör text jämförbar: versaler, å/ä -> A, ö -> O och
-// allt annat (skiljetecken, siffror) blir mellanslag. Telegrafens
-// meddelanden är redan A–Z, men föräldrar skriver filterord med å/ä/ö.
+// allt annat (skiljetecken, siffror) blir mellanslag. Ordlistan lagras utan
+// å/ä/ö, medan både telegram och föräldrars filterord kan innehålla dem.
 func normalizeForFilter(s string) string {
 	var b strings.Builder
 	for _, r := range strings.ToUpper(s) {

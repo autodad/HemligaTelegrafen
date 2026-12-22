@@ -70,6 +70,10 @@ func TestDigitsOnlyInLevel8(t *testing.T) {
 	if hasDigit(cfg.Tree) || len(cfg.Alphabet.Letters) != 29 {
 		t.Error("det vanliga trädet och alfabetet ska sakna siffror")
 	}
+	if r := Public(nil).Radio; hasDigit(r.Letters.Tree) || len(r.Letters.Alphabet.Letters) != 29 ||
+		!hasDigit(r.Full.Tree) || len(r.Full.Alphabet.Letters) != 39 {
+		t.Error("radion ska ha A–Ö, och siffrorna bara i den fulla uppsättningen")
+	}
 	for _, l := range cfg.Levels {
 		if l.ID < 8 && (l.Tree != nil || l.Alphabet != nil || strings.ContainsAny(strings.Join(l.Letters, ""), "0123456789ÅÄÖ")) {
 			t.Errorf("nivå %d ska bara använda A–Z", l.ID)

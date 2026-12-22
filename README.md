@@ -38,8 +38,8 @@ Agenterna på bilderna är påhittade.
   Stjärnor (0–3), märken och en gradstege från *Nybörjare* via bland annat
   *Rekryt* och *Mästertelegrafist* till *Hemlig agent*, *detektiv*,
   *spökjägare* eller *spion*, beroende på avatar.
-  Siffrorna finns bara i nivå 8, som har ett eget träd och en egen kodbok, så
-  att det inte blir för mycket för nybörjare.
+  I träningen finns siffrorna bara i nivå 8, som har ett eget träd och en egen
+  kodbok, så att det inte blir för mycket för nybörjare.
 - **En i taget** – i Lyssna och i telegrammen kan en bokstav spelas och
   besvaras innan nästa kommer.
 - **Lek på startsidan** – logotypen är en morsenyckel (ton och röd stjärna), och
@@ -47,7 +47,7 @@ Agenterna på bilderna är påhittade.
 - **Hemlig radio** – sänd telegram till en annan agent. Mottagaren får
   blinkande "Nytt Telegram"-lampa, kan spela upp i tre hastigheter med
   ljud, lampa och träd, gissa innehållet (minispel) och sedan visa
-  *Facit / Dekryptera*.
+  *Facit / Dekryptera*. Kodboken har A–Ö, och knappen *0–9* tar fram siffrorna.
 - **Ljud** – Web Audio API: 680 Hz sinus med mjuk attack/release,
   radioknaster (valbart), fanfar + konfetti vid framgång, oscilloskop/VU,
   och en tydlig *Ljud av*-knapp.
@@ -145,7 +145,7 @@ befintlig `telegrafen.db` är säkra och bevarar all data.
 | `HT_ADDR`           | `:8080`               | Lyssningsadress |
 | `HT_DB`             | `data/telegrafen.db`  | SQLite-fil |
 | `HT_SECURE_COOKIES` | `0`                   | `1` bakom HTTPS-reverse-proxy |
-| `HT_EXTRA_LETTERS`  | (tom)                 | T.ex. `Å,Ä,Ö` för svenska bokstäver |
+| `HT_EXTRA_LETTERS`  | (tom)                 | T.ex. `Å,Ä,Ö` för svenska bokstäver i det vanliga trädet och kodboken (radion har dem alltid) |
 | `HT_ADMIN_PASSWORD` | (tom)                 | Låser `/admin`; minst 12 tecken |
 
 ## Ordlistor

@@ -14,6 +14,29 @@ type PublicConfig struct {
 	Badges []Badge           `json:"badges"`
 	Limits Limits            `json:"limits"`
 	Chat   map[string]string `json:"chat"`
+	Radio  RadioSigns        `json:"radio"`
+}
+
+// SignSet är en teckenuppsättning med sitt träd. JSON-formen är densamma som
+// i PublicConfig, så frontend kan använda den i stället för hela konfigen.
+type SignSet struct {
+	Alphabet struct {
+		Letters []Letter `json:"letters"`
+	} `json:"alphabet"`
+	Tree *TreeNode `json:"tree"`
+}
+
+// RadioSigns är tecknen i radion och telegrammen, oavsett HT_EXTRA_LETTERS.
+// Letters är A–Ö; Full har även siffrorna, som visas först när man ber om dem.
+type RadioSigns struct {
+	Letters SignSet `json:"letters"`
+	Full    SignSet `json:"full"`
+}
+
+func newSignSet(letters []Letter) SignSet {
+	set := SignSet{Tree: BuildTree(letters)}
+	set.Alphabet.Letters = letters
+	return set
 }
 
 type TimingSet struct {
@@ -73,6 +96,10 @@ func Public(extra []string) *PublicConfig {
 			"medium": "chatMedium",
 			"fast":   "chatFast",
 		},
+	}
+	cfg.Radio = RadioSigns{
+		Letters: newSignSet(Alphabet([]string{"Å", "Ä", "Ö"})),
+		Full:    newSignSet(FullAlphabet()),
 	}
 	cfg.Alphabet.Letters = letters
 	cfg.Alphabet.ExtraEnabled = len(extra) > 0

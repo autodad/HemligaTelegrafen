@@ -11,8 +11,9 @@ export function init(cfg, audio) {
   if (!compose || compose.dataset.ready) return;
   compose.dataset.ready = '1';
 
-  const codeMap = codeToCharMap(cfg);
-  const charMap = charToCodeMap(cfg);
+  // Alla tecken går alltid att nyckla; knappen 0–9 styr bara vad som visas.
+  const codeMap = codeToCharMap(cfg.radio.full);
+  const charMap = charToCodeMap(cfg.radio.full);
   const maxLen = cfg.limits.maxMessageLength;
   const allowed = new Set([...charMap.keys(), ' ']);
 
@@ -32,7 +33,7 @@ export function init(cfg, audio) {
 
   const treeContainer = document.querySelector('[data-tree]');
   let tree = null;
-  if (treeContainer) tree = new MorseTree(treeContainer, cfg.tree);
+  if (treeContainer) tree = new MorseTree(treeContainer, cfg.radio.letters.tree);
   // Nybörjarvyn: på radion skriver man bokstäver – avkodningsträdet behövs
   // inte och tar plats från nyckeln. Kodboken är kvar.
   if (document.body.dataset.difficulty === 'nyborjare') {
@@ -86,6 +87,23 @@ export function init(cfg, audio) {
           appendChar(ch);
         } })
     : null;
+
+  // Siffrorna i kodboken och trädet visas när man ber om dem (valet sparas).
+  const digitsBtn = alphaEl?.querySelector('[data-digits-toggle]');
+  function showDigits(on) {
+    digitsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    alphaEl.querySelector('[data-alpha-grid]').classList.toggle('alpha-wide', on);
+    alphaEl.querySelectorAll('[data-extra-char]').forEach((el) => el.classList.toggle('hidden', !on));
+    tree?.setRoot((on ? cfg.radio.full : cfg.radio.letters).tree);
+  }
+  if (digitsBtn) {
+    digitsBtn.addEventListener('click', () => {
+      const on = digitsBtn.getAttribute('aria-pressed') !== 'true';
+      localStorage.setItem('ht.digits', on ? '1' : '0');
+      showDigits(on);
+    });
+    showDigits(localStorage.getItem('ht.digits') === '1');
+  }
 
   // Skickade telegram ligger i en ruta ovanpå, så att radion ryms på skärmen.
   const sentDialog = document.querySelector('[data-sent-dialog]');

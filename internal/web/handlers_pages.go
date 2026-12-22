@@ -224,6 +224,10 @@ func (s *Server) handleRadio(w http.ResponseWriter, r *http.Request, session *se
 		return
 	}
 	page.Data["Sent"] = sent
+	// Radions kodbok har A–Ö; siffrorna ligger dolda tills man tar fram dem.
+	page.Alphabet = s.morse.Radio.Letters.Alphabet.Letters
+	page.Data["ExtraAlphabet"] = s.morse.Radio.Full.Alphabet.Letters[len(page.Alphabet):]
+	page.Data["DigitsToggle"] = true
 	s.render(w, http.StatusOK, "radio", page)
 }
 
