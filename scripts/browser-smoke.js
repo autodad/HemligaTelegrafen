@@ -209,6 +209,8 @@ function ok(name, cond, extra) {
   await A.goto(BASE + '/trana');
   await A.waitForSelector('[data-level-card]');
   const firstCard = A.locator('[data-level-card][data-level-id="1"]');
+  const newLetters = await A.locator('[data-level-id="4"] .new-letter').allTextContents();
+  ok('nivå 4 visar sina nya bokstäver', newLetters.join('') === 'RKDU', newLetters.join(' '));
   ok('nivå 1 olåst', await firstCard.getAttribute('data-locked') === '0');
   await firstCard.locator('[data-start-mission="listen"]').click();
   await A.waitForSelector('[data-mission]:not(.hidden)');

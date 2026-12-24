@@ -9,15 +9,16 @@ import (
 )
 
 // TestSeededWordsUseOnlyLevelLetters vaktar innehållet i databasen: varje
-// ord får bara använda nivåns bokstäver, meningar dessutom mellanslag.
+// ord får bara använda nivåns bokstäver, meningar dessutom mellanslag. På nivå
+// 4–6 ska varje ord dessutom ha minst två av de nya bokstäverna.
 func TestSeededWordsUseOnlyLevelLetters(t *testing.T) {
 	handle, cleanup := testDB(t)
 	defer cleanup()
 
 	// Minsta/största antal rader per nivå.
-	want := map[int][2]int{1: {8, 20}, 2: {8, 30}, 3: {40, 60}, 4: {50, 80}, 5: {50, 80}, 6: {50, 80}, 7: {25, 40}, 8: {50, 80}}
+	want := map[int][2]int{1: {8, 20}, 2: {8, 30}, 3: {40, 60}, 4: {50, 110}, 5: {50, 80}, 6: {50, 80}, 7: {25, 40}, 8: {50, 80}}
 	for _, lvl := range morse.Levels() {
-		rows, err := handle.Query(`SELECT text, kind FROM wordlists WHERE language = 'sv' AND level = ?`, lvl.ID)
+		rows, err := handle.Query(`SELECT text, kind FROM wordlists WHERE language = 'sv' AND level = ? AND enabled = 1`, lvl.ID)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -38,6 +39,15 @@ func TestSeededWordsUseOnlyLevelLetters(t *testing.T) {
 				}
 			} else if kind != "word" || len(words) != 1 {
 				t.Errorf("nivå %d: %q (%s) ska vara ett ord", lvl.ID, text, kind)
+			}
+			if lvl.ID >= 4 && lvl.ID <= 6 {
+				fresh := 0
+				for _, ch := range lvl.NewLetters {
+					fresh += strings.Count(text, ch)
+				}
+				if fresh < 2 {
+					t.Errorf("nivå %d: %q har färre än två nya bokstäver", lvl.ID, text)
+				}
 			}
 			for _, w := range words {
 				if w == "" {

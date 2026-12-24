@@ -80,7 +80,7 @@ var Badges = []Badge{
 	{"level1", "Signalstyrka", "Klara nivå 1 – Signalen."},
 	{"level2", "Dubbelmorse", "Klara nivå 2 – Fyra tecken."},
 	{"level3", "Ordknäckare", "Klara nivå 3 – Kodknäckaren."},
-	{"level4", "Mästeragent", "Klara bonusnivå 4."},
+	{"level4", "Mästeragent", "Klara nivå 4 – Mästeragenten."},
 	{"level5", "Signalspanare", "Klara nivå 5 – Signalspanaren."},
 	{"level6", "Alfabetsmästare", "Klara nivå 6 – Hela alfabetet."},
 	{"level7", "Meningsmästare", "Klara nivå 7 – Korta meningar."},

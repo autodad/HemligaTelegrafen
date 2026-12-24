@@ -40,6 +40,12 @@
           <button type="button" class="btn btn-small{{if .Locked}} hidden{{end}}" data-start-mission="send">Skicka</button>
           <button type="button" class="btn btn-small btn-brass{{if .Locked}} hidden{{end}}" data-start-mission="listen">Lyssna</button>
         </div>
+        {{if .NewLetters}}
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">Nya tecken:</span>
+          {{range .NewLetters}}<span class="new-letter">{{.}}</span>{{end}}
+        </p>
+        {{end}}
       </div>
     </article>
     {{end}}

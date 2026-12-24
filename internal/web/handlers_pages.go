@@ -14,7 +14,7 @@ type levelView struct {
 	ID          int
 	Name        string
 	Desc        string
-	Letters     string
+	NewLetters  []string
 	SendStars   int
 	ListenStars int
 	Locked      bool
@@ -30,7 +30,7 @@ func (s *Server) levelViews(userID int64, difficulty string) ([]levelView, error
 	prevDone := true
 	for _, lvl := range levels {
 		view := levelView{ID: lvl.ID, Name: lvl.Name, Desc: lvl.Desc,
-			Letters: strings.Join(lvl.Letters, " ")}
+			NewLetters: lvl.NewLetters}
 		for _, r := range rows {
 			if r.LevelID != lvl.ID {
 				continue

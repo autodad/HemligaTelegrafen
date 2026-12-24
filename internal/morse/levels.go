@@ -57,7 +57,7 @@ func Levels() []Level {
 		},
 		{
 			ID: 2, Name: "Fyra tecken",
-			Desc:       "Två nya signaler: I och M. Nu kan du bygga korta ord.",
+			Desc:       "Två nya signaler. Nu kan du bygga korta ord.",
 			NewLetters: []string{"I", "M"},
 			Letters:    []string{"E", "T", "I", "M"},
 			Prompts:    5,
@@ -73,7 +73,7 @@ func Levels() []Level {
 		},
 		{
 			ID: 4, Name: "Mästeragenten",
-			Desc:       "Bonusuppdrag för riktiga proffs – lite snabbare tempo.",
+			Desc:       "Fyra nya signaler, längre ord och lite snabbare tempo.",
 			NewLetters: []string{"R", "K", "D", "U"},
 			Letters:    []string{"E", "T", "I", "M", "A", "N", "S", "O", "L", "R", "K", "D", "U"},
 			Prompts:    5,

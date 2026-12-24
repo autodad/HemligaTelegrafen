@@ -408,6 +408,7 @@
   .badge-desc { @apply block text-xs text-stone-400; }
   .level-num { @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-brass-600/50 bg-brass-800/40 font-bold text-brass-300; }
   .level-locked { @apply opacity-60; }
+  .new-letter { @apply inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded bg-brass-500/30 px-1 font-mono text-xs font-bold text-brass-200; }
   .inbox-item { @apply flex items-center gap-3 rounded-lg border border-olive-700/60 bg-olive-900/60 px-3 py-3 text-sm transition hover:border-brass-500/60; }
   .inbox-new { @apply border-brass-500/60 bg-brass-800/20; }
   .slot { @apply inline-flex h-14 w-11 select-none items-center justify-center rounded-lg border-2 border-phosphor-dim/60 bg-black/50 font-mono text-3xl text-phosphor; }
