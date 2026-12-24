@@ -15,8 +15,10 @@ func TestGadgetSlotClassesInStylesheet(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	esc := strings.NewReplacer("[", `\[`, "]", `\]`, ".", `\.`, "%", `\%`)
-	for _, sl := range gadgetSlots {
+	esc := strings.NewReplacer("[", `\[`, "]", `\]`, ".", `\.`, "%", `\%`,
+		"(", `\(`, ")", `\)`, "+", `\+`, ":", `\:`)
+	slots := append(append(append([]gadgetSlot{}, gadgetSlots...), extraSlots...), wallSlots...)
+	for _, sl := range slots {
 		for _, cls := range strings.Fields(sl.Cls + " " + sl.Full) {
 			if !strings.Contains(string(raw), "."+esc.Replace(cls)+"{") {
 				t.Errorf("%s: app.css saknar %q – kör `make css`", sl.Key, cls)

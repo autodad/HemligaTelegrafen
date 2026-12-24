@@ -75,6 +75,7 @@ func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, 
 			grant("level" + strconv.Itoa(level.ID))
 			if s.allLevelsCompleted(session.UserID, difficulty) {
 				grant("master_agent")
+				grant("medal_" + difficulty)
 			}
 		}
 		// Märken för att klara samma nivå många gånger.

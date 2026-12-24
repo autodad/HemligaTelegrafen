@@ -86,6 +86,10 @@ var Badges = []Badge{
 	{"level7", "Meningsmästare", "Klara nivå 7 – Korta meningar."},
 	{"level8", "Siffermästare", "Klara nivå 8 – Siffror och ÅÄÖ."},
 	{"master_agent", "Telegraflegend", "Klara alla nivåer i båda lägena."},
+	// Medaljerna: "medal_" + svårighetsgraden.
+	{"medal_nyborjare", "Nybörjarmedaljen", "Klara alla uppdrag som nybörjare."},
+	{"medal_aspirant", "Aspirantmedaljen", "Klara alla uppdrag som aspirant."},
+	{"medal_agent", "Proffsmedaljen", "Klara alla uppdrag i den svåraste svårighetsgraden."},
 	// Märken för att klara samma nivå många gånger (se Milestones).
 	{"lvl4_m5", "Mästeragenten ×5", "Klara nivå 4 fem gånger."},
 	{"lvl5_m5", "Signalspanaren ×5", "Klara nivå 5 fem gånger."},

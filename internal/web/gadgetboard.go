@@ -18,6 +18,29 @@ type gadgetSlot struct {
 	Full  string // den målade prylens plats (skrivs ut av scripts/bilder.py)
 }
 
+// Extrasakerna (peg-<key>.webp) har ingen siluett, utan dyker upp först när
+// märket är taget. De på tavlan hänger ovanpå prylarna som redan finns där.
+var extraSlots = []gadgetSlot{
+	{Key: "peruk2", Name: "Brun peruk", Badge: "lvl5_m5", Full: "left-[12.5%] top-[35.8%] w-[8.58%]"},
+	{Key: "forkladnad", Name: "Förklädnad", Badge: "level7", Full: "left-[75.8%] top-[51.43%] w-[8.87%]"},
+	{Key: "peruk1", Name: "Vit peruk", Badge: "level8", Full: "left-[19.26%] top-[55.34%] w-[6.69%]"},
+}
+
+// wallSlots sitter på väggen under tavlan, och medaljerna hänger i ramen på
+// var sida om avataren (därför räknas deras plats från mitten).
+var wallSlots = []gadgetSlot{
+	{Key: "map", Name: "Hemlig karta", Badge: "level5",
+		Full: "left-0.5 top-10 w-24 sm:left-20 sm:top-16 sm:w-28 lg:left-28 lg:w-32"},
+	{Key: "efterlyst", Name: "Efterlyst mästertjuv", Badge: "level6",
+		Full: "right-0.5 top-10 w-[4.25rem] sm:right-4 sm:top-16 sm:w-28 lg:right-10 lg:w-36"},
+	{Key: "medal1", Name: "Nybörjarmedaljen", Badge: "medal_nyborjare",
+		Full: "left-[calc(50%-6rem)] top-6 w-7 sm:left-[calc(50%-8rem)] sm:top-9 sm:w-10 lg:left-[calc(50%-9rem)] lg:w-12"},
+	{Key: "medal2", Name: "Aspirantmedaljen", Badge: "medal_aspirant",
+		Full: "left-[calc(50%+4.2rem)] top-6 w-7 sm:left-[calc(50%+5.5rem)] sm:top-9 sm:w-10 lg:w-12"},
+	{Key: "medal3", Name: "Proffsmedaljen", Badge: "medal_agent",
+		Full: "left-[calc(50%+6rem)] top-6 w-7 sm:left-[calc(50%+8.2rem)] sm:top-9 sm:w-10 lg:left-[calc(50%+9rem)] lg:w-12"},
+}
+
 var gadgetSlots = []gadgetSlot{
 	{"lupp", "Förstoringsglas", "first_contact",
 		"left-[9.6%] top-[21.96%] w-[9.19%]",
@@ -64,11 +87,8 @@ type gadgetView struct {
 // gadgetBoard bygger tavlans rader. Låsta gadgets visas som mörka
 // silhuetter med låst-tooltip; tjänade som verkliga verktyg.
 func (s *Server) gadgetBoard(earned map[string]bool) []gadgetView {
-	badgeTip := map[string]string{}
-	for _, b := range s.morse.Badges {
-		badgeTip[b.Key] = b.Name + ": " + b.Desc
-	}
-	out := make([]gadgetView, 0, len(gadgetSlots))
+	badgeTip := s.badgeTips()
+	out := make([]gadgetView, 0, len(gadgetSlots)+len(extraSlots))
 	for _, sl := range gadgetSlots {
 		g := gadgetView{
 			Img:    "/static/img/gadget-" + sl.Key + ".png",
@@ -86,5 +106,28 @@ func (s *Server) gadgetBoard(earned map[string]bool) []gadgetView {
 		}
 		out = append(out, g)
 	}
+	return append(out, s.earnedExtras(extraSlots, earned)...)
+}
+
+// earnedExtras ger de extrasaker som är upplåsta.
+func (s *Server) earnedExtras(slots []gadgetSlot, earned map[string]bool) []gadgetView {
+	badgeTip := s.badgeTips()
+	var out []gadgetView
+	for _, sl := range slots {
+		if earned[sl.Badge] {
+			out = append(out, gadgetView{
+				Img: "/static/img/peg-" + sl.Key + ".webp", Name: sl.Name, Cls: sl.Full,
+				Tip: "Tjänat! " + badgeTip[sl.Badge], Earned: true,
+			})
+		}
+	}
 	return out
+}
+
+func (s *Server) badgeTips() map[string]string {
+	tips := map[string]string{}
+	for _, b := range s.morse.Badges {
+		tips[b.Key] = b.Name + ": " + b.Desc
+	}
+	return tips
 }

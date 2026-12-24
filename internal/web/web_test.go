@@ -391,6 +391,21 @@ func TestSentenceMission(t *testing.T) {
 	if !got["level8"] || !got["master_agent"] {
 		t.Errorf("klar nivå 8 ska ge level8 och master_agent: %v", got)
 	}
+	// Medaljen gäller bara svårighetsgraden man spelade i.
+	if !got["medal_nyborjare"] || got["medal_aspirant"] || got["medal_agent"] {
+		t.Errorf("alla uppdrag som nybörjare ska ge bara nybörjarmedaljen: %v", got)
+	}
+	_, home := c.get(t, "/hem")
+	for _, want := range []string{"peg-map.webp", "peg-efterlyst.webp", "peg-forkladnad.webp", "peg-peruk1.webp", "peg-medal1.webp"} {
+		if !strings.Contains(home, want) {
+			t.Errorf("hem ska visa %s", want)
+		}
+	}
+	for _, not := range []string{"peg-peruk2.webp", "peg-medal2.webp", "peg-medal3.webp"} {
+		if strings.Contains(home, not) {
+			t.Errorf("hem ska inte visa %s än", not)
+		}
+	}
 	// Kodboken på träningssidan har siffrorna, dolda tills nivå 8 spelas.
 	if _, body := c.get(t, "/trana"); !strings.Contains(body, `class="alpha-card hidden" data-extra-char data-char="7"`) {
 		t.Error("träningens kodbok ska ha siffrorna dolda")

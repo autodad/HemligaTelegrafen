@@ -7,6 +7,8 @@
 - login_screen.png       -> inloggningsskylten
 - logo_big.png           -> logotypen
 - magnifier.jpeg         -> förstoringsglaset, blå bakgrund blir genomskinlig
+- peg_*.jpeg             -> extrasakerna på tavlan och väggen, lila bakgrund
+  blir genomskinlig
 - avatar_*.png           -> avatarerna, små och stora (till förstoringsglaset)
 
     python3 scripts/bilder.py      (kräver Pillow, körs i projektmappen)
@@ -77,3 +79,36 @@ for path in sorted(glob.glob("images/avatar_*.png")):
     img = img.resize((800, 800), Image.LANCZOS)
     img.save(f"{OUT}avatar/stor/{key}.webp", quality=84, method=6)
     print("avatar", key, os.path.getsize(f"{OUT}avatar/stor/{key}.webp") // 1024, "kB")
+
+
+def cut_out(path, width):
+    """Klipper ut en sak ur den lila bakgrunden och lägger en mjuk skugga under."""
+    img = Image.open(path).convert("RGB")
+    r, g, b = img.split()
+    # Hur lila en pixel är: bakgrunden ligger runt 250, sakerna nära 0.
+    purple = ImageChops.subtract(ImageChops.darker(r, b), g)
+    alpha = purple.point(lambda v: 0 if v > 215 else 255 if v < 30 else round(255 * (215 - v) / 185))
+    # Ta bort det lila ur kanterna, annars syns en rosa rand.
+    cut = Image.merge("RGB", (ImageChops.subtract(r, purple), g, ImageChops.subtract(b, purple)))
+    cut.putalpha(alpha)
+    cut = cut.crop(alpha.point(lambda v: 255 if v > 128 else 0).getbbox())
+    cut = cut.resize((width, round(width * cut.height / cut.width)), Image.LANCZOS)
+    pad = round(max(cut.size) * 0.04)
+    out = Image.new("RGBA", (cut.width + 2 * pad, cut.height + 2 * pad))
+    shade = Image.new("RGBA", out.size)
+    shade.paste((0, 0, 0, 150), (pad + pad // 3, pad + pad // 2), cut.getchannel("A"))
+    shade = shade.filter(ImageFilter.GaussianBlur(pad / 3))
+    out.paste(cut, (pad, pad), cut)
+    return Image.alpha_composite(shade, out)
+
+
+# Extrasakerna, bredd i pixlar. Platserna står i internal/web/gadgetboard.go.
+PEGS = {
+    "map": 800, "efterlyst": 640,
+    "forkladnad": 400, "peruk1": 360, "peruk2": 400,
+    "medal1": 260, "medal2": 260, "medal3": 260,
+}
+for key, width in PEGS.items():
+    img = cut_out(f"images/peg_{key}.jpeg", width)
+    img.save(f"{OUT}peg-{key}.webp", quality=86, method=6)
+    print("peg", key, img.size, os.path.getsize(f"{OUT}peg-{key}.webp") // 1024, "kB")

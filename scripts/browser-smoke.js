@@ -349,6 +349,11 @@ function ok(name, cond, extra) {
   }, null, { timeout: 5000 }).then(() => true, () => false);
   ok('ny avatar visas skarp i glaset', bigAvatar);
 
+  // --- Hem: bilderna på tavlan och väggen laddas ---
+  const broken = await P.locator('[data-gadget]').evaluateAll(imgs => imgs
+    .filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.src));
+  ok('alla prylar har en bild', broken.length === 0, broken.join(' '));
+
   await P.goto(BASE + '/radio');
   await P.evaluate(() => {
     window.touchStopped = [];

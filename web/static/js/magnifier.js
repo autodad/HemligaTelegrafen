@@ -1,7 +1,7 @@
 // magnifier.js – förstoringsglaset på Hem. Dra det från platsen under tavlan:
-// glaset visar en förstorad kopia av tavlan och agentens avatar och berättar vad
-// man tittar på. Släpps det på tavlan eller avataren ligger det kvar, släpps det
-// utanför åker det tillbaka.
+// glaset visar en förstorad kopia av tavlan, sakerna på väggen och agentens
+// avatar och berättar vad man tittar på. Släpps det på något av dem ligger det
+// kvar, släpps det utanför åker det tillbaka.
 const ZOOM = 2.6;
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
@@ -9,6 +9,7 @@ export function initMagnifier(audio) {
   const rest = document.querySelector('[data-lens-rest]');
   const board = document.querySelector('[data-board]');
   const hero = document.querySelector('[data-avatar-hero]');
+  const wall = document.querySelector('[data-wall]');
   if (!rest || !board) return;
 
   const lens = document.createElement('div');
@@ -23,9 +24,12 @@ export function initMagnifier(audio) {
   layer.append(lens);
   document.body.append(layer, label);
 
-  const gadgets = [...board.querySelectorAll('[data-gadget]')];
+  const wallThings = wall ? [...wall.querySelectorAll('[data-gadget]')] : [];
+  const gadgets = [...board.querySelectorAll('[data-gadget]'), ...wallThings];
+  const topFirst = [...gadgets].reverse(); // det som ligger överst hittas först
   let copy = null;     // den förstorade tavlan i glaset
-  let heroCopy = null; // den förstorade avataren, ovanpå tavlan
+  let wallCopy = null; // den förstorade väggen, ovanpå tavlan
+  let heroCopy = null; // den förstorade avataren, överst
   let x = 0, y = 0;    // glasets mitt, i sidans koordinater
   let size = 0;        // glasets diameter
   let grab = null;     // { dx, dy } från fingret till glasets mitt
@@ -62,15 +66,21 @@ export function initMagnifier(audio) {
     copy.style.width = `${b.width * ZOOM}px`;
     const r = glass.clientWidth / 2;
     copy.style.transform = `translate(${r - (x - b.left) * ZOOM}px, ${r - (y - b.top) * ZOOM}px)`;
-    if (heroCopy) {
-      const h = pageRect(hero);
-      heroCopy.style.transform = `translate(${r - (x - h.left) * ZOOM}px, ${r - (y - h.top) * ZOOM}px) scale(${ZOOM})`;
+    const place = (el, from) => {
+      el.style.transform = `translate(${r - (x - from.left) * ZOOM}px, ${r - (y - from.top) * ZOOM}px) scale(${ZOOM})`;
+    };
+    if (wallCopy) {
+      const w = pageRect(wall);
+      wallCopy.style.width = `${w.width}px`;
+      wallCopy.style.height = `${w.height}px`;
+      place(wallCopy, w);
     }
+    if (heroCopy) place(heroCopy, pageRect(hero));
     describe();
   }
 
   function describe() {
-    const hit = hero && isOver(hero) ? hero : gadgets.find(isOver) || null;
+    const hit = hero && isOver(hero) ? hero : topFirst.find(isOver) || null;
     if (hit === current) return;
     current = hit;
     label.classList.toggle('hidden', !hit);
@@ -92,9 +102,15 @@ export function initMagnifier(audio) {
       copy.removeAttribute('data-board');
       copy.className = 'lens-copy';
       glass.append(copy);
+      if (wallThings.length) {
+        wallCopy = wall.cloneNode(true);
+        wallCopy.removeAttribute('data-wall');
+        wallCopy.className = 'lens-over';
+        glass.append(wallCopy);
+      }
       if (hero) {
         heroCopy = document.createElement('span');
-        heroCopy.className = 'lens-hero';
+        heroCopy.className = 'lens-over lens-hero';
         glass.append(heroCopy);
         copyHero();
         new MutationObserver(copyHero).observe(hero, { childList: true });
@@ -119,7 +135,7 @@ export function initMagnifier(audio) {
     grab = null;
   }
 
-  const overTarget = () => isOver(board) || (hero !== null && isOver(hero));
+  const overTarget = () => [board, ...wallThings, hero].some((el) => el && isOver(el));
 
   // Utan att dra (ett tryck eller tangentbordet) läggs glaset på första prylen.
   function placeOnBoard() {

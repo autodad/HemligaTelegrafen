@@ -44,6 +44,9 @@ Agenterna på bilderna är påhittade.
   besvaras innan nästa kommer.
 - **Lek på startsidan** – logotypen är en morsenyckel (ton och röd stjärna), och
   med förstoringsglaset under tavlan kan man titta på sina prylar och sin avatar på nära håll.
+  Fler märken ger fler saker: peruker och förklädnad på tavlan, karta och
+  efterlysning på väggen och en medalj i ramen för varje svårighetsgrad där alla
+  uppdrag är klara.
 - **Hemlig radio** – sänd telegram till en annan agent. Mottagaren får
   blinkande "Nytt Telegram"-lampa, kan spela upp i tre hastigheter med
   ljud, lampa och träd, gissa innehållet (minispel) och sedan visa
@@ -197,7 +200,7 @@ magick images/nyckel.png -resize 512x512 -strip -define png:compression-level=9 
 magick images/bakgrund.jpeg -resize 1080x -strip -quality 82 web/static/img/bakgrund.jpeg
 ```
 
-Tavlan, prylarna, inloggningsskylten, logotypen, förstoringsglaset och
+Tavlan, prylarna, extrasakerna (`peg_*`), inloggningsskylten, logotypen, förstoringsglaset och
 avatarerna (små, och stora i `avatar/stor/` för förstoringsglaset) görs ur
 originalen i `images/`. Behåll storlek och placering när du ändrar i dem:
 

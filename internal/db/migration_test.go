@@ -193,8 +193,8 @@ func TestMigrationsAreIdempotent(t *testing.T) {
 	if err := handle2.QueryRow(`SELECT COUNT(*) FROM schema_migrations`).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
-	if n != 11 {
-		t.Errorf("elva migreringar ska vara registrerade, fick %d", n)
+	if n != 12 {
+		t.Errorf("tolv migreringar ska vara registrerade, fick %d", n)
 	}
 	u, err := GetUserByID(handle2, id)
 	if err != nil || u.Difficulty != "agent" {
@@ -295,5 +295,44 @@ func TestMigration008GrantsMilestones(t *testing.T) {
 		if got[key] != want {
 			t.Errorf("%s = %v, vill ha %v (%v)", key, got[key], want, badges)
 		}
+	}
+}
+
+// TestMigration012GrantsMedals: medaljen ges bara där alla 16 uppdrag är
+// klarade i samma svårighetsgrad.
+func TestMigration012GrantsMedals(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "medals.db")
+	handle, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := CreateUser(handle, "agent1", "hash")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for level := int64(1); level <= 8; level++ {
+		for _, mode := range []string{"send", "listen"} {
+			if err := UpsertProgress(handle, id, level, "nyborjare", mode, 1, 80); err != nil {
+				t.Fatal(err)
+			}
+			if level == 8 && mode == "listen" {
+				continue // ett uppdrag saknas som aspirant
+			}
+			if err := UpsertProgress(handle, id, level, "aspirant", mode, 3, 100); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if _, err := handle.Exec(`DELETE FROM schema_migrations WHERE name LIKE '012%'`); err != nil {
+		t.Fatal(err)
+	}
+	handle.Close()
+	if handle, err = Open(path); err != nil {
+		t.Fatal(err)
+	}
+	defer handle.Close()
+	badges, err := GetBadges(handle, id)
+	if err != nil || len(badges) != 1 || badges[0] != "medal_nyborjare" {
+		t.Errorf("märken = %v (%v), vill ha bara medal_nyborjare", badges, err)
 	}
 }

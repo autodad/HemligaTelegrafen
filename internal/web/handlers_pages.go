@@ -123,6 +123,7 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request, session *ses
 		badgesView = append(badgesView, badgeView{Badge: b, Earned: earned[b.Key]})
 	}
 	page.Data["Gadgets"] = s.gadgetBoard(earned)
+	page.Data["Wall"] = s.earnedExtras(wallSlots, earned)
 	// Svårighetsgradernas namn: det svåraste spåret namnges efter
 	// avatar-gruppen (Agent/Detektiv/Spökjägare/Spion).
 	diffNames := map[string]string{
