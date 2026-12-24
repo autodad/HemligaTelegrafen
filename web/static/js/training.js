@@ -1,5 +1,5 @@
 // training.js – spelläge 1: träningsuppdrag med progression.
-import { codeToCharMap, charToCodeMap, keyerProfile, levelById, postJSON, getJSON } from './config.js';
+import { guest, codeToCharMap, charToCodeMap, keyerProfile, levelById, postJSON, getJSON } from './config.js';
 import { TelegraphKey } from './keyer.js';
 import { MorseTree } from './tree.js';
 import { AlphabetPanel } from './alphabet.js';
@@ -122,6 +122,8 @@ export function init(cfg, audio) {
     backToList,
     setTopbarMission,
   });
+  // Gästens sida är ritad utan framsteg.
+  if (guest) refreshFromServer();
 }
 
 

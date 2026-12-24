@@ -32,6 +32,23 @@ type Page struct {
 	Alphabet   []morse.Letter
 	Difficulty string
 	Data       map[string]any
+	Guest      bool // gästläget: ingen inloggning, allt sparas i webbläsaren
+	Static     bool // gästläget som fristående webbsida, utan server
+}
+
+// HomeURL och TrainURL är länkarna i menyn. Gästen har egna sidor.
+func (p Page) HomeURL() string {
+	if p.Guest {
+		return guestRoot
+	}
+	return "/hem"
+}
+
+func (p Page) TrainURL() string {
+	if p.Guest {
+		return guestTrainPath(p.Difficulty)
+	}
+	return "/trana"
 }
 
 func (s *Server) render(w http.ResponseWriter, status int, page string, data Page) {

@@ -76,6 +76,9 @@
   .mission-bar i.is-done { background: var(--tone); }
   .diff-desc { @apply text-xs text-stone-400; }
 
+  /* Gästens sida visas först när framstegen är ifyllda (guest.js). */
+  body[data-guest]:not([data-ready]) #main { visibility: hidden; }
+
   /* ---- Avatarer ---- */
   /* Rund mässingsbricka vid agentnamn: vald bild eller förstabokstavs-märke. */
   .msg-avatar {

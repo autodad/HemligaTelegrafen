@@ -9,19 +9,28 @@ import (
 )
 
 func (s *Server) handleGetConfig(w http.ResponseWriter, r *http.Request, session *sess) {
-	// Orden kommer ur databasen; den delade konfigurationen ändras aldrig.
+	cfg, err := s.configWithWords()
+	if err != nil {
+		s.logger.Printf("ordlistor: %v", err)
+		writeJSONError(w, http.StatusInternalServerError, "internt fel")
+		return
+	}
+	writeJSON(w, http.StatusOK, cfg)
+}
+
+// configWithWords hämtar orden ur databasen; den delade konfigurationen
+// ändras aldrig.
+func (s *Server) configWithWords() (*morse.PublicConfig, error) {
 	cfg := *s.morse
 	cfg.Levels = append([]morse.Level(nil), s.morse.Levels...)
 	for i := range cfg.Levels {
 		words, err := db.TrainingWords(s.db, db.DefaultLanguage, cfg.Levels[i].ID)
 		if err != nil {
-			s.logger.Printf("ordlista nivå %d: %v", cfg.Levels[i].ID, err)
-			writeJSONError(w, http.StatusInternalServerError, "internt fel")
-			return
+			return nil, err
 		}
 		cfg.Levels[i].Words = words
 	}
-	writeJSON(w, http.StatusOK, &cfg)
+	return &cfg, nil
 }
 
 // progressResponse är lägesrapporten som UI använder efter varje uppdrag.

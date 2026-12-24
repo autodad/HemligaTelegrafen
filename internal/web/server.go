@@ -10,6 +10,7 @@ import (
 	"mime"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"hemligatelegrafen/internal/auth"
@@ -105,6 +106,14 @@ func (s *Server) Routes() http.Handler {
 	// appen (offline-läget), och offline-sidan är fallback för navigering.
 	mux.HandleFunc("GET /sw.js", s.handleServiceWorker)
 	mux.HandleFunc("GET /offline", s.handleOfflinePage)
+
+	// Gästläget: publika sidor utan konto, inget sparas på servern.
+	for _, p := range guestPaths() {
+		if strings.HasSuffix(p, "/") {
+			p += "{$}"
+		}
+		mux.HandleFunc("GET "+p, s.handleGuest)
+	}
 
 	mux.HandleFunc("GET /hem", s.pageGuard(s.handleHome))
 	mux.HandleFunc("GET /trana", s.pageGuard(s.handleTraining))

@@ -15,6 +15,29 @@ type PublicConfig struct {
 	Limits Limits            `json:"limits"`
 	Chat   map[string]string `json:"chat"`
 	Radio  RadioSigns        `json:"radio"`
+	Guest  *GuestRules       `json:"guest,omitempty"`
+}
+
+// GuestRules är det som gästläget behöver för att räkna grad och märken i
+// webbläsaren (guest.js). Reglerna är desamma som servern använder.
+type GuestRules struct {
+	Ranks       []rankTrack       `json:"ranks"`
+	Milestones  []Milestone       `json:"milestones"`
+	Professions map[string]string `json:"professions"` // avatargrupp -> yrke
+}
+
+// ForGuest ger konfigurationen för gästläget. En gäst kan inte sända telegram,
+// så märket för det första telegrammet gäller det första skicka-uppdraget.
+func (c *PublicConfig) ForGuest(professions map[string]string) *PublicConfig {
+	guest := *c
+	guest.Guest = &GuestRules{Ranks: rankTracks, Milestones: Milestones, Professions: professions}
+	guest.Badges = append([]Badge(nil), c.Badges...)
+	for i := range guest.Badges {
+		if guest.Badges[i].Key == "first_contact" {
+			guest.Badges[i].Desc = "Klara ett skicka-uppdrag."
+		}
+	}
+	return &guest
 }
 
 // SignSet är en teckenuppsättning med sitt träd. JSON-formen är densamma som

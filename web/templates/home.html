@@ -8,7 +8,7 @@
         <img src="/static/img/agent-board-empty.webp" alt="" draggable="false"
              class="pointer-events-none absolute inset-0 h-full w-full select-none object-contain">
         {{range .Data.Gadgets}}
-        <img src="{{.Img}}" alt="{{.Name}}" title="{{.Tip}}" data-gadget="{{if .Earned}}1{{else}}0{{end}}" draggable="false"
+        <img src="{{.Img}}" alt="{{.Name}}" title="{{.Tip}}" data-gadget="{{if .Earned}}1{{else}}0{{end}}" data-badge="{{.Badge}}" draggable="false"
              class="pointer-events-none absolute h-auto select-none object-contain {{.Cls}} {{if not .Earned}}opacity-25 brightness-0 contrast-200{{end}}">
         {{end}}
         <button type="button" class="logo-key left-[34%] top-[22%] h-[56%] w-[32%]" data-logo-key
@@ -22,7 +22,7 @@
            Från kant till kant på mobil, precis som tavlan. -->
       <div class="pointer-events-none absolute inset-y-0 -inset-x-4 lg:inset-x-0" data-wall>
         {{range .Data.Wall}}
-        <img src="{{.Img}}" alt="{{.Name}}" title="{{.Tip}}" data-gadget="1" draggable="false"
+        <img src="{{.Img}}" alt="{{.Name}}" title="{{.Tip}}" data-gadget="1" data-badge="{{.Badge}}" draggable="false"
              class="absolute h-auto max-w-none select-none {{.Cls}}">
         {{end}}
       </div>
@@ -44,7 +44,7 @@
         <button type="button" class="diff-btn diff-tone-{{.Difficulty}}" data-diff-open
                 aria-label="Svårighetsgrad: {{index .Data.DiffNames .Difficulty}}. Tryck för att byta.">{{index .Data.DiffNames .Difficulty}}</button>
       </div>
-      <div class="rank-chip" title="Din grad">
+      <div class="rank-chip" title="Din grad" data-rank>
         {{with .User.Rank}}{{if .Stars}}<span class="rank-stars" aria-hidden="true">{{.StarText}}</span>{{end}}
         <span>{{.Name}}</span>
         {{if .Stars}}<span class="rank-stars" aria-hidden="true">{{.StarText}}</span>{{end}}{{end}}
@@ -53,14 +53,20 @@
   </section>
 
   <!-- Klarade uppdrag i den valda svårighetsgraden: en bit per uppdrag -->
-  <a class="quicklink diff-tone-{{.Difficulty}}" href="/trana">
+  <a class="quicklink diff-tone-{{.Difficulty}}" href="{{.TrainURL}}" data-train-link data-missions>
     <span class="flex items-baseline justify-between gap-2">
       <span class="quicklink-title">Klarade uppdrag</span>
-      <span class="text-sm text-stone-300">{{.Data.MissionsDone}} av {{len .Data.Missions}}</span>
+      <span class="text-sm text-stone-300" data-missions-done>{{.Data.MissionsDone}} av {{len .Data.Missions}}</span>
     </span>
     <span class="mission-bar" aria-hidden="true">{{range .Data.Missions}}<i{{if .}} class="is-done"{{end}}></i>{{end}}</span>
   </a>
 
+  {{if .Guest}}
+  <a class="quicklink text-center" href="{{.TrainURL}}" data-train-link>
+    <span class="quicklink-title">Träna</span>
+    <span class="quicklink-sub">Nyckel- &amp; lyssningsuppdrag</span>
+  </a>
+  {{else}}
   <div class="grid grid-cols-3 gap-2">
     <a class="quicklink text-center sm:text-left" href="/trana">
       <span class="quicklink-title">Träna</span>
@@ -75,6 +81,8 @@
       <span class="quicklink-sub hidden sm:block">{{if gt .Unread 0}}{{.Unread}} nytt telegram!{{else}}Inga nya telegram{{end}}</span>
     </a>
   </div>
+
+  {{end}}
 
   {{if .User.IsModerator}}
   <a class="quicklink flex items-center justify-between gap-3" href="/mod">
@@ -95,7 +103,7 @@
     </div>
     <div class="flex flex-wrap items-center gap-4">
       <span data-avatar-preview>{{avatarHTML .User.Avatar .User.DisplayName "msg-avatar avatar-big"}}</span>
-      <p class="min-w-0 flex-1 text-sm text-stone-300">Välj din agent-avatar! Den syns vid ditt namn när du sänder och tar emot hemliga telegram.</p>
+      <p class="min-w-0 flex-1 text-sm text-stone-300">Välj din agent-avatar! {{if not .Guest}}Den syns vid ditt namn när du sänder och tar emot hemliga telegram.{{end}}</p>
     </div>
     <div class="avatar-grid mt-4" data-avatar-picker>
       {{range .Data.Avatars}}
@@ -114,7 +122,7 @@
     <h2 class="panel-title">Dina märken</h2>
     <div class="grid gap-2 sm:grid-cols-2">
       {{range .Data.Badges}}
-      <div class="badge-card{{if .Earned}} badge-earned{{end}}">
+      <div class="badge-card{{if .Earned}} badge-earned{{end}}" data-badge-card="{{.Key}}">
         <span class="badge-star" aria-hidden="true">★</span>
         <span>
           <span class="badge-name">{{.Name}}</span>
@@ -127,8 +135,17 @@
 
   <section class="panel p-3">
     <h2 class="panel-title">Så funkar morse</h2>
-    <p class="text-sm text-stone-300">En <span class="phos">prick ·</span> är en kort ton och ett <span class="phos">streck –</span> är en lång. Bokstäverna byggs av prickar och streck – öppna <strong>Fusk-lappen</strong> på Träna- eller Radio-sidan för att se kodboken och avkodningsträdet.</p>
+    <p class="text-sm text-stone-300">En <span class="phos">prick ·</span> är en kort ton och ett <span class="phos">streck –</span> är en lång. Bokstäverna byggs av prickar och streck – öppna <strong>Fusk-lappen</strong> på {{if .Guest}}Träna-sidan{{else}}Träna- eller Radio-sidan{{end}} för att se kodboken och avkodningsträdet.</p>
   </section>
+
+  {{if .Guest}}
+  <section class="panel p-3 text-sm text-stone-300">
+    <h2 class="panel-title">Du spelar som gäst</h2>
+    <p>Stjärnor och märken sparas bara i den här webbläsaren. Lägg gärna till spelet på hemskärmen innan du börjar, så ligger de säkrare. Spelet fungerar sedan utan internet.</p>
+    {{if .Static}}<p class="mt-2">För vuxna: med en egen server kan agenterna också skicka hemliga telegram till varandra. <a class="text-brass-300 underline" href="https://github.com/autodad/HemligaTelegrafen" rel="noopener">Läs mer på GitHub</a>.</p>{{end}}
+    <button type="button" class="btn btn-small mt-3" data-guest-reset data-confirm="Vill du ta bort alla stjärnor och märken och börja om från början?">Börja om från början</button>
+  </section>
+  {{end}}
 
   <dialog class="dialog-panel" data-diff-dialog aria-label="Välj svårighetsgrad">
     <div class="mb-2 flex items-center justify-between gap-2">

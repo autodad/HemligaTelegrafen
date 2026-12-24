@@ -7,7 +7,7 @@
 {{with .CSRF}}<meta name="csrf-token" content="{{.}}">{{end}}
 <link rel="icon" href="/static/img/favicon.png" type="image/png">
 <!-- Installerbar webbapp: manifest + färg + iOS-ikoner/statusbar. -->
-<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="manifest" href="{{if .Guest}}/gast/{{else}}/static/{{end}}manifest.webmanifest">
 <meta name="theme-color" content="#191e14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/css/app.css">
 </head>
-<body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="{{index .Data "Page"}}" data-difficulty="{{.Difficulty}}">
+<body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="{{index .Data "Page"}}" data-difficulty="{{.Difficulty}}"{{if .Guest}} data-guest="/gast/config.json"{{end}}>
 {{if .User}}{{template "nav" .}}{{end}}
 <main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
 {{template "content" .}}

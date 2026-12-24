@@ -1,10 +1,14 @@
 // app.js – ingångspunkt: ljudknapp, olästa telegram, sidmodul.
-import { loadConfig, getJSON, postJSON } from './config.js';
+import { guest, loadConfig, getJSON, postJSON } from './config.js';
 import { AudioEngine } from './audio.js';
 import { toast, wireHelpButtons } from './fx.js';
 import { initLogoKey } from './logokey.js';
 import { initMagnifier } from './magnifier.js';
 import { syncResults, queueResult, pendingCount } from './results-queue.js';
+import './sw-register.js';
+
+// Gästens framsteg fylls i först, innan något annat läser sidan.
+if (guest) await (await import('./guest.js')).boot();
 
 // Delad audio-instans för hela sidan (exponeras även för tester).
 export const audio = new AudioEngine();
@@ -21,8 +25,9 @@ const muteBtn = document.getElementById('btn-mute');
 function syncMute() {
   if (!muteBtn) return;
   muteBtn.setAttribute('aria-pressed', audio.muted ? 'true' : 'false');
-  const label = muteBtn.querySelector('[data-mute-label]');
-  if (label) label.textContent = audio.muted ? 'Ljud av' : 'Ljud på';
+  muteBtn.setAttribute('aria-label', audio.muted ? 'Sätt på ljudet' : 'Stäng av ljudet');
+  muteBtn.querySelector('[data-nav-sound-img]')
+    ?.setAttribute('src', audio.muted ? '/static/img/nav_sound_off.png' : '/static/img/nav_sound.png');
 }
 if (muteBtn) {
   muteBtn.addEventListener('click', () => {
@@ -32,13 +37,6 @@ if (muteBtn) {
   });
   syncMute();
 }
-
-function syncSoundImage() {
-  const img = document.querySelector('[data-nav-sound-img]');
-  if (img) img.setAttribute('src', audio.muted ? '/static/img/nav_sound_off.png' : '/static/img/nav_sound.png');
-  if (muteBtn) muteBtn.setAttribute('aria-label', audio.muted ? 'Sätt på ljudet' : 'Stäng av ljudet');
-}
-syncSoundImage();
 
 // Fusk-lappen: panel som glider ner under menyn. Den är icke-blockerande –
 // nyckeln längst ner förblir tryckbar medan fusk-lappen är öppen (bra för
@@ -186,7 +184,7 @@ async function pollUnread() {
     }
   } catch (e) { /* tyst – polling får försöka igen */ }
 }
-if (document.body.dataset.page !== 'login') {
+if (document.body.dataset.page !== 'login' && !guest) {
   setInterval(pollUnread, 15000);
 }
 
@@ -240,7 +238,7 @@ function updateOfflineState() {
   if (page === 'radio') {
     document.querySelector('[data-send]') && (document.querySelector('[data-send]').disabled = offline);
   }
-  if (!offline) {
+  if (!offline && !guest) {
     syncResults().then((n) => {
       if (n > 0) toast(n === 1 ? 'Ett sparat resultat har synkats!' : `${n} sparade resultat har synkats!`);
     }).catch(() => {});

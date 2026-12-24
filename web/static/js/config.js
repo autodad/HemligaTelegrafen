@@ -1,9 +1,13 @@
 // config.js – hämtar den delade morse-konfigurationen från servern.
 let cached = null;
 
+// I gästläget finns inget konto: guest.js svarar i stället för servern.
+export const guest = document.body.dataset.guest || '';
+const guestAPI = async (url, body) => (await import('./guest.js')).api(url, body);
+
 export async function loadConfig() {
   if (cached) return cached;
-  const res = await fetch('/api/config');
+  const res = await fetch(guest || '/api/config');
   if (!res.ok) throw new Error('Kunde inte hämta konfigurationen');
   cached = await res.json();
   return cached;
@@ -58,6 +62,7 @@ const nätverkFel = () => {
 };
 
 export async function postJSON(url, body) {
+  if (guest) return guestAPI(url, body);
   let res;
   try {
     res = await fetch(url, {
@@ -75,6 +80,7 @@ export async function postJSON(url, body) {
 }
 
 export function getJSON(url) {
+  if (guest) return guestAPI(url);
   return fetch(url)
     .catch(() => { throw nätverkFel(); })
     .then(res => {

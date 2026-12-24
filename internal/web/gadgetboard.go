@@ -81,6 +81,7 @@ type gadgetView struct {
 	Name   string
 	Cls    string
 	Tip    string
+	Badge  string
 	Earned bool
 }
 
@@ -94,6 +95,7 @@ func (s *Server) gadgetBoard(earned map[string]bool) []gadgetView {
 			Img:    "/static/img/gadget-" + sl.Key + ".png",
 			Name:   sl.Name,
 			Cls:    sl.Cls,
+			Badge:  sl.Badge,
 			Earned: earned[sl.Badge],
 		}
 		if g.Earned {
@@ -117,7 +119,7 @@ func (s *Server) earnedExtras(slots []gadgetSlot, earned map[string]bool) []gadg
 		if earned[sl.Badge] {
 			out = append(out, gadgetView{
 				Img: "/static/img/peg-" + sl.Key + ".webp", Name: sl.Name, Cls: sl.Full,
-				Tip: "Tjänat! " + badgeTip[sl.Badge], Earned: true,
+				Tip: "Tjänat! " + badgeTip[sl.Badge], Badge: sl.Badge, Earned: true,
 			})
 		}
 	}

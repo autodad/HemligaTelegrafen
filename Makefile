@@ -1,7 +1,7 @@
 CSS := web/static/css/app.css
 TW := npx -y tailwindcss@3.4.17
 
-.PHONY: css build run seed test vet check clean
+.PHONY: css build run seed test vet check clean gast
 
 css:
 	$(TW) -c web/tailwind/tailwind.config.js -i web/tailwind/input.css -o $(CSS) --minify
@@ -24,5 +24,10 @@ vet:
 
 check: vet test
 
+# Gästläget som fristående webbsida i dist/gast (se scripts/publicera-gast.sh).
+gast: css
+	rm -rf dist/gast
+	go run ./cmd/gast -base "$(BASE)" -out dist/gast
+
 clean:
-	rm -rf bin
+	rm -rf bin dist

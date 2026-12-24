@@ -16,17 +16,21 @@ func (r Rank) StarText() string { return strings.Repeat("★", r.Stars) }
 // rankStep är en grad som nås efter ett antal klarade uppdrag (Skicka och
 // Lyssna var för sig) i sin svårighetsgrad.
 type rankStep struct {
-	Missions  int
-	Key, Name string
+	Missions int    `json:"missions"`
+	Key      string `json:"key"`
+	Name     string `json:"name"`
+}
+
+// rankTrack är graderna i en svårighetsgrad.
+type rankTrack struct {
+	Difficulty string     `json:"difficulty"`
+	Steps      []rankStep `json:"steps"`
 }
 
 // rankTracks har de svårare spåren sist. Högsta graden kräver nivå 1–7 (14
 // uppdrag); nivå 8 kom till senare och ska inte ta graden från någon. I det svåraste byts %s mot
 // avatarens yrke: agent, detektiv, spökjägare eller spion.
-var rankTracks = []struct {
-	Difficulty string
-	Steps      []rankStep
-}{
+var rankTracks = []rankTrack{
 	{"nyborjare", []rankStep{
 		{1, "recruit", "Rekryt"},
 		{4, "scout", "Spanare"},
@@ -102,8 +106,9 @@ var Badges = []Badge{
 // Milestone ger ett märke när en nivå klarats Count gånger. Skicka och
 // Lyssna räknas tillsammans, men varje svårighetsgrad för sig.
 type Milestone struct {
-	Level, Count int
-	Badge        string
+	Level int    `json:"level"`
+	Count int    `json:"count"`
+	Badge string `json:"badge"`
 }
 
 var Milestones = []Milestone{

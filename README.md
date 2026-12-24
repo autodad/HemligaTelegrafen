@@ -4,6 +4,13 @@ Ett morsekod-spel och en asynkron "hemlig radio"-chatt för barn (ca 8 år),
 med retro-känsla av militärradio och hemliga agenter. Helt självhostat:
 **ingen registrering, inga personuppgifter, inga externa anrop.**
 
+**[▶ Spela direkt i webbläsaren](https://autodad.github.io/HemligaTelegrafen/)** –
+träna morse som gäst, utan konto och utan egen server. Stjärnor och märken sparas
+bara i din webbläsare, och efter första besöket fungerar spelet även offline.
+
+Vill ni också skicka hemliga telegram till varandra behövs
+[en egen server](#kör-en-egen-server).
+
 ## Så ser det ut
 
 <table>
@@ -121,6 +128,21 @@ webbläsaren och **synkas automatiskt** när radiorummet är uppkopplat igen.
 Radio, inkorg och telegram kräver uppkoppling — sidorna visar det tydligt
 offline, och meddelanden skickas inte. Adminsidorna cachas aldrig av
 tjänstearbetaren.
+
+### Gästläget
+
+På inloggningssidan finns *Fortsätt som gäst* (`/gast/`): träningen, prylarna och
+medaljerna utan konto. Allt sparas i webbläsaren, inget på servern. Radio och
+telegram kräver ett konto.
+
+Gästläget kan också läggas ut som en vanlig webbsida, helt utan server:
+
+```sh
+make gast BASE=/HemligaTelegrafen   # skriver sidan till dist/gast
+sh scripts/publicera-gast.sh        # lägger ut den på GitHub Pages
+```
+
+Kör publiceringen igen när spelet har ändrats, annars ligger den gamla versionen kvar.
 
 ## Agentcentralen (/admin) och telegraf-tillsyn (/mod)
 

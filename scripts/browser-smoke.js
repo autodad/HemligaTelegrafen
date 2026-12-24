@@ -378,6 +378,75 @@ function ok(name, cond, extra) {
     && getComputedStyle(document.querySelector('.hint, h1')).userSelect === 'none');
   ok('iPhone: trycken markerar ingen text', guarded);
 
+  // --- Offline-läget: träna utan server, resultatet synkas efteråt ---
+  await B.goto(BASE + '/trana');
+  await B.evaluate(() => navigator.serviceWorker.ready);
+  await B.reload(); // nu hämtas sidan genom tjänstearbetaren och sparas
+  await B.waitForTimeout(1500);
+  await ctxB.setOffline(true);
+  await B.reload();
+  await B.click('[data-level-id="1"] [data-start-mission="listen"]');
+  ok('offline: ett uppdrag startar', await B.locator('[data-play]').isVisible());
+  const refused = await B.evaluate(async () => {
+    const { postJSON } = await import('/static/js/config.js');
+    const result = { levelId: 1, mode: 'listen', firstTry: 5, total: 5 };
+    const err = await postJSON('/api/training/complete', result).catch(e => e);
+    if (err.network) window.__htQueue.queue(result);
+    return err.network === true && window.__htQueue.count() === 1;
+  });
+  ok('offline: resultatet köas', refused);
+  await ctxB.setOffline(false);
+  await B.goto(BASE + '/trana');
+  await B.waitForFunction(() => window.__htQueue && window.__htQueue.count() === 0, null, { timeout: 8000 }).catch(() => {});
+  await B.reload();
+  const synced = await B.textContent('[data-level-id="1"] [data-level-stars-listen]');
+  ok('offline: resultatet synkas när servern är tillbaka', synced === '★★★', synced);
+
+  // --- Gästläget räknar grad och märken precis som servern ---
+  const guestCtx = await browser.newContext();
+  const G = await guestCtx.newPage();
+  await G.goto(BASE + '/gast/');
+  await G.waitForSelector('body[data-ready]');
+  await B.goto(BASE + '/hem');
+  const runs = [];
+  for (const difficulty of ['aspirant', 'nyborjare', 'agent']) {
+    runs.push(['/api/settings/difficulty', { difficulty }]);
+    for (let levelId = 1; levelId <= 8; levelId++) {
+      const total = levelId === 7 ? 3 : 5;
+      for (let i = 0; i < 11; i++) {
+        const firstTry = Math.min(total, 1 + (i * 3 + levelId) % 5);
+        runs.push(['/api/training/complete', { levelId, mode: i % 2 ? 'listen' : 'send', firstTry, total }]);
+      }
+    }
+  }
+  // Samma utgångsläge: uppdraget som synkades ovan.
+  runs.unshift(['/api/settings/difficulty', { difficulty: 'aspirant' }]);
+  await G.evaluate(async () => {
+    const { postJSON } = await import('/static/js/config.js');
+    await postJSON('/api/settings/difficulty', { difficulty: 'aspirant' });
+    await postJSON('/api/training/complete', { levelId: 1, mode: 'listen', firstTry: 5, total: 5 });
+  });
+  const play = (page) => page.evaluate(async (runs) => {
+    const { postJSON } = await import('/static/js/config.js');
+    await postJSON('/api/settings/avatar', { avatar: 'dino_detektiv' });
+    const out = [];
+    for (const [url, body] of runs) {
+      const r = await postJSON(url, body);
+      if (!r.progress) continue;
+      const p = r.progress;
+      // Första kontakten ges för telegram på servern, men för träning hos gästen.
+      const own = (k) => k !== 'first_contact';
+      out.push(JSON.stringify([r.stars, p.rank.key, p.rank.name, p.rank.stars, p.rankUp, p.completedLevels,
+        p.levels.map(l => [l.id, l.sendStars, l.listenStars, l.unlocked]),
+        (p.badges || []).filter(own).sort(), p.newBadges.map(b => b.key).filter(own).sort()]));
+    }
+    return out;
+  }, runs);
+  const [onServer, asGuest] = [await play(B), await play(G)];
+  const differs = onServer.findIndex((s, i) => s !== asGuest[i]);
+  ok('gästläget räknar som servern', onServer.length === 264 && differs === -1,
+    differs === -1 ? String(onServer.length) : `${onServer[differs]} != ${asGuest[differs]}`);
+
   const exitCode = results.some(r => r.startsWith('FAIL') || r.startsWith('PAGEERROR')) ? 1 : 0;
   // Säkerhetsnät: browser.close() kan i sällsynda fall hänga – tvinga exit.
   setTimeout(() => process.exit(exitCode), 4000).unref();

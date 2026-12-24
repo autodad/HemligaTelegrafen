@@ -114,6 +114,12 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request, session *ses
 	for _, b := range badges {
 		earned[b] = true
 	}
+	s.homeData(&page, levels, earned)
+	s.render(w, http.StatusOK, "home", page)
+}
+
+// homeData fyller i det som Hem visar.
+func (s *Server) homeData(page *Page, levels []levelView, earned map[string]bool) {
 	type badgeView struct {
 		morse.Badge
 		Earned bool
@@ -159,7 +165,6 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request, session *ses
 	page.Data["Missions"] = missions
 	page.Data["MissionsDone"] = done
 	page.Data["Badges"] = badgesView
-	s.render(w, http.StatusOK, "home", page)
 }
 
 func (s *Server) handleTraining(w http.ResponseWriter, r *http.Request, session *sess) {
@@ -173,6 +178,12 @@ func (s *Server) handleTraining(w http.ResponseWriter, r *http.Request, session 
 		http.Error(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
+	s.trainingData(&page, levels)
+	s.render(w, http.StatusOK, "training", page)
+}
+
+// trainingData fyller i det som träningssidan visar.
+func (s *Server) trainingData(page *Page, levels []levelView) {
 	page.Data["Levels"] = levels
 	// Tecken som bara vissa nivåer använder ligger dolda i kodboken tills
 	// en sådan nivå spelas (training.js).
@@ -187,7 +198,6 @@ func (s *Server) handleTraining(w http.ResponseWriter, r *http.Request, session 
 		}
 	}
 	page.Data["ExtraAlphabet"] = extra
-	s.render(w, http.StatusOK, "training", page)
 }
 
 func (s *Server) handleRadio(w http.ResponseWriter, r *http.Request, session *sess) {

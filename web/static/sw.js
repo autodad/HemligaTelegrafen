@@ -25,6 +25,10 @@ const PRECACHE = [
   '/static/js/alphabet.js',
   '/static/js/logokey.js',
   '/static/js/magnifier.js',
+  '/static/js/guest.js',
+  '/gast/',
+  '/gast/trana/',
+  '/gast/config.json',
   '/static/img/bakgrund.jpeg',
   '/static/img/nyckel.png',
   '/static/img/favicon.png',
@@ -56,6 +60,7 @@ const PRECACHE = [
   '/static/img/nav_radio.png',
   '/static/img/nav_inkorg.png',
   '/static/img/nav_sound.png',
+  '/static/img/nav_sound_off.png',
   '/static/img/nav_logout.png',
 ];
 
@@ -79,7 +84,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname === '/sw.js') return; // låt arbetaren själv uppdateras
-  if (url.pathname.startsWith('/admin')) return; // cachar inte adminsidor
+  // Vuxensidorna sparas aldrig på enheten.
+  if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/mod')) return;
   if (e.request.method !== 'GET') {
     // Online: vanligt POST vidare till servern. Offline: tydligt 503-fel
     // (appen kör sitt eget kö-läge för träningens resultat).
