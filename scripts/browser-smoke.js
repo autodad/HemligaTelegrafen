@@ -324,6 +324,31 @@ function ok(name, cond, extra) {
   const fits = await P.evaluate(() => document.documentElement.scrollHeight <= innerHeight);
   ok('iPhone: uppdraget ryms utan rullning', fits);
 
+  // --- Förstoringsglaset över avataren, även när man byter avatar ---
+  await P.goto(BASE + '/hem');
+  const centerOf = async (sel) => {
+    const b = await P.locator(sel).first().boundingBox();
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const heroMid = await centerOf('[data-avatar-hero]');
+  await P.locator('[data-lens-rest]').tap();
+  const lensMid = await centerOf('.lens');
+  await P.mouse.move(lensMid.x, lensMid.y);
+  await P.mouse.down();
+  await P.mouse.move(heroMid.x, heroMid.y, { steps: 5 });
+  await P.mouse.up();
+  const lensLabel = await P.textContent('.lens-label');
+  ok('förstoringsglaset ligger kvar på avataren',
+    await P.locator('.lens').isVisible() && lensLabel.includes('Det här är du'), lensLabel);
+  const zoomed = await centerOf('.lens-hero');
+  ok('avataren är mitt i glaset', Math.hypot(zoomed.x - heroMid.x, zoomed.y - heroMid.y) < 3, JSON.stringify(zoomed));
+  await P.evaluate(() => document.querySelector('[data-avatar="dino_agent"]').click());
+  const bigAvatar = await P.waitForFunction(() => {
+    const img = document.querySelector('.lens-hero img');
+    return img && img.src.endsWith('/avatar/stor/dino_agent.webp') && img.naturalWidth === 800;
+  }, null, { timeout: 5000 }).then(() => true, () => false);
+  ok('ny avatar visas skarp i glaset', bigAvatar);
+
   await P.goto(BASE + '/radio');
   await P.evaluate(() => {
     window.touchStopped = [];

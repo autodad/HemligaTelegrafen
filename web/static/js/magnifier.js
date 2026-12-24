@@ -1,12 +1,14 @@
 // magnifier.js – förstoringsglaset på Hem. Dra det från platsen under tavlan:
-// glaset visar en förstorad kopia av tavlan och berättar vad man tittar på.
-// Släpps det på tavlan ligger det kvar, släpps det utanför åker det tillbaka.
+// glaset visar en förstorad kopia av tavlan och agentens avatar och berättar vad
+// man tittar på. Släpps det på tavlan eller avataren ligger det kvar, släpps det
+// utanför åker det tillbaka.
 const ZOOM = 2.6;
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 export function initMagnifier(audio) {
   const rest = document.querySelector('[data-lens-rest]');
   const board = document.querySelector('[data-board]');
+  const hero = document.querySelector('[data-avatar-hero]');
   if (!rest || !board) return;
 
   const lens = document.createElement('div');
@@ -23,16 +25,36 @@ export function initMagnifier(audio) {
 
   const gadgets = [...board.querySelectorAll('[data-gadget]')];
   let copy = null;     // den förstorade tavlan i glaset
+  let heroCopy = null; // den förstorade avataren, ovanpå tavlan
   let x = 0, y = 0;    // glasets mitt, i sidans koordinater
   let size = 0;        // glasets diameter
   let grab = null;     // { dx, dy } från fingret till glasets mitt
-  let current = null;  // prylen under glaset
+  let current = null;  // prylen eller avataren under glaset
 
   const out = () => !lens.classList.contains('hidden');
-  const boardRect = () => {
-    const r = board.getBoundingClientRect();
+  const pageRect = (el) => {
+    const r = el.getBoundingClientRect();
     return { left: r.left + scrollX, top: r.top + scrollY, width: r.width, height: r.height };
   };
+  const boardRect = () => pageRect(board);
+  const isOver = (el) => {
+    const r = pageRect(el);
+    return x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height;
+  };
+
+  // Avataren kopieras på nytt när man byter den. Den lilla bilden visas tills
+  // den stora, som är skarp i glaset, har laddats.
+  function copyHero() {
+    const el = hero?.firstElementChild?.cloneNode(true);
+    if (!el) return;
+    el.classList.remove('avatar-pop');
+    if (el.tagName === 'IMG') {
+      const big = new Image();
+      big.onload = () => { el.src = big.src; };
+      big.src = el.src.replace(/avatar\/(\w+)\.png$/, 'avatar/stor/$1.webp');
+    }
+    heroCopy.replaceChildren(el);
+  }
 
   function draw() {
     const b = boardRect();
@@ -40,18 +62,24 @@ export function initMagnifier(audio) {
     copy.style.width = `${b.width * ZOOM}px`;
     const r = glass.clientWidth / 2;
     copy.style.transform = `translate(${r - (x - b.left) * ZOOM}px, ${r - (y - b.top) * ZOOM}px)`;
+    if (heroCopy) {
+      const h = pageRect(hero);
+      heroCopy.style.transform = `translate(${r - (x - h.left) * ZOOM}px, ${r - (y - h.top) * ZOOM}px) scale(${ZOOM})`;
+    }
     describe();
   }
 
   function describe() {
-    const hit = gadgets.find((g) => {
-      const r = g.getBoundingClientRect();
-      return x - scrollX >= r.left && x - scrollX <= r.right && y - scrollY >= r.top && y - scrollY <= r.bottom;
-    }) || null;
+    const hit = hero && isOver(hero) ? hero : gadgets.find(isOver) || null;
     if (hit === current) return;
     current = hit;
     label.classList.toggle('hidden', !hit);
     if (!hit) return;
+    if (hit === hero) {
+      label.textContent = `Det här är du, ${hero.dataset.avatarHero}!`;
+      audio.tick();
+      return;
+    }
     const earned = hit.dataset.gadget === '1';
     label.textContent = `${earned ? hit.alt : 'Hemlig pryl'}. ${hit.title}`;
     if (earned) audio.tick();
@@ -64,6 +92,13 @@ export function initMagnifier(audio) {
       copy.removeAttribute('data-board');
       copy.className = 'lens-copy';
       glass.append(copy);
+      if (hero) {
+        heroCopy = document.createElement('span');
+        heroCopy.className = 'lens-hero';
+        glass.append(heroCopy);
+        copyHero();
+        new MutationObserver(copyHero).observe(hero, { childList: true });
+      }
     }
     lens.classList.remove('hidden');
     rest.classList.add('is-out');
@@ -84,10 +119,7 @@ export function initMagnifier(audio) {
     grab = null;
   }
 
-  function overBoard() {
-    const b = boardRect();
-    return x > b.left && x < b.left + b.width && y > b.top && y < b.top + b.height;
-  }
+  const overTarget = () => isOver(board) || (hero !== null && isOver(hero));
 
   // Utan att dra (ett tryck eller tangentbordet) läggs glaset på första prylen.
   function placeOnBoard() {
@@ -115,7 +147,7 @@ export function initMagnifier(audio) {
   const drop = () => {
     if (!grab) return;
     grab = null;
-    if (!overBoard()) putBack();
+    if (!overTarget()) putBack();
   };
   rest.addEventListener('pointerup', () => {
     if (!start) return;
@@ -158,7 +190,8 @@ export function initMagnifier(audio) {
     e.preventDefault();
     const b = boardRect();
     x = clamp(x + step[0], b.left, b.left + b.width);
-    y = clamp(y + step[1], b.top, b.top + b.height);
+    const h = hero ? pageRect(hero) : b;
+    y = clamp(y + step[1], b.top, Math.max(b.top + b.height, h.top + h.height));
     draw();
   });
   window.addEventListener('resize', () => { if (out()) putBack(); });

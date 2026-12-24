@@ -20,10 +20,10 @@
     <div class="relative -mt-9 flex flex-col items-center gap-2 sm:-mt-14">
       <!-- Förstoringsglaset ligger under tavlan tills man plockar upp det -->
       <button type="button" class="lens-rest" data-lens-rest aria-pressed="false"
-              aria-label="Förstoringsglas: dra det över tavlan för att se prylarna på nära håll">
+              aria-label="Förstoringsglas: dra det över tavlan eller din avatar för att titta på nära håll">
         <img src="/static/img/forstoringsglas.webp" alt="" draggable="false">
       </button>
-      <span data-avatar-hero>{{avatarHTML .User.Avatar .User.DisplayName "msg-avatar avatar-hero"}}</span>
+      <span data-avatar-hero="{{.User.DisplayName}}">{{avatarHTML .User.Avatar .User.DisplayName "msg-avatar avatar-hero"}}</span>
       <div class="flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-2">
         <h1 class="min-w-0 text-2xl font-bold text-brass-300">
           <button type="button" class="name-toggle" data-avatar-toggle

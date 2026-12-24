@@ -477,6 +477,7 @@
     box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.6);
   }
   .lens-copy { @apply absolute left-0 top-0 max-w-none; aspect-ratio: 16 / 9; transform-origin: 0 0; }
+  .lens-hero { @apply absolute left-0 top-0 block; transform-origin: 0 0; }
   .lens-label {
     @apply pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-lg border border-brass-500/60 bg-olive-900 px-4 py-2 text-center text-sm text-brass-200 shadow-glowAmber;
   }

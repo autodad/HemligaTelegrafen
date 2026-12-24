@@ -43,7 +43,7 @@ Agenterna på bilderna är påhittade.
 - **En i taget** – i Lyssna och i telegrammen kan en bokstav spelas och
   besvaras innan nästa kommer.
 - **Lek på startsidan** – logotypen är en morsenyckel (ton och röd stjärna), och
-  med förstoringsglaset under tavlan kan man titta på sina prylar på nära håll.
+  med förstoringsglaset under tavlan kan man titta på sina prylar och sin avatar på nära håll.
 - **Hemlig radio** – sänd telegram till en annan agent. Mottagaren får
   blinkande "Nytt Telegram"-lampa, kan spela upp i tre hastigheter med
   ljud, lampa och träd, gissa innehållet (minispel) och sedan visa
@@ -197,7 +197,8 @@ magick images/nyckel.png -resize 512x512 -strip -define png:compression-level=9 
 magick images/bakgrund.jpeg -resize 1080x -strip -quality 82 web/static/img/bakgrund.jpeg
 ```
 
-Tavlan, prylarna, inloggningsskylten, logotypen och förstoringsglaset görs ur
+Tavlan, prylarna, inloggningsskylten, logotypen, förstoringsglaset och de stora
+avatarerna (`avatar/stor/`, visas i förstoringsglaset) görs ur
 originalen i `images/`. Behåll storlek och placering när du ändrar i dem:
 
 ```sh
