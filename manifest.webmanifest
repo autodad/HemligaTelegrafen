@@ -1,0 +1,44 @@
+{
+  "background_color": "#14110d",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "description": "Morsekod-spel för unga agenter.",
+  "dir": "ltr",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/HemligaTelegrafen/static/img/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/HemligaTelegrafen/static/img/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "192x192",
+      "src": "/HemligaTelegrafen/static/img/icon-maskable-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/HemligaTelegrafen/static/img/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "/HemligaTelegrafen/",
+  "lang": "sv",
+  "name": "Hemliga Telegrafen",
+  "orientation": "portrait",
+  "scope": "/HemligaTelegrafen/",
+  "short_name": "Telegrafen",
+  "start_url": "/HemligaTelegrafen/",
+  "theme_color": "#191e14"
+}

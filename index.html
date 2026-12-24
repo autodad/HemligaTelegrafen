@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hem · Hemliga Telegrafen</title>
+
+<link rel="icon" href="/HemligaTelegrafen/static/img/favicon.png" type="image/png">
+
+<link rel="manifest" href="/HemligaTelegrafen/manifest.webmanifest">
+<meta name="theme-color" content="#191e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Telegrafen">
+<link rel="apple-touch-icon" href="/HemligaTelegrafen/static/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/HemligaTelegrafen/static/css/app.css">
+</head>
+<body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="home" data-difficulty="nyborjare" data-guest="/HemligaTelegrafen/config.json">
+
+<header class="sticky top-0 z-40 border-b border-brass-700/40 bg-olive-900/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-2 px-3 py-2 sm:justify-between">
+    <a href="/HemligaTelegrafen/" class="navimg" aria-label="Hemliga Telegrafen – till startsidan">
+      <img src="/HemligaTelegrafen/static/img/logo_banner.png" alt="Hemliga Telegrafen" class="h-10 sm:h-11">
+    </a>
+    <nav class="flex flex-wrap items-center justify-center gap-1.5" aria-label="Huvudmeny">
+      <a href="/HemligaTelegrafen/" class="navimg" aria-label="Hem" title="Hem">
+        <img src="/HemligaTelegrafen/static/img/nav_home.png" alt="" class="navimg-circle">
+      </a>
+      <a href="/HemligaTelegrafen/trana/" data-train-link class="navimg" aria-label="Träna" title="Träna">
+        <img src="/HemligaTelegrafen/static/img/nav_trana.png" alt="" class="navimg-plaque">
+      </a>
+      
+      <button id="btn-mute" class="navimg" type="button" aria-pressed="false" aria-label="Stäng av ljudet" title="Ljud på/av">
+        <img data-nav-sound-img src="/HemligaTelegrafen/static/img/nav_sound.png" alt="" class="navimg-circle">
+      </button>
+      
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
+
+<div class="mx-auto w-full max-w-4xl space-y-4">
+  <section>
+    
+    <div class="relative -mx-4 -mt-4 aspect-[1112/526] overflow-hidden lg:mx-0">
+      <div class="absolute left-[-3.96%] top-[-14.26%] aspect-[16/9] w-[107.92%]" data-board>
+        <img src="/HemligaTelegrafen/static/img/agent-board-empty.webp" alt="" draggable="false"
+             class="pointer-events-none absolute inset-0 h-full w-full select-none object-contain">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-lupp.png" alt="Förstoringsglas" title="Låst – Första kontakten: Klara ett skicka-uppdrag." data-gadget="0" data-badge="first_contact" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[9.6%] top-[21.96%] w-[9.19%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-kikare.png" alt="Kikare" title="Låst – Hemlig lyssnare: Klara ett lyssna-uppdrag." data-gadget="0" data-badge="listener" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[18.72%] top-[21.56%] w-[13.54%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-ficklampa.png" alt="Ficklampa" title="Låst – Stjärnskott: Få tre stjärnor på ett uppdrag." data-gadget="0" data-badge="star_shooter" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[9.33%] top-[53.11%] w-[7.96%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-handbojor.png" alt="Handbojor" title="Låst – Signalstyrka: Klara nivå 1 – Signalen." data-gadget="0" data-badge="level1" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[16.22%] top-[52.45%] w-[9.12%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-anteckningsbok.png" alt="Anteckningsbok" title="Låst – Dubbelmorse: Klara nivå 2 – Fyra tecken." data-gadget="0" data-badge="level2" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[22.69%] top-[53.90%] w-[10.08%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-morsenyckel.png" alt="Morsenyckel" title="Låst – Ordknäckare: Klara nivå 3 – Kodknäckaren." data-gadget="0" data-badge="level3" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[69.53%] top-[24.60%] w-[8.26%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-horlurar.png" alt="Hörlurar" title="Låst – Mästeragent: Klara nivå 4 – Mästeragenten." data-gadget="0" data-badge="level4" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[77.72%] top-[21.63%] w-[12.95%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-losskagg.png" alt="Lösskägg" title="Låst – Telegraflegend: Klara alla nivåer i båda lägena." data-gadget="0" data-badge="master_agent" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[69.87%] top-[51.98%] w-[10.38%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-kompass.png" alt="Kompass" title="Låst – Mästeragenten ×5: Klara nivå 4 fem gånger." data-gadget="0" data-badge="lvl4_m5" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[81.88%] top-[55.49%] w-[10.01%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-lupp.webp" alt="Förstoringsglas" title="Tjänat! Första kontakten: Klara ett skicka-uppdrag." data-gadget="1" data-badge="first_contact" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[9.41%] top-[21.83%] w-[8.71%] ">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-kikare.webp" alt="Kikare" title="Tjänat! Hemlig lyssnare: Klara ett lyssna-uppdrag." data-gadget="1" data-badge="listener" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[18.34%] top-[22.16%] w-[14.55%] ">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-ficklampa.webp" alt="Ficklampa" title="Tjänat! Stjärnskott: Få tre stjärnor på ett uppdrag." data-gadget="1" data-badge="star_shooter" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[9.56%] top-[54.50%] w-[5.25%] ">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-handbojor.webp" alt="Handbojor" title="Tjänat! Signalstyrka: Klara nivå 1 – Signalen." data-gadget="1" data-badge="level1" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[15.74%] top-[51.06%] w-[5.92%] ">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-anteckningsbok.webp" alt="Anteckningsbok" title="Tjänat! Dubbelmorse: Klara nivå 2 – Fyra tecken." data-gadget="1" data-badge="level2" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[22.43%] top-[54.76%] w-[9.49%] ">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-morsenyckel.webp" alt="Morsenyckel" title="Tjänat! Ordknäckare: Klara nivå 3 – Kodknäckaren." data-gadget="1" data-badge="level3" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[68.97%] top-[23.68%] w-[7.81%] ">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-horlurar.webp" alt="Hörlurar" title="Tjänat! Mästeragent: Klara nivå 4 – Mästeragenten." data-gadget="1" data-badge="level4" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[77.38%] top-[22.16%] w-[13.88%] ">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-losskagg.webp" alt="Lösskägg" title="Tjänat! Telegraflegend: Klara alla nivåer i båda lägena." data-gadget="1" data-badge="master_agent" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[69.49%] top-[51.06%] w-[11.01%] ">
+        
+        <img src="/HemligaTelegrafen/static/img/gadget-kompass.webp" alt="Kompass" title="Tjänat! Mästeragenten ×5: Klara nivå 4 fem gånger." data-gadget="1" data-badge="lvl4_m5" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[81.40%] top-[57.41%] w-[9.67%] ">
+        
+        <img src="/HemligaTelegrafen/static/img/peg-peruk2.webp" alt="Brun peruk" title="Tjänat! Signalspanaren ×5: Klara nivå 5 fem gånger." data-gadget="1" data-badge="lvl5_m5" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[12.5%] top-[35.8%] w-[8.58%] ">
+        
+        <img src="/HemligaTelegrafen/static/img/peg-forkladnad.webp" alt="Förklädnad" title="Tjänat! Meningsmästare: Klara nivå 7 – Korta meningar." data-gadget="1" data-badge="level7" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[75.8%] top-[51.43%] w-[8.87%] ">
+        
+        <img src="/HemligaTelegrafen/static/img/peg-peruk1.webp" alt="Vit peruk" title="Tjänat! Siffermästare: Klara nivå 8 – Siffror och ÅÄÖ." data-gadget="1" data-badge="level8" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[19.26%] top-[55.34%] w-[6.69%] ">
+        
+        <button type="button" class="logo-key left-[34%] top-[22%] h-[56%] w-[32%]" data-logo-key
+                aria-label="Logotypen är en morsenyckel. Håll in för att höra tonen."><span class="logo-star left-[43.5%] top-[1%] w-[13%]" aria-hidden="true"></span></button>
+      </div>
+    </div>
+
+    
+    <div class="relative -mt-9 flex flex-col items-center gap-2 sm:-mt-14">
+      
+      <div class="pointer-events-none absolute inset-y-0 -inset-x-4 lg:inset-x-0" data-wall>
+        
+        <img src="/HemligaTelegrafen/static/img/peg-map.webp" alt="Hemlig karta" title="Tjänat! Signalspanare: Klara nivå 5 – Signalspanaren." data-gadget="1" data-badge="level5" draggable="false"
+             class="absolute h-auto max-w-none select-none left-0.5 top-10 w-24 sm:left-20 sm:top-16 sm:w-28 lg:left-28 lg:w-32">
+        
+        <img src="/HemligaTelegrafen/static/img/peg-efterlyst.webp" alt="Efterlyst mästertjuv" title="Tjänat! Alfabetsmästare: Klara nivå 6 – Hela alfabetet." data-gadget="1" data-badge="level6" draggable="false"
+             class="absolute h-auto max-w-none select-none right-0.5 top-10 w-[4.25rem] sm:right-4 sm:top-16 sm:w-28 lg:right-10 lg:w-36">
+        
+        <img src="/HemligaTelegrafen/static/img/peg-medal1.webp" alt="Nybörjarmedaljen" title="Tjänat! Nybörjarmedaljen: Klara alla uppdrag som nybörjare." data-gadget="1" data-badge="medal_nyborjare" draggable="false"
+             class="absolute h-auto max-w-none select-none left-[calc(50%-6rem)] top-6 w-7 sm:left-[calc(50%-8rem)] sm:top-9 sm:w-10 lg:left-[calc(50%-9rem)] lg:w-12">
+        
+        <img src="/HemligaTelegrafen/static/img/peg-medal2.webp" alt="Aspirantmedaljen" title="Tjänat! Aspirantmedaljen: Klara alla uppdrag som aspirant." data-gadget="1" data-badge="medal_aspirant" draggable="false"
+             class="absolute h-auto max-w-none select-none left-[calc(50%&#43;4.2rem)] top-6 w-7 sm:left-[calc(50%&#43;5.5rem)] sm:top-9 sm:w-10 lg:w-12">
+        
+        <img src="/HemligaTelegrafen/static/img/peg-medal3.webp" alt="Proffsmedaljen" title="Tjänat! Proffsmedaljen: Klara alla uppdrag i den svåraste svårighetsgraden." data-gadget="1" data-badge="medal_agent" draggable="false"
+             class="absolute h-auto max-w-none select-none left-[calc(50%&#43;6rem)] top-6 w-7 sm:left-[calc(50%&#43;8.2rem)] sm:top-9 sm:w-10 lg:left-[calc(50%&#43;9rem)] lg:w-12">
+        
+      </div>
+      
+      <button type="button" class="lens-rest" data-lens-rest aria-pressed="false"
+              aria-label="Förstoringsglas: dra det över tavlan, väggen eller din avatar för att titta på nära håll">
+        <img src="/HemligaTelegrafen/static/img/forstoringsglas.webp" alt="" draggable="false">
+      </button>
+      <span data-avatar-hero="Gäst"><span class="msg-avatar avatar-hero avatar-fallback" aria-hidden="true">G</span></span>
+      <div class="relative flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-2">
+        <h1 class="min-w-0 text-2xl font-bold text-brass-300">
+          <button type="button" class="name-toggle" data-avatar-toggle
+                  aria-expanded="false" aria-controls="avatar-panel"
+                  title="Tryck för att byta din avatar">
+            Gäst
+            <svg data-avatar-chevron width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </h1>
+        <button type="button" class="diff-btn diff-tone-nyborjare" data-diff-open
+                aria-label="Svårighetsgrad: Nybörjare. Tryck för att byta.">Nybörjare</button>
+      </div>
+      <div class="rank-chip" title="Din grad" data-rank>
+        
+        <span>Nybörjare</span>
+        
+      </div>
+    </div>
+  </section>
+
+  
+  <a class="quicklink diff-tone-nyborjare" href="/HemligaTelegrafen/trana/" data-train-link data-missions>
+    <span class="flex items-baseline justify-between gap-2">
+      <span class="quicklink-title">Klarade uppdrag</span>
+      <span class="text-sm text-stone-300" data-missions-done>0 av 16</span>
+    </span>
+    <span class="mission-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </a>
+
+  
+  <a class="quicklink text-center" href="/HemligaTelegrafen/trana/" data-train-link>
+    <span class="quicklink-title">Träna</span>
+    <span class="quicklink-sub">Nyckel- &amp; lyssningsuppdrag</span>
+  </a>
+  
+
+  
+
+  <section class="panel p-5 hidden" id="avatar-panel" data-avatar-panel>
+    <div class="flex items-start gap-2">
+      <h2 class="panel-title mb-0">Din avatar</h2>
+      <button type="button" class="btn-icon ml-auto" data-avatar-close aria-label="Stäng avatarväljaren">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-4">
+      <span data-avatar-preview><span class="msg-avatar avatar-big avatar-fallback" aria-hidden="true">G</span></span>
+      <p class="min-w-0 flex-1 text-sm text-stone-300">Välj din agent-avatar! </p>
+    </div>
+    <div class="avatar-grid mt-4" data-avatar-picker>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="dino_agent"
+              aria-pressed="false"
+              aria-label="Välj avatar dino_agent">
+        <img src="/HemligaTelegrafen/static/img/avatar/dino_agent.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="dino_detektiv"
+              aria-pressed="false"
+              aria-label="Välj avatar dino_detektiv">
+        <img src="/HemligaTelegrafen/static/img/avatar/dino_detektiv.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="dino_ghost"
+              aria-pressed="false"
+              aria-label="Välj avatar dino_ghost">
+        <img src="/HemligaTelegrafen/static/img/avatar/dino_ghost.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="dino_spion"
+              aria-pressed="false"
+              aria-label="Välj avatar dino_spion">
+        <img src="/HemligaTelegrafen/static/img/avatar/dino_spion.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="flicka_agent"
+              aria-pressed="false"
+              aria-label="Välj avatar flicka_agent">
+        <img src="/HemligaTelegrafen/static/img/avatar/flicka_agent.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="flicka_detektiv"
+              aria-pressed="false"
+              aria-label="Välj avatar flicka_detektiv">
+        <img src="/HemligaTelegrafen/static/img/avatar/flicka_detektiv.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="flicka_ghost"
+              aria-pressed="false"
+              aria-label="Välj avatar flicka_ghost">
+        <img src="/HemligaTelegrafen/static/img/avatar/flicka_ghost.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="flicka_spion"
+              aria-pressed="false"
+              aria-label="Välj avatar flicka_spion">
+        <img src="/HemligaTelegrafen/static/img/avatar/flicka_spion.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="pojke_agent"
+              aria-pressed="false"
+              aria-label="Välj avatar pojke_agent">
+        <img src="/HemligaTelegrafen/static/img/avatar/pojke_agent.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="pojke_detektiv"
+              aria-pressed="false"
+              aria-label="Välj avatar pojke_detektiv">
+        <img src="/HemligaTelegrafen/static/img/avatar/pojke_detektiv.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="pojke_ghost"
+              aria-pressed="false"
+              aria-label="Välj avatar pojke_ghost">
+        <img src="/HemligaTelegrafen/static/img/avatar/pojke_ghost.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="pojke_spion"
+              aria-pressed="false"
+              aria-label="Välj avatar pojke_spion">
+        <img src="/HemligaTelegrafen/static/img/avatar/pojke_spion.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="redpanda_agent"
+              aria-pressed="false"
+              aria-label="Välj avatar redpanda_agent">
+        <img src="/HemligaTelegrafen/static/img/avatar/redpanda_agent.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="redpanda_detektiv"
+              aria-pressed="false"
+              aria-label="Välj avatar redpanda_detektiv">
+        <img src="/HemligaTelegrafen/static/img/avatar/redpanda_detektiv.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="redpanda_ghost"
+              aria-pressed="false"
+              aria-label="Välj avatar redpanda_ghost">
+        <img src="/HemligaTelegrafen/static/img/avatar/redpanda_ghost.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="redpanda_spion"
+              aria-pressed="false"
+              aria-label="Välj avatar redpanda_spion">
+        <img src="/HemligaTelegrafen/static/img/avatar/redpanda_spion.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="grynet_agent"
+              aria-pressed="false"
+              aria-label="Välj avatar grynet_agent">
+        <img src="/HemligaTelegrafen/static/img/avatar/grynet_agent.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="grynet_detektiv"
+              aria-pressed="false"
+              aria-label="Välj avatar grynet_detektiv">
+        <img src="/HemligaTelegrafen/static/img/avatar/grynet_detektiv.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="grynet_ghost"
+              aria-pressed="false"
+              aria-label="Välj avatar grynet_ghost">
+        <img src="/HemligaTelegrafen/static/img/avatar/grynet_ghost.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="grynet_spion"
+              aria-pressed="false"
+              aria-label="Välj avatar grynet_spion">
+        <img src="/HemligaTelegrafen/static/img/avatar/grynet_spion.png" alt="" loading="lazy">
+      </button>
+      
+    </div>
+    <p class="hint mt-2">Tryck på en avatar för att välja den. Valen sparas för din agent.</p>
+  </section>
+
+  <div class="panel p-5">
+    <h2 class="panel-title">Dina märken</h2>
+    <div class="grid gap-2 sm:grid-cols-2">
+      
+      <div class="badge-card" data-badge-card="first_contact">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Första kontakten</span>
+          <span class="badge-desc">Klara ett skicka-uppdrag.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="listener">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Hemlig lyssnare</span>
+          <span class="badge-desc">Klara ett lyssna-uppdrag.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="star_shooter">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Stjärnskott</span>
+          <span class="badge-desc">Få tre stjärnor på ett uppdrag.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level1">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Signalstyrka</span>
+          <span class="badge-desc">Klara nivå 1 – Signalen.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level2">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Dubbelmorse</span>
+          <span class="badge-desc">Klara nivå 2 – Fyra tecken.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level3">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Ordknäckare</span>
+          <span class="badge-desc">Klara nivå 3 – Kodknäckaren.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level4">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Mästeragent</span>
+          <span class="badge-desc">Klara nivå 4 – Mästeragenten.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level5">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Signalspanare</span>
+          <span class="badge-desc">Klara nivå 5 – Signalspanaren.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level6">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Alfabetsmästare</span>
+          <span class="badge-desc">Klara nivå 6 – Hela alfabetet.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level7">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Meningsmästare</span>
+          <span class="badge-desc">Klara nivå 7 – Korta meningar.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level8">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Siffermästare</span>
+          <span class="badge-desc">Klara nivå 8 – Siffror och ÅÄÖ.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="master_agent">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Telegraflegend</span>
+          <span class="badge-desc">Klara alla nivåer i båda lägena.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="medal_nyborjare">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Nybörjarmedaljen</span>
+          <span class="badge-desc">Klara alla uppdrag som nybörjare.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="medal_aspirant">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Aspirantmedaljen</span>
+          <span class="badge-desc">Klara alla uppdrag som aspirant.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="medal_agent">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Proffsmedaljen</span>
+          <span class="badge-desc">Klara alla uppdrag i den svåraste svårighetsgraden.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="lvl4_m5">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Mästeragenten ×5</span>
+          <span class="badge-desc">Klara nivå 4 fem gånger.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="lvl5_m5">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Signalspanaren ×5</span>
+          <span class="badge-desc">Klara nivå 5 fem gånger.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="lvl6_m5">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Hela alfabetet ×5</span>
+          <span class="badge-desc">Klara nivå 6 fem gånger.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="lvl6_m10">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Hela alfabetet ×10</span>
+          <span class="badge-desc">Klara nivå 6 tio gånger.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="lvl7_m10">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Korta meningar ×10</span>
+          <span class="badge-desc">Klara nivå 7 tio gånger.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="lvl7_m50">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Korta meningar ×50</span>
+          <span class="badge-desc">Klara nivå 7 femtio gånger.</span>
+        </span>
+      </div>
+      
+    </div>
+  </div>
+
+  <section class="panel p-3">
+    <h2 class="panel-title">Så funkar morse</h2>
+    <p class="text-sm text-stone-300">En <span class="phos">prick ·</span> är en kort ton och ett <span class="phos">streck –</span> är en lång. Bokstäverna byggs av prickar och streck – öppna <strong>Fusk-lappen</strong> på Träna-sidan för att se kodboken och avkodningsträdet.</p>
+  </section>
+
+  
+  <section class="panel p-3 text-sm text-stone-300">
+    <h2 class="panel-title">Du spelar som gäst</h2>
+    <p>Stjärnor och märken sparas bara i den här webbläsaren. Lägg gärna till spelet på hemskärmen innan du börjar, så ligger de säkrare. Spelet fungerar sedan utan internet.</p>
+    <p class="mt-2">För vuxna: med en egen server kan agenterna också skicka hemliga telegram till varandra. <a class="text-brass-300 underline" href="https://github.com/autodad/HemligaTelegrafen" rel="noopener">Läs mer på GitHub</a>.</p>
+    <button type="button" class="btn btn-small mt-3" data-guest-reset data-confirm="Vill du ta bort alla stjärnor och märken och börja om från början?">Börja om från början</button>
+  </section>
+  
+
+  <dialog class="dialog-panel" data-diff-dialog aria-label="Välj svårighetsgrad">
+    <div class="mb-2 flex items-center justify-between gap-2">
+      <h2 class="panel-title mb-0">Svårighetsgrad</h2>
+      <form method="dialog"><button class="btn-icon" aria-label="Stäng">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button></form>
+    </div>
+    <div class="grid gap-2">
+      
+      <button type="button" class="diff-card diff-tone-nyborjare diff-active"
+              data-set-difficulty="nyborjare" aria-pressed="true">
+        <span class="diff-name">Nybörjare</span>
+        <span class="diff-desc">Fusk-lappen är alltid framme, med ordet du ska nyckla eller lyssna på.</span>
+      </button>
+      
+      <button type="button" class="diff-card diff-tone-aspirant"
+              data-set-difficulty="aspirant" aria-pressed="false">
+        <span class="diff-name">Aspirant</span>
+        <span class="diff-desc">Fusk-lappen öppnar och stänger du själv.</span>
+      </button>
+      
+      <button type="button" class="diff-card diff-tone-agent"
+              data-set-difficulty="agent" aria-pressed="false">
+        <span class="diff-name">Agent</span>
+        <span class="diff-desc">Ingen fusk-lapp – för riktiga proffs.</span>
+      </button>
+      
+    </div>
+    <p class="hint">Stjärnor och klarade uppdrag räknas för varje svårighetsgrad för sig.</p>
+  </dialog>
+</div>
+
+</main>
+<canvas id="fx-canvas" class="fx-layer" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/HemligaTelegrafen/static/js/app.js"></script>
+</body>
+</html>

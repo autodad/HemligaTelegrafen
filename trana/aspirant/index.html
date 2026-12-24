@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Träna · Hemliga Telegrafen</title>
+
+<link rel="icon" href="/HemligaTelegrafen/static/img/favicon.png" type="image/png">
+
+<link rel="manifest" href="/HemligaTelegrafen/manifest.webmanifest">
+<meta name="theme-color" content="#191e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Telegrafen">
+<link rel="apple-touch-icon" href="/HemligaTelegrafen/static/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/HemligaTelegrafen/static/css/app.css">
+</head>
+<body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="training" data-difficulty="aspirant" data-guest="/HemligaTelegrafen/config.json">
+
+<header class="sticky top-0 z-40 border-b border-brass-700/40 bg-olive-900/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-2 px-3 py-2 sm:justify-between">
+    <a href="/HemligaTelegrafen/" class="navimg" aria-label="Hemliga Telegrafen – till startsidan">
+      <img src="/HemligaTelegrafen/static/img/logo_banner.png" alt="Hemliga Telegrafen" class="h-10 sm:h-11">
+    </a>
+    <nav class="flex flex-wrap items-center justify-center gap-1.5" aria-label="Huvudmeny">
+      <a href="/HemligaTelegrafen/" class="navimg" aria-label="Hem" title="Hem">
+        <img src="/HemligaTelegrafen/static/img/nav_home.png" alt="" class="navimg-circle">
+      </a>
+      <a href="/HemligaTelegrafen/trana/aspirant/" data-train-link class="navimg" aria-label="Träna" title="Träna">
+        <img src="/HemligaTelegrafen/static/img/nav_trana.png" alt="" class="navimg-plaque">
+      </a>
+      
+      <button id="btn-mute" class="navimg" type="button" aria-pressed="false" aria-label="Stäng av ljudet" title="Ljud på/av">
+        <img data-nav-sound-img src="/HemligaTelegrafen/static/img/nav_sound.png" alt="" class="navimg-circle">
+      </button>
+      
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
+
+<div class="mx-auto flex min-h-[calc(100dvh-8rem)] w-full max-w-xl flex-col sm:min-h-[calc(100dvh-4.5rem)]" data-training>
+  
+  <div class="flex items-center gap-2 pb-1">
+    <button type="button" class="btn-icon hidden shrink-0" data-mission-back aria-label="Tillbaka till uppdragslistan">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <div class="min-w-0 flex-1">
+      <h1 class="truncate text-base font-bold text-brass-300" data-mission-title>Träningsuppdrag</h1>
+      <div class="mt-1 hidden items-center gap-1.5" data-prompt-dots aria-label="Uppdragsframsteg"></div>
+    </div>
+    
+    <button type="button" class="btn-icon shrink-0" data-drawer-toggle aria-expanded="false" aria-controls="fusk-drawer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+      Fusk-lapp
+    </button>
+    
+  </div>
+
+  
+  
+
+  
+  <div data-level-list class="space-y-2.5">
+    <p class="text-sm text-stone-400">I <strong>Skicka</strong> nycklar du bokstäverna med nyckeln. I <strong>Lyssna</strong> hör du koden och väljer bokstaven du hörde.</p>
+    
+    <article class="panel level-card p-3" data-level-card data-level-id="1" data-locked="0">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">1</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">Signalen</h2>
+          <p class="text-xs text-stone-400">Lär dig de två kortaste signalerna: en prick och ett streck.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Sänd <span class="stars stars-diff-aspirant" data-level-stars-send>☆☆☆</span></span>
+            <span>Lyssna <span class="stars stars-diff-aspirant" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked hidden" data-level-locked-chip>Låst</span>
+          <button type="button" class="btn btn-small" data-start-mission="send">Skicka</button>
+          <button type="button" class="btn btn-small btn-brass" data-start-mission="listen">Lyssna</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">Nya tecken:</span>
+          <span class="new-letter">E</span><span class="new-letter">T</span>
+        </p>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="2" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">2</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">Fyra tecken</h2>
+          <p class="text-xs text-stone-400">Två nya signaler. Nu kan du bygga korta ord.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Sänd <span class="stars stars-diff-aspirant" data-level-stars-send>☆☆☆</span></span>
+            <span>Lyssna <span class="stars stars-diff-aspirant" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Låst</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Skicka</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Lyssna</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">Nya tecken:</span>
+          <span class="new-letter">I</span><span class="new-letter">M</span>
+        </p>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="3" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">3</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">Kodknäckaren</h2>
+          <p class="text-xs text-stone-400">Fler signaler och riktiga svenska ord.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Sänd <span class="stars stars-diff-aspirant" data-level-stars-send>☆☆☆</span></span>
+            <span>Lyssna <span class="stars stars-diff-aspirant" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Låst</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Skicka</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Lyssna</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">Nya tecken:</span>
+          <span class="new-letter">A</span><span class="new-letter">N</span><span class="new-letter">S</span><span class="new-letter">O</span><span class="new-letter">L</span>
+        </p>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="4" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">4</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">Mästeragenten</h2>
+          <p class="text-xs text-stone-400">Fyra nya signaler, längre ord och lite snabbare tempo.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Sänd <span class="stars stars-diff-aspirant" data-level-stars-send>☆☆☆</span></span>
+            <span>Lyssna <span class="stars stars-diff-aspirant" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Låst</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Skicka</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Lyssna</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">Nya tecken:</span>
+          <span class="new-letter">R</span><span class="new-letter">K</span><span class="new-letter">D</span><span class="new-letter">U</span>
+        </p>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="5" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">5</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">Signalspanaren</h2>
+          <p class="text-xs text-stone-400">Sju nya signaler – och massor av nya ord.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Sänd <span class="stars stars-diff-aspirant" data-level-stars-send>☆☆☆</span></span>
+            <span>Lyssna <span class="stars stars-diff-aspirant" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Låst</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Skicka</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Lyssna</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">Nya tecken:</span>
+          <span class="new-letter">B</span><span class="new-letter">F</span><span class="new-letter">G</span><span class="new-letter">H</span><span class="new-letter">J</span><span class="new-letter">P</span><span class="new-letter">V</span>
+        </p>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="6" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">6</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">Hela alfabetet</h2>
+          <p class="text-xs text-stone-400">De sista, kluriga bokstäverna – nu kan du sända vilka ord som helst.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Sänd <span class="stars stars-diff-aspirant" data-level-stars-send>☆☆☆</span></span>
+            <span>Lyssna <span class="stars stars-diff-aspirant" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Låst</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Skicka</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Lyssna</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">Nya tecken:</span>
+          <span class="new-letter">C</span><span class="new-letter">Q</span><span class="new-letter">W</span><span class="new-letter">X</span><span class="new-letter">Y</span><span class="new-letter">Z</span>
+        </p>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="7" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">7</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">Korta meningar</h2>
+          <p class="text-xs text-stone-400">Sänd och avkoda hela hemliga meddelanden.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Sänd <span class="stars stars-diff-aspirant" data-level-stars-send>☆☆☆</span></span>
+            <span>Lyssna <span class="stars stars-diff-aspirant" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Låst</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Skicka</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Lyssna</button>
+        </div>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="8" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">8</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">Siffror och ÅÄÖ</h2>
+          <p class="text-xs text-stone-400">De sista tecknen – nu kan du sända tal och hemliga koder.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Sänd <span class="stars stars-diff-aspirant" data-level-stars-send>☆☆☆</span></span>
+            <span>Lyssna <span class="stars stars-diff-aspirant" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Låst</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Skicka</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Lyssna</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">Nya tecken:</span>
+          <span class="new-letter">Å</span><span class="new-letter">Ä</span><span class="new-letter">Ö</span><span class="new-letter">1</span><span class="new-letter">2</span><span class="new-letter">3</span><span class="new-letter">4</span><span class="new-letter">5</span><span class="new-letter">6</span><span class="new-letter">7</span><span class="new-letter">8</span><span class="new-letter">9</span><span class="new-letter">0</span>
+        </p>
+        
+      </div>
+    </article>
+    
+  </div>
+
+    <section data-mission class="hidden flex flex-1 flex-col">
+    
+    <div data-task-area class="rounded-2xl border border-phosphor-dim/40 bg-black/45 px-4 py-2 text-center">
+      <p class="text-xs uppercase tracking-widest text-stone-500" data-mission-sub></p>
+      <p class="mt-2 text-xs uppercase tracking-widest text-stone-500" data-target-label></p>
+      <p class="phos-box mt-1 text-3xl" data-target-word></p>
+      <div class="mt-2 flex flex-wrap justify-center gap-2" data-slots aria-live="polite"></div>
+    </div>
+
+    
+    <div data-input-strip class="mt-2">
+      <div data-send-strip class="hidden items-center justify-center gap-2">
+        <div class="phos-buffer flex-1" data-keyer-buffer aria-label="Din senaste signal"></div>
+        <button type="button" class="strip-btn" data-undo-answer aria-label="Ta bort senaste symbol">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>
+        </button>
+        <button type="button" class="strip-btn" data-clear-answer aria-label="Rensa signalen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div data-listen-strip class="hidden items-center justify-center gap-2">
+        <div class="flex min-h-[2.75rem] flex-1 flex-wrap items-center justify-center gap-2 rounded-xl border border-olive-700/60 bg-black/40 px-2 py-1" data-answer-slots aria-live="polite"></div>
+        <button type="button" class="strip-btn" data-undo-answer aria-label="Ta bort senaste bokstaven">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>
+        </button>
+        <button type="button" class="strip-btn" data-clear-answer aria-label="Rensa svaret">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <p class="mt-2 min-h-[1.5rem] text-center text-sm font-semibold text-phosphor" data-feedback aria-live="polite"></p>
+
+    
+    <div data-controls class="mt-auto pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
+      <div data-send-tools class="hidden">
+        <div data-keyer class="flex w-full flex-col items-center gap-1.5">
+          <p class="phos-box text-center text-2xl" data-keyer-word></p>
+          <div class="h-9 w-full max-w-[16rem] rounded-lg border border-olive-700/60 bg-black/40 px-1">
+            <canvas data-meter class="h-full w-full"></canvas>
+          </div>
+          
+<button id="keyer-button" type="button" data-keyer-button-el class="keyer-hit"
+        aria-label="Telegrafnyckel – håll nere för att sända">
+  <img class="keyer-img" src="/HemligaTelegrafen/static/img/nyckel.png" alt="" draggable="false">
+  <svg class="keyer-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="ring-track" cx="60" cy="60" r="54"></circle>
+    <circle class="ring-progress" data-keyer-ring cx="60" cy="60" r="54"></circle>
+  </svg>
+  <span class="keyer-led" data-keyer-led></span>
+</button>
+
+          <p class="hint">Kort tryck = prick · Långt tryck = streck –</p>
+        </div>
+      </div>
+      <div data-listen-tools class="hidden">
+        <div class="mb-1 flex w-full items-center gap-2">
+          <button type="button" class="listen-btn" data-play>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            Lyssna på koden
+          </button>
+          <button type="button" class="step-btn" data-step aria-pressed="false" title="Spela och svara på en bokstav i taget">En i taget</button>
+          <div class="h-12 min-w-0 flex-1 rounded-lg border border-olive-700/60 bg-black/40 px-1">
+            <canvas data-meter class="h-full w-full"></canvas>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3" data-listen-choices-row></div>
+      </div>
+    </div>
+
+      <div data-summary class="mt-4 hidden rounded-xl border border-brass-600/50 bg-olive-800/60 p-4 text-center">
+        <h3 class="text-lg font-bold text-brass-300" data-summary-title></h3>
+        <p class="mt-2 text-3xl tracking-widest text-phosphor" data-summary-stars></p>
+        <p class="mt-2 text-sm text-stone-300" data-summary-note></p>
+        <p class="mt-2 whitespace-pre-line text-sm text-phosphor" data-summary-badges></p>
+        <div class="mt-3 flex flex-wrap justify-center gap-2">
+          <button type="button" class="btn" data-summary-again="same">Nytt uppdrag</button>
+          <button type="button" class="btn btn-brass" data-summary-back="1">Till uppgiftslistan</button>
+        </div>
+      </div>
+    </section>
+</div>
+
+
+
+<aside data-drawer data-difficulty="aspirant" aria-label="Fusk-lappen"
+       class="drawer-sheet">
+  
+  <div class="flex items-center justify-between px-1.5">
+    <h2 class="panel-title mb-0">Fusk-lappen</h2>
+    <button type="button" class="btn-icon" data-drawer-close aria-label="Stäng fusk-lappen">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  
+  
+<section class="panel p-3" data-tree-panel aria-label="Avkodningsträdet">
+  <div class="tree-scroll" data-tree>
+    <p class="hint">Trädet tänds när kod spelas upp: prick = vänster, streck = höger.</p>
+  </div>
+</section>
+
+  
+<section class="panel p-3" data-alphabet>
+  <div class="alpha-grid" data-alpha-grid>
+    
+    <button type="button" class="alpha-card" data-char="A" data-code=".-"
+            title="A = .-">
+      <span class="alpha-char">A</span>
+      <span class="alpha-code">.-</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="B" data-code="-..."
+            title="B = -...">
+      <span class="alpha-char">B</span>
+      <span class="alpha-code">-...</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="C" data-code="-.-."
+            title="C = -.-.">
+      <span class="alpha-char">C</span>
+      <span class="alpha-code">-.-.</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="D" data-code="-.."
+            title="D = -..">
+      <span class="alpha-char">D</span>
+      <span class="alpha-code">-..</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="E" data-code="."
+            title="E = .">
+      <span class="alpha-char">E</span>
+      <span class="alpha-code">.</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="F" data-code="..-."
+            title="F = ..-.">
+      <span class="alpha-char">F</span>
+      <span class="alpha-code">..-.</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="G" data-code="--."
+            title="G = --.">
+      <span class="alpha-char">G</span>
+      <span class="alpha-code">--.</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="H" data-code="...."
+            title="H = ....">
+      <span class="alpha-char">H</span>
+      <span class="alpha-code">....</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="I" data-code=".."
+            title="I = ..">
+      <span class="alpha-char">I</span>
+      <span class="alpha-code">..</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="J" data-code=".---"
+            title="J = .---">
+      <span class="alpha-char">J</span>
+      <span class="alpha-code">.---</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="K" data-code="-.-"
+            title="K = -.-">
+      <span class="alpha-char">K</span>
+      <span class="alpha-code">-.-</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="L" data-code=".-.."
+            title="L = .-..">
+      <span class="alpha-char">L</span>
+      <span class="alpha-code">.-..</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="M" data-code="--"
+            title="M = --">
+      <span class="alpha-char">M</span>
+      <span class="alpha-code">--</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="N" data-code="-."
+            title="N = -.">
+      <span class="alpha-char">N</span>
+      <span class="alpha-code">-.</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="O" data-code="---"
+            title="O = ---">
+      <span class="alpha-char">O</span>
+      <span class="alpha-code">---</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="P" data-code=".--."
+            title="P = .--.">
+      <span class="alpha-char">P</span>
+      <span class="alpha-code">.--.</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="Q" data-code="--.-"
+            title="Q = --.-">
+      <span class="alpha-char">Q</span>
+      <span class="alpha-code">--.-</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="R" data-code=".-."
+            title="R = .-.">
+      <span class="alpha-char">R</span>
+      <span class="alpha-code">.-.</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="S" data-code="..."
+            title="S = ...">
+      <span class="alpha-char">S</span>
+      <span class="alpha-code">...</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="T" data-code="-"
+            title="T = -">
+      <span class="alpha-char">T</span>
+      <span class="alpha-code">-</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="U" data-code="..-"
+            title="U = ..-">
+      <span class="alpha-char">U</span>
+      <span class="alpha-code">..-</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="V" data-code="...-"
+            title="V = ...-">
+      <span class="alpha-char">V</span>
+      <span class="alpha-code">...-</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="W" data-code=".--"
+            title="W = .--">
+      <span class="alpha-char">W</span>
+      <span class="alpha-code">.--</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="X" data-code="-..-"
+            title="X = -..-">
+      <span class="alpha-char">X</span>
+      <span class="alpha-code">-..-</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="Y" data-code="-.--"
+            title="Y = -.--">
+      <span class="alpha-char">Y</span>
+      <span class="alpha-code">-.--</span>
+    </button>
+    
+    <button type="button" class="alpha-card" data-char="Z" data-code="--.."
+            title="Z = --..">
+      <span class="alpha-char">Z</span>
+      <span class="alpha-code">--..</span>
+    </button>
+    
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="Å" data-code=".--.-"
+            title="Å = .--.-">
+      <span class="alpha-char">Å</span>
+      <span class="alpha-code">.--.-</span>
+    </button>
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="Ä" data-code=".-.-"
+            title="Ä = .-.-">
+      <span class="alpha-char">Ä</span>
+      <span class="alpha-code">.-.-</span>
+    </button>
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="Ö" data-code="---."
+            title="Ö = ---.">
+      <span class="alpha-char">Ö</span>
+      <span class="alpha-code">---.</span>
+    </button>
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="1" data-code=".----"
+            title="1 = .----">
+      <span class="alpha-char">1</span>
+      <span class="alpha-code">.----</span>
+    </button>
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="2" data-code="..---"
+            title="2 = ..---">
+      <span class="alpha-char">2</span>
+      <span class="alpha-code">..---</span>
+    </button>
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="3" data-code="...--"
+            title="3 = ...--">
+      <span class="alpha-char">3</span>
+      <span class="alpha-code">...--</span>
+    </button>
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="4" data-code="....-"
+            title="4 = ....-">
+      <span class="alpha-char">4</span>
+      <span class="alpha-code">....-</span>
+    </button>
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="5" data-code="....."
+            title="5 = .....">
+      <span class="alpha-char">5</span>
+      <span class="alpha-code">.....</span>
+    </button>
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="6" data-code="-...."
+            title="6 = -....">
+      <span class="alpha-char">6</span>
+      <span class="alpha-code">-....</span>
+    </button>
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="7" data-code="--..."
+            title="7 = --...">
+      <span class="alpha-char">7</span>
+      <span class="alpha-code">--...</span>
+    </button>
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="8" data-code="---.."
+            title="8 = ---..">
+      <span class="alpha-char">8</span>
+      <span class="alpha-code">---..</span>
+    </button>
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="9" data-code="----."
+            title="9 = ----.">
+      <span class="alpha-char">9</span>
+      <span class="alpha-code">----.</span>
+    </button>
+    
+    <button type="button" class="alpha-card hidden" data-extra-char data-char="0" data-code="-----"
+            title="0 = -----">
+      <span class="alpha-char">0</span>
+      <span class="alpha-code">-----</span>
+    </button>
+    
+    
+    
+    <div class="alpha-help" data-help-slot>
+      <div class="segmented" data-help-level role="group" aria-label="Hjälp från trädet">
+        <button type="button" class="seg" data-help="full">Hela trädet</button>
+        <button type="button" class="seg" data-help="last">Sista noden</button>
+        <button type="button" class="seg" data-help="off">Proffs</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</aside>
+
+
+
+</main>
+<canvas id="fx-canvas" class="fx-layer" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/HemligaTelegrafen/static/js/app.js"></script>
+</body>
+</html>
