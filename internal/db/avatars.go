@@ -7,6 +7,8 @@ var ValidAvatars = []string{
 	"dino_agent", "dino_detektiv", "dino_ghost", "dino_spion",
 	"flicka_agent", "flicka_detektiv", "flicka_ghost", "flicka_spion",
 	"pojke_agent", "pojke_detektiv", "pojke_ghost", "pojke_spion",
+	"redpanda_agent", "redpanda_detektiv", "redpanda_ghost", "redpanda_spion",
+	"grynet_agent", "grynet_detektiv", "grynet_ghost", "grynet_spion", // Neva Masquerade-katten Grynet
 }
 
 var avatarSet = func() map[string]bool {

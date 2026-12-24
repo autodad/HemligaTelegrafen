@@ -7,7 +7,7 @@
 - login_screen.png       -> inloggningsskylten
 - logo_big.png           -> logotypen
 - magnifier.jpeg         -> förstoringsglaset, blå bakgrund blir genomskinlig
-- avatar_*.png           -> stora avatarer till förstoringsglaset
+- avatar_*.png           -> avatarerna, små och stora (till förstoringsglaset)
 
     python3 scripts/bilder.py      (kräver Pillow, körs i projektmappen)
 """
@@ -66,12 +66,14 @@ glass = glass.resize((480, round(480 * glass.height / glass.width)), Image.LANCZ
 glass.save(OUT + "forstoringsglas.webp", quality=88, method=6)
 print("förstoringsglas", glass.size)
 
-# Avatarerna i stor storlek för förstoringsglaset, beskurna som de små.
+# Avatarerna: 128 px överallt i spelet och 800 px i förstoringsglaset. En ny
+# avatar ska också läggas till i internal/db/avatars.go.
 os.makedirs(OUT + "avatar/stor", exist_ok=True)
 for path in sorted(glob.glob("images/avatar_*.png")):
     key = os.path.basename(path)[len("avatar_"):-len(".png")]
     img = Image.open(path).convert("RGBA")
     img = img.crop(img.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+    img.resize((128, 128), Image.LANCZOS).save(f"{OUT}avatar/{key}.png", optimize=True)
     img = img.resize((800, 800), Image.LANCZOS)
     img.save(f"{OUT}avatar/stor/{key}.webp", quality=84, method=6)
     print("avatar", key, os.path.getsize(f"{OUT}avatar/stor/{key}.webp") // 1024, "kB")

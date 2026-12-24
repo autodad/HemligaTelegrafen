@@ -98,7 +98,8 @@
   @media (prefers-reduced-motion: reduce) {
     .avatar-pop { animation: none; }
   }
-  .avatar-grid { @apply grid grid-cols-4 gap-2 sm:grid-cols-6; }
+  /* Fyra per serie, så att varje serie håller ihop. */
+  .avatar-grid { @apply grid grid-cols-4 gap-2 sm:grid-cols-8; }
   .avatar-card {
     @apply overflow-hidden rounded-xl border border-olive-600/80 bg-olive-900/60 p-1 transition select-none hover:border-brass-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400;
   }
