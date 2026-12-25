@@ -214,6 +214,12 @@ if (page === 'login') {
     } else if (page === 'telegram') {
       const mod = await import('./telegram.js');
       mod.init(cfg, audio);
+    } else if (page === 'secret') {
+      const mod = await import('./secret.js');
+      mod.init(cfg, audio);
+    } else if (page === 'crack') {
+      const mod = await import('./crack.js');
+      await mod.init(cfg, audio);
     }
   } catch (err) {
     console.error(err);
@@ -235,7 +241,7 @@ document.getElementById('main')?.prepend(offlineNote);
 
 function updateOfflineState() {
   const offline = !navigator.onLine;
-  const relevant = ['radio', 'inbox', 'telegram'].includes(page);
+  const relevant = ['radio', 'inbox', 'telegram', 'secret', 'crack'].includes(page);
   offlineNote.classList.toggle('hidden', !(offline && relevant));
   if (page === 'radio') {
     document.querySelector('[data-send]') && (document.querySelector('[data-send]').disabled = offline);

@@ -187,7 +187,7 @@ export function init(cfg, audio) {
       let resp = await postJSON(`/api/messages/${id}/guess`, { text });
       // Ett telegram som radiooperatören tagit bort har en annan text än signalen.
       if (!resp.correct) resp = await postJSON(`/api/messages/${id}/decode`, {});
-      win(resp.text);
+      win(resp);
     } catch (e) {
       feedbackEl.textContent = `${e.message} Tryck på Spela upp för att försöka igen.`;
     } finally {
@@ -201,7 +201,7 @@ export function init(cfg, audio) {
     if (!text) { feedbackEl.textContent = 'Skriv en gissning först!'; return; }
     try {
       const resp = await postJSON(`/api/messages/${id}/guess`, { text });
-      if (resp.correct) { win(resp.text); return; }
+      if (resp.correct) { win(resp); return; }
       audio.blipErr();
       feedbackEl.textContent = 'Inte riktigt! Lyssna en gång till och försök igen.';
     } catch (e) {
@@ -216,20 +216,21 @@ export function init(cfg, audio) {
     try {
       const resp = await postJSON(`/api/messages/${id}/decode`, {});
       stop();
-      reveal(resp.text);
+      reveal(resp.text, resp.secret);
     } catch (e) {
       toast(e.message);
     }
   });
 
-  function win(text) {
+  function win({ text, secret }) {
     stop();
     celebrate(audio);
-    reveal(text);
-    toast('Rätt avkodat! Bra jobbat, agent!');
+    reveal(text, secret);
+    toast(secret ? 'Rätt avkodat! Men … går det att läsa?' : 'Rätt avkodat! Bra jobbat, agent!');
   }
 
-  function reveal(text) {
+  function reveal(text, secret) {
+    $('[data-crack-link]').classList.toggle('hidden', !secret);
     revealed = true;
     $('[data-reveal-box]').classList.remove('hidden');
     $('[data-reveal-text]').textContent = text;
@@ -245,6 +246,6 @@ export function init(cfg, audio) {
     localStorage.setItem('ht.crackle', crackleBox.checked ? '1' : '0');
   });
 
-  if (article.dataset.decoded === '1') reveal(article.dataset.revealed);
+  if (article.dataset.decoded === '1') reveal(article.dataset.revealed, article.dataset.secret === '1');
   else syncMode();
 }
