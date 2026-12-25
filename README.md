@@ -234,8 +234,8 @@ magick images/nyckel.png -resize 512x512 -strip -define png:compression-level=9 
 magick images/bakgrund.jpeg -resize 1080x -strip -quality 82 web/static/img/bakgrund.jpeg
 ```
 
-Tavlan, prylarna, extrasakerna (`peg_*`), inloggningsskylten, logotypen, förstoringsglaset och
-avatarerna (små, och stora i `avatar/stor/` för förstoringsglaset) görs ur
+Tavlan, prylarna, extrasakerna (`peg_*`), inloggningsskylten, logotypen, förstoringsglaset,
+menyns skylt och knappar (`button_*`) och avatarerna (små, och stora i `avatar/stor/` för förstoringsglaset) görs ur
 originalen i `images/`. Behåll storlek och placering när du ändrar i dem:
 
 ```sh

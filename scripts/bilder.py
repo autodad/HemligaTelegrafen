@@ -15,6 +15,8 @@
 - hemlig_knapp.png       -> knappen till hemliga radion, släckt och tänd
 - bakgrund_hemlig.jpeg   -> bakgrunden i hemliga radion och kodknäckaren
 - avatar_*.png           -> avatarerna, små och stora (till förstoringsglaset)
+- Logo_banner.png        -> skylten i menyn
+- button_*.png           -> menyns knappar
 
     python3 scripts/bilder.py      (kräver Pillow, körs i projektmappen)
 """
@@ -84,6 +86,25 @@ for path in sorted(glob.glob("images/avatar_*.png")):
     img = img.resize((800, 800), Image.LANCZOS)
     img.save(f"{OUT}avatar/stor/{key}.webp", quality=84, method=6)
     print("avatar", key, os.path.getsize(f"{OUT}avatar/stor/{key}.webp") // 1024, "kB")
+
+# Menyn: skylten och knapparna. De små runda knapparna (108 av 128 px) får lika
+# stor ram allihop, så att ljudknappen inte hoppar när symbolen byts.
+Image.open("images/Logo_banner.png").convert("RGBA").resize((373, 160), Image.LANCZOS).save(
+    OUT + "logo_banner.png", optimize=True)
+NAV = {
+    "home": ("home", 108, 128), "sound": ("sound", 108, 128),
+    "sound_off": ("sound_off", 108, 128), "logout": ("logout", 108, 128),
+    "trana": ("trana", 160, 160), "radio": ("radio", 160, 160),
+    "inkorg": ("inkorg", 160, 160), "inkorg_messages": ("inkorg_msg", 160, 160),
+}
+for src, (key, size, canvas) in NAV.items():
+    img = Image.open(f"images/button_{src}.png").convert("RGBA")
+    img = img.crop(img.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+    img = img.resize((size, size), Image.LANCZOS)
+    out = Image.new("RGBA", (canvas, canvas))
+    out.paste(img, ((canvas - size) // 2, (canvas - size) // 2))
+    out.save(f"{OUT}nav_{key}.png", optimize=True)
+    print("knapp", key, os.path.getsize(f"{OUT}nav_{key}.png") // 1024, "kB")
 
 
 def cut_out(path, width):
