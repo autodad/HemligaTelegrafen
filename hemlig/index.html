@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Telegrafen">
 <link rel="apple-touch-icon" href="/HemligaTelegrafen/static/img/apple-touch-icon.png">
+<script src="/HemligaTelegrafen/static/js/boot.js"></script>
 <link rel="stylesheet" href="/HemligaTelegrafen/static/css/app.css">
 </head>
 <body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="secret" data-difficulty="nyborjare" data-guest="/HemligaTelegrafen/config.json">
@@ -43,6 +44,11 @@
   </div>
 </header>
 
+<div class="boot-help" role="status">
+  <p class="text-lg font-bold text-brass-300">Signalen är svag …</p>
+  <p class="mt-1 text-sm text-stone-300">Allt kom inte fram. Kolla att du har internet och ladda sidan igen.</p>
+  <button type="button" class="btn btn-brass mt-3 hidden" data-boot-retry>Försök igen</button>
+</div>
 <main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
 
 <div class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-2" data-secret-radio>
