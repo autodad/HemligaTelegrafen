@@ -284,7 +284,10 @@
   .secret-step.is-active { @apply border-red-500 bg-red-900/60 text-red-200; }
   /* QR-koden får sparas med ett långt tryck. */
   .qr-image {
-    -webkit-touch-callout: default; /* håll in för att spara eller kopiera */ @apply w-full max-w-[16rem] rounded-lg; -webkit-touch-callout: default; image-rendering: pixelated; }
+    @apply w-full max-w-[16rem] rounded-lg;
+    -webkit-touch-callout: default;
+    image-rendering: pixelated;
+  }
   .print-telegram { display: none; }
   .cipher-card { @apply flex touch-manipulation flex-col rounded-xl border border-olive-600 bg-olive-850 px-3 py-2 text-left transition hover:border-red-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400; }
   .cipher-card b { @apply text-brass-200; }
@@ -332,6 +335,52 @@
   .fence-post { @apply flex flex-col; }
   .fence-post b, .fence-post span { @apply flex h-7 w-6 items-center justify-center font-mono text-base; border-bottom: 1px solid rgba(212, 164, 80, 0.35); }
   .fence-post b { @apply rounded bg-brass-500/30 text-brass-200; }
+
+  /* Knapparna under verktyget ligger kvar längst ner när ett långt meddelande
+     gör sidan högre än skärmen. */
+  .stick-actions { @apply sticky bottom-0 z-10 -mx-1 rounded-t-xl px-1 py-2; background: rgba(16, 8, 6, 0.92); }
+
+  /* Små skärmar (Android med webbläsarens fält och systemets knappar framme,
+     eller förstorad visning): allt som behövs för att spela ska synas utan
+     att rulla. */
+  @media (max-width: 359px) {
+    body.in-game .alpha-code { @apply whitespace-nowrap text-[8px] tracking-tighter; }
+    body[data-page="secret"] [data-keyer] .btn { @apply px-2; }
+  }
+  @media (max-height: 680px) {
+    body[data-page="home"] .avatar-hero { @apply h-24 w-24; }
+    body[data-page="secret"] [data-view="1"] { @apply gap-2; }
+    body[data-page="secret"] [data-view="1"] .panel { @apply py-2; }
+    body[data-page="secret"] [data-view="1"] .panel-title { @apply mb-1; }
+    body[data-page="secret"] [data-ciphers] { @apply gap-1; }
+    body[data-page="secret"] .cipher-card { @apply py-1; }
+    body[data-page="secret"] .keyer-hit { @apply h-28 w-28; }
+    .cipher-wheel { @apply max-w-[12rem]; }
+    [data-tool] .panel-title { display: none; }
+    /* Meningar (nivå 7) tar två–tre rader i både uppgiften och svaret. */
+    body.in-game .phos-box.target-sentence { @apply mt-0 text-sm leading-tight; }
+    body.in-game .slots-sentence { @apply mt-1 gap-1; }
+    body.in-game .slots-sentence .slot-word > .slot { @apply h-6 w-5 text-sm; }
+    body.in-game [data-mission]:has(.slots-sentence) .keyer-hit { @apply h-24 w-24; }
+  }
+  @media (max-height: 610px) {
+    body[data-page="secret"] [data-view="1"] .panel-title { display: none; }
+    body[data-page="secret"] [data-view="1"] textarea { height: 2.75rem; }
+    body[data-page="secret"] .cipher-card { @apply leading-tight; }
+    body[data-page="secret"] .keyer-hit { @apply h-24 w-24; }
+    body[data-page="secret"] [data-view="3"] > .panel > p { display: none; }
+    body[data-page="secret"] [data-coded] { @apply mt-0 max-h-44; }
+    body.in-game .keyer-hit { @apply h-24 w-24; }
+    body.in-game [data-mission] [data-feedback] { @apply mt-1; }
+    body.in-game [data-mission]:has(.slots-sentence) .keyer-hit { @apply h-20 w-20; }
+    body[data-page="telegram"] .reveal-text { @apply max-h-14 text-lg; }
+    body[data-page="telegram"] [data-letters] { @apply gap-y-1; }
+    body[data-page="telegram"] article > div:has(> * > [data-letters]) { min-height: 4.5rem; }
+    .cipher-wheel { @apply max-w-[10rem]; }
+  }
+  @media (max-height: 610px) and (max-width: 359px) {
+    body.in-game .keyer-hit { @apply h-20 w-20; }
+  }
 
   /* ---- Inmatningsraden ---- */
   /* Offline-raden (radio/inkorg/telegram utan uppkoppling). */

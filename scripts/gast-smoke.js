@@ -124,6 +124,9 @@ function ok(name, cond, extra) {
   await S.goto(BASE);
   await isReady(S);
   await shot(S, 'g0-hem');
+  await S.setViewportSize({ width: 360, height: 560 });
+  ok('låg skärm: Hemligt telegram syns på Hem', await S.evaluate(() => document.querySelector('.quicklink[data-secret-link]').getBoundingClientRect().bottom <= window.innerHeight));
+  await S.setViewportSize({ width: 375, height: 667 });
   await S.click('[data-secret-link]');
   await isReady(S);
   await S.fill('[data-from]', 'örn 7');
@@ -136,6 +139,12 @@ function ok(name, cond, extra) {
   await S.click('.cipher-card[data-cipher="caesar"]');
   await S.click('[data-next]');
   await S.waitForSelector('[data-view="3"]:not(.hidden)');
+  // Android med webbläsarens fält och systemknapparna framme.
+  const low = (sel) => S.evaluate((q) => q.every((s) => { const b = document.querySelector(s).getBoundingClientRect(); return b.height > 0 && b.bottom <= window.innerHeight; }), sel);
+  await S.setViewportSize({ width: 360, height: 560 });
+  ok('låg skärm: nyckeln och Sänd syns utan rullning', await low(['.keyer-hit', '[data-send]']));
+  await shot(S, 'g1b-lag-skarm');
+  await S.setViewportSize({ width: 375, height: 667 });
   await S.evaluate(() => document.activeElement.blur());
   for (const ms of [70, 450, 70]) {
     await S.keyboard.down('Space'); await S.waitForTimeout(ms); await S.keyboard.up('Space'); await S.waitForTimeout(1800);

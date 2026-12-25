@@ -52,15 +52,6 @@
     </div>
   </section>
 
-  <!-- Klarade uppdrag i den valda svårighetsgraden: en bit per uppdrag -->
-  <a class="quicklink diff-tone-{{.Difficulty}}" href="{{.TrainURL}}" data-train-link data-missions>
-    <span class="flex items-baseline justify-between gap-2">
-      <span class="quicklink-title">Klarade uppdrag</span>
-      <span class="text-sm text-stone-300" data-missions-done>{{.Data.MissionsDone}} av {{len .Data.Missions}}</span>
-    </span>
-    <span class="mission-bar" aria-hidden="true">{{range .Data.Missions}}<i{{if .}} class="is-done"{{end}}></i>{{end}}</span>
-  </a>
-
   {{if .Guest}}
   <div class="grid grid-cols-2 gap-2">
     <a class="quicklink text-center" href="{{.TrainURL}}" data-train-link>
@@ -87,8 +78,16 @@
       <span class="quicklink-sub hidden sm:block">{{if gt .Unread 0}}{{.Unread}} nytt telegram!{{else}}Inga nya telegram{{end}}</span>
     </a>
   </div>
-
   {{end}}
+
+  <!-- Klarade uppdrag i den valda svårighetsgraden: en bit per uppdrag -->
+  <a class="quicklink diff-tone-{{.Difficulty}}" href="{{.TrainURL}}" data-train-link data-missions>
+    <span class="flex items-baseline justify-between gap-2">
+      <span class="quicklink-title">Klarade uppdrag</span>
+      <span class="text-sm text-stone-300" data-missions-done>{{.Data.MissionsDone}} av {{len .Data.Missions}}</span>
+    </span>
+    <span class="mission-bar" aria-hidden="true">{{range .Data.Missions}}<i{{if .}} class="is-done"{{end}}></i>{{end}}</span>
+  </a>
 
   {{if .User.IsModerator}}
   <a class="quicklink flex items-center justify-between gap-3" href="/mod">
