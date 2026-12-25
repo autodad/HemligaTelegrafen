@@ -202,9 +202,9 @@ initMagnifier(audio);
 if (page === 'login') {
   // Inget extra.
 } else {
-  const cfg = await loadConfig();
   wireHelpButtons();
   try {
+    const cfg = await loadConfig();
     if (page === 'training') {
       const mod = await import('./training.js');
       mod.init(cfg, audio);
@@ -220,6 +220,8 @@ if (page === 'login') {
     toast('Något gick fel när sidan startade.');
   }
 }
+// Gästens sida visas först nu, när knapparna svarar.
+if (guest) document.body.dataset.ready = '1';
 
 // ---- Offline-läge ----
 // Radio och telegram kräver servern; träna morse funkar offline

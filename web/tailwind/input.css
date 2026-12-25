@@ -76,7 +76,7 @@
   .mission-bar i.is-done { background: var(--tone); }
   .diff-desc { @apply text-xs text-stone-400; }
 
-  /* Gästens sida visas först när framstegen är ifyllda (guest.js). */
+  /* Gästens sida visas först när framstegen är ifyllda och knapparna svarar (app.js). */
   body[data-guest]:not([data-ready]) #main { visibility: hidden; }
 
   /* ---- Avatarer ---- */

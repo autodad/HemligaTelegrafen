@@ -105,6 +105,14 @@ function ok(name, cond, extra) {
   await ready();
   ok('börja om nollställer allt', (await P.textContent('[data-missions-done]')).startsWith('0 av 16'));
 
+  // Långsamt nät: det första trycket får inte gå förlorat.
+  const slow = await browser.newContext({ serviceWorkers: 'block' });
+  await slow.route('**/training.js', async (r) => { await new Promise(f => setTimeout(f, 1500)); await r.continue(); });
+  const L = await slow.newPage();
+  await L.goto(BASE + 'trana/');
+  await L.click('[data-level-id="1"] [data-start-mission="listen"]');
+  ok('långsamt nät: första trycket räknas', await L.waitForSelector('[data-play]', { timeout: 3000 }).then(() => true, () => false));
+
   await browser.close();
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error('CRASH ' + e.message); process.exit(2); });
