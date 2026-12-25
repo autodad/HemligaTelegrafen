@@ -197,10 +197,9 @@ export async function boot() {
   const state = load();
   if (page === 'training' && difficulty !== state.difficulty) {
     location.replace(trainPath(state.difficulty));
-    return;
+    await new Promise(() => {}); // starta inget mer, sidan byts ut
   }
   document.querySelectorAll('[data-train-link]').forEach((a) => a.setAttribute('href', trainPath(state.difficulty)));
   if (page === 'home') showHome(await loadConfig(), state);
-  document.body.dataset.ready = '1';
   navigator.storage?.persist?.().catch(() => {}); // be webbläsaren att inte städa bort framstegen
 }
