@@ -204,6 +204,33 @@ function ok(name, cond, extra) {
   ok('hemliga telegram: alla filer finns', missing.length === 0, missing.join(' '));
   ok('hemliga telegram: inga anrop utanför sidan', outside.length === 0, outside.join(' '));
 
+  // Nätet hackar till medan sidan laddas: den räddar sig själv, eller så går
+  // det att försöka igen utan att tappa telegrammet i länken.
+  for (const file of ['config.js', 'guest.js', 'telegram.js', 'config.json', 'app.css']) {
+    const c = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 360, height: 560 } });
+    let left = 1;
+    await c.route('**/' + file, (r) => (left-- > 0 ? r.abort() : r.continue()));
+    const p = await c.newPage();
+    await p.goto(link).catch(() => {});
+    ok(`hackigt nät: sidan laddar om sig själv (${file})`, await p.waitForFunction(() => document.body?.dataset.ready && document.querySelector('h1').textContent.includes('ÖRN 7') && !document.querySelector('.boot-help').offsetHeight, null, { timeout: 8000 }).then(() => left < 0, () => false));
+    await c.close();
+  }
+  const weak = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 360, height: 560 } });
+  let down = true;
+  await weak.route('**/js/config.js', (r) => (down ? r.abort() : r.continue()));
+  const W = await weak.newPage();
+  await W.goto(link).catch(() => {});
+  ok('dåligt nät: Försök igen visas', await W.waitForSelector('html[data-failed] [data-boot-retry]', { state: 'visible', timeout: 8000 }).then(() => true, () => false));
+  await shot(W, 'g6-svag-signal');
+  down = false;
+  await W.click('[data-boot-retry]');
+  ok('dåligt nät: telegrammet finns kvar efter Försök igen', await W.waitForSelector('body[data-ready]', { timeout: 8000 }).then(async () => (await W.textContent('h1')).includes('ÖRN 7'), () => false));
+  // Kommer inte ens boot.js fram visas rutan ändå, efter tio sekunder.
+  await weak.route('**/js/*.js', (r) => r.abort());
+  await W.goto('about:blank');
+  await W.goto(link).catch(() => {});
+  ok('inga skript alls: rutan visas ändå', await W.waitForSelector('.boot-help', { state: 'visible', timeout: 14000 }).then(() => true, () => false));
+
   // Långsamt nät: det första trycket får inte gå förlorat.
   const slow = await browser.newContext({ serviceWorkers: 'block' });
   await slow.route('**/training.js', async (r) => { await new Promise(f => setTimeout(f, 1500)); await r.continue(); });

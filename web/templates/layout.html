@@ -14,11 +14,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Telegrafen">
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/static/css/app.css">
+{{if .Guest}}<script src="/static/js/boot.js"></script>
+{{end}}<link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="{{index .Data "Page"}}" data-difficulty="{{.Difficulty}}"{{if .Guest}} data-guest="/gast/config.json"{{end}}>
 {{if .User}}{{template "nav" .}}{{end}}
-<main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
+{{if .Guest}}<div class="boot-help" role="status">
+  <p class="text-lg font-bold text-brass-300">Signalen är svag …</p>
+  <p class="mt-1 text-sm text-stone-300">Allt kom inte fram. Kolla att du har internet och ladda sidan igen.</p>
+  <button type="button" class="btn btn-brass mt-3 hidden" data-boot-retry>Försök igen</button>
+</div>
+{{end}}<main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
 {{template "content" .}}
 </main>
 <canvas id="fx-canvas" class="fx-layer" aria-hidden="true"></canvas>

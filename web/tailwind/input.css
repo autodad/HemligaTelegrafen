@@ -78,6 +78,16 @@
 
   /* Gästens sida visas först när framstegen är ifyllda och knapparna svarar (app.js). */
   body[data-guest]:not([data-ready]) #main { visibility: hidden; }
+  /* Kommer sidan inte igång visas den här rutan: direkt när boot.js märker
+     det, annars efter tio sekunder. */
+  .boot-help {
+    @apply absolute inset-x-4 top-24 z-10 mx-auto max-w-md rounded-xl border border-brass-700/60 bg-olive-900 p-4 text-center shadow-lg;
+    visibility: hidden;
+    animation: boot-help 0s 10s forwards;
+  }
+  html[data-failed] .boot-help { visibility: visible; }
+  body[data-ready] .boot-help { display: none; }
+  @keyframes boot-help { to { visibility: visible; } }
 
   /* ---- Avatarer ---- */
   /* Rund mässingsbricka vid agentnamn: vald bild eller förstabokstavs-märke. */

@@ -222,12 +222,16 @@ if (page === 'login') {
       await mod.init(cfg, audio);
     }
   } catch (err) {
+    if (guest) throw err; // boot.js laddar om eller visar "Försök igen"
     console.error(err);
     toast('Något gick fel när sidan startade.');
   }
 }
 // Gästens sida visas först nu, när knapparna svarar.
-if (guest) document.body.dataset.ready = '1';
+if (guest) {
+  document.body.dataset.ready = '1';
+  try { sessionStorage.removeItem('ht.omladdad'); } catch { /* privat läge */ }
+}
 
 // ---- Offline-läge ----
 // Radio och telegram kräver servern; träna morse funkar offline

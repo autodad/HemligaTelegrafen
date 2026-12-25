@@ -14,6 +14,7 @@ const PRECACHE = [
   '/api/config',
   '/static/css/app.css',
   '/static/js/app.js',
+  '/static/js/boot.js',
   '/static/js/config.js',
   '/static/js/fx.js',
   '/static/js/audio.js',
