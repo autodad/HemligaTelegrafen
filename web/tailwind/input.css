@@ -32,7 +32,7 @@
   body.in-game .drawer-sheet { padding-top: calc(0.5rem + var(--safe-top)); }
   /* Snabba tryck på nyckeln ska inte markera text (iOS ser dem som
      dubbeltryck). Fälten måste undantas, annars går de inte att skriva i. */
-  body:is([data-page="home"], [data-page="login"], [data-page="training"], [data-page="radio"], [data-page="telegram"]) {
+  body:is([data-page="home"], [data-page="login"], [data-page="training"], [data-page="radio"], [data-page="telegram"], [data-page="secret"], [data-page="crack"]) {
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
@@ -204,8 +204,8 @@
   body[data-page="telegram"] .msg-avatar { @apply h-8 w-8; }
   body[data-page="inbox"] #main { padding-top: 0.75rem; padding-bottom: 1rem; }
   @media (max-width: 639px) {
-    body[data-page="telegram"] > header { display: none; }
-    body[data-page="telegram"] #main { padding-top: calc(0.5rem + var(--safe-top)); }
+    body:is([data-page="telegram"], [data-page="secret"], [data-page="crack"]) > header { display: none; }
+    body:is([data-page="telegram"], [data-page="secret"], [data-page="crack"]) #main { padding-top: calc(0.5rem + var(--safe-top)); }
   }
   @media (max-width: 389px) {
     body[data-page="telegram"] .seg { @apply px-2; }
@@ -250,6 +250,84 @@
   @media (max-height: 655px) {
     body[data-page="radio"] .keyer-hit { height: 6.25rem; width: 6.25rem; }
   }
+
+  /* ---- Hemliga radion och kodknäckaren ---- */
+  body:is([data-page="secret"], [data-page="crack"]) {
+    @apply flex flex-col;
+    background-image:
+      linear-gradient(rgba(14, 6, 5, 0.35), rgba(10, 5, 5, 0.7) 45%),
+      url('/static/img/bakgrund-hemlig.webp');
+  }
+  body:is([data-page="secret"], [data-page="crack"]) #main { @apply flex flex-1 flex-col; padding-top: 0.75rem; padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  body:is([data-page="secret"], [data-page="crack"]) .panel { @apply border-red-900/70; }
+  body[data-page="secret"] .keyer-hit { @apply h-32 w-32; }
+  @media (max-height: 740px) {
+    body[data-page="secret"] [data-keyer] > div:has(> [data-meter]) { display: none; }
+  }
+  /* Knappen till hemliga radion: släckt, men den glöder till då och då. */
+  .rivet {
+    @apply relative inline-block h-11 w-11 shrink-0 rounded-full bg-contain transition active:scale-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400;
+    background-image: url('/static/img/hemlig-av.webp');
+  }
+  .rivet::after {
+    content: '';
+    @apply absolute inset-0 rounded-full bg-contain opacity-0;
+    background-image: url('/static/img/hemlig-pa.webp');
+    animation: rivet-glow 7s ease-in-out infinite;
+  }
+  .rivet.is-red::after, .rivet:active::after { @apply opacity-100; animation: none; }
+  .crack-link { @apply mt-1 flex items-center gap-2 text-sm italic text-red-300; }
+  .crack-link.hidden { display: none; }
+  .crack-link img { @apply h-9 w-auto; }
+  .chip-secret { @apply border-red-700/60 bg-red-950/60 text-red-300; }
+  .secret-step { @apply flex h-6 w-6 items-center justify-center rounded-full border border-red-900 text-xs text-stone-500; }
+  .secret-step.is-active { @apply border-red-500 bg-red-900/60 text-red-200; }
+  .cipher-card { @apply flex touch-manipulation flex-col rounded-xl border border-olive-600 bg-olive-850 px-3 py-2 text-left transition hover:border-red-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400; }
+  .cipher-card b { @apply text-brass-200; }
+  .cipher-card span { @apply text-xs text-stone-400; }
+  .crack-tabs { @apply grid grid-cols-5 gap-1; }
+  .crack-tab { @apply min-w-0 touch-manipulation rounded-lg border border-olive-600 bg-olive-850 px-0 py-2 text-[11px] sm:text-sm font-semibold text-stone-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400; }
+  .crack-tab.is-active { @apply border-red-500 bg-red-950/70 text-red-200; }
+  .cipher-control { @apply mb-2 flex items-center justify-center gap-2; }
+  .cipher-stage { @apply flex flex-col gap-2; }
+  .cipher-out { @apply min-h-[2rem] break-words font-mono text-xl font-bold tracking-widest text-phosphor; }
+  .cipher-pairs { @apply flex flex-wrap gap-1; }
+  .cipher-pair { @apply flex w-6 flex-col items-center rounded border border-olive-700 bg-black/40 font-mono text-sm leading-5; }
+  .cipher-pair b { @apply text-red-300; }
+  .cipher-keychar { @apply text-xs not-italic text-brass-400; }
+  .cipher-mirror { @apply grid gap-px; grid-template-columns: repeat(15, minmax(0, 1fr)); }
+  .cipher-mirror-col { @apply flex flex-col items-center gap-1 rounded bg-black/40 py-1 font-mono text-sm; }
+  .cipher-mirror-col b:first-child { @apply text-brass-200; }
+  .cipher-mirror-col b:last-child { @apply text-red-300; }
+  .cipher-wheel { @apply mx-auto block w-full max-w-[19rem] cursor-grab select-none; touch-action: none; }
+  @media (max-height: 740px) { .cipher-wheel { @apply max-w-[14rem]; } }
+  .wheel-band { fill: none; }
+  .wheel-plain { stroke: rgba(24, 20, 12, 0.88); }
+  .wheel-code { stroke: rgba(74, 14, 10, 0.92); }
+  .wheel-line { stroke: rgba(230, 191, 122, 0.45); stroke-width: 1; }
+  .wheel-mark { fill: #ff4d3d; }
+  .wheel-plain-text, .wheel-code-text { font: 700 16px ui-monospace, monospace; }
+  .wheel-plain-text { fill: #fff3d6; }
+  .wheel-code-text { fill: #ffc9c2; }
+  .wheel-inner { transition: transform 160ms ease-out; }
+  /* Staven: varje band är ett varv av remsan. Bilden har mässingsbeslag i
+     ändarna, och skuggan över remsan gör den rund. */
+  .rod {
+    --thick: calc(var(--turns) * 2rem);
+    @apply mx-auto flex w-max px-2;
+    padding-block: calc(var(--thick) * 0.08);
+    border-style: solid;
+    border-width: 0 min(var(--thick) * 0.8, 4.25rem) 0 min(var(--thick) * 0.55, 3rem);
+    border-image: url('/static/img/stav.webp') 0 11.5% 0 8% fill stretch;
+    border-image-width: 0 min(var(--thick) * 0.8, 4.25rem) 0 min(var(--thick) * 0.55, 3rem);
+  }
+  .rod-band { box-shadow: inset 0 0.75rem 0.75rem -0.5rem rgba(60, 35, 10, 0.75), inset 0 -0.9rem 0.8rem -0.5rem rgba(50, 28, 8, 0.85); }
+  .rod-band { @apply flex flex-col; background: #ead9ae; border-right: 2px solid #8b7440; }
+  .rod-band span { @apply flex h-8 w-7 items-center justify-center font-mono text-lg font-bold text-olive-950; }
+  .fence { @apply mx-auto flex w-max; }
+  .fence-post { @apply flex flex-col; }
+  .fence-post b, .fence-post span { @apply flex h-7 w-6 items-center justify-center font-mono text-base; border-bottom: 1px solid rgba(212, 164, 80, 0.35); }
+  .fence-post b { @apply rounded bg-brass-500/30 text-brass-200; }
 
   /* ---- Inmatningsraden ---- */
   /* Offline-raden (radio/inkorg/telegram utan uppkoppling). */
@@ -610,6 +688,10 @@
 }
 
 /* ---- Animationer ---- */
+@keyframes rivet-glow {
+  0%, 78%, 100% { opacity: 0; }
+  88% { opacity: 0.75; }
+}
 @keyframes lamp-blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.45; }
@@ -652,6 +734,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tele-tile.is-playing { transform: none; }
+  .wheel-inner { transition: none; }
+  .rivet::after,
   .lamp-on, .alpha-card.is-pulsing, .alpha-card.is-guide,
   .tree-node.is-final, .tree-node.is-flash, .tree-node.is-flash text,
   .shake, .flash-good, .listen-btn.is-playing,

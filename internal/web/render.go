@@ -175,4 +175,4 @@ func avatarHTML(avatar, name string, cls ...string) template.HTML {
 	return template.HTML(fmt.Sprintf(`<span class="%s avatar-fallback" aria-hidden="true">%s</span>`, esc(class), esc(initial(name))))
 }
 
-var funcMap = template.FuncMap{"svTime": svTime, "stars": starsBars, "initial": initial, "avatarHTML": avatarHTML}
+var funcMap = template.FuncMap{"svTime": svTime, "stars": starsBars, "initial": initial, "avatarHTML": avatarHTML, "cipherName": morse.CipherName}

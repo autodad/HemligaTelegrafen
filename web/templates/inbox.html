@@ -17,7 +17,7 @@
         {{avatarHTML .SenderAvatar .Sender}}
         <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           <strong class="truncate text-brass-300">{{.Sender}}</strong>
-          {{if .Decoded}}<span class="chip chip-go">Avkodat</span>{{else if .Read}}<span class="chip chip-locked">Läst, olöst</span>{{else}}<span class="chip chip-new">Nytt telegram!</span>{{end}}
+          {{if and .Decoded .Cipher (not .Solved)}}<span class="chip chip-secret">Går inte att läsa?</span>{{else if .Solved}}<span class="chip chip-go">Koden knäckt</span>{{else if .Decoded}}<span class="chip chip-go">Avkodat</span>{{else if .Read}}<span class="chip chip-locked">Läst, olöst</span>{{else}}<span class="chip chip-new">Nytt telegram!</span>{{end}}
         </span>
         <span class="ml-auto shrink-0 text-xs text-stone-500">{{svTime .CreatedAt}}</span>
       </a>

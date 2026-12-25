@@ -63,7 +63,8 @@
           {{if .Read}}<span class="text-xs text-stone-500">läst</span>{{else}}<span class="lamp lamp-small lamp-on" aria-hidden="true"></span>{{end}}
           <span class="ml-auto text-xs text-stone-500">{{svTime .CreatedAt}}</span>
         </div>
-        <p class="mt-1 whitespace-pre-wrap break-words text-lg font-semibold text-brass-100">{{.BodyText}}</p>
+        <p class="mt-1 whitespace-pre-wrap break-words text-lg font-semibold text-brass-100">{{if .Cipher}}{{.PlainText}}{{else}}{{.BodyText}}{{end}}</p>
+        {{if .Cipher}}<p class="text-xs text-stone-400">Sänt som <span class="font-mono text-red-300">{{.BodyText}}</span> med chiffret {{cipherName .Cipher}}{{with .CipherKey}}, nyckel {{.}}{{end}}</p>{{end}}
         <p class="mt-1 break-words font-mono text-xs tracking-wider text-phosphor/80">{{.Morse}}</p>
         <div class="mt-2 flex flex-wrap items-center gap-2">
           <form method="post" action="/mod/remove">

@@ -29,7 +29,7 @@ type Server struct {
 	adminHash string // bcrypt av HT_ADMIN_PASSWORD (tom = /admin avstängd)
 }
 
-var pageNames = []string{"login", "home", "training", "radio", "inbox", "telegram", "admin", "adminlogin", "offline", "mod"}
+var pageNames = []string{"login", "home", "training", "radio", "inbox", "telegram", "secret", "crack", "admin", "adminlogin", "offline", "mod"}
 
 // New skapar servern och parsar alla templates en gång (embedded FS är
 // oföränderlig, så cachning är säker).
@@ -118,8 +118,11 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /hem", s.pageGuard(s.handleHome))
 	mux.HandleFunc("GET /trana", s.pageGuard(s.handleTraining))
 	mux.HandleFunc("GET /radio", s.pageGuard(s.handleRadio))
+	mux.HandleFunc("GET /radio/hemlig", s.pageGuard(s.handleSecretRadio))
 	mux.HandleFunc("GET /inkorg", s.pageGuard(s.handleInbox))
 	mux.HandleFunc("GET /inkorg/{id}", s.pageGuard(s.handleTelegram))
+
+	mux.HandleFunc("GET /inkorg/{id}/knack", s.pageGuard(s.handleCrack))
 
 	mux.HandleFunc("GET /api/config", s.apiGuard(s.handleGetConfig))
 	mux.HandleFunc("GET /api/progress", s.apiGuard(s.handleGetProgress))
@@ -130,6 +133,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/messages", s.apiGuardCSRF(s.handleSendMessage))
 	mux.HandleFunc("POST /api/messages/{id}/guess", s.apiGuardCSRF(s.handleGuess))
 	mux.HandleFunc("POST /api/messages/{id}/decode", s.apiGuardCSRF(s.handleDecode))
+	mux.HandleFunc("POST /api/messages/{id}/solve", s.apiGuardCSRF(s.handleSolve))
+	mux.HandleFunc("POST /api/messages/{id}/hint", s.apiGuardCSRF(s.handleHint))
 
 	// Vuxen-centralen: låst av HT_ADMIN_PASSWORD (annars 404 på allt /admin).
 	mux.HandleFunc("GET /admin", s.adminGuard(s.handleAdmin))

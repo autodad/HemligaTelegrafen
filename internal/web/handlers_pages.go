@@ -201,7 +201,16 @@ func (s *Server) trainingData(page *Page, levels []levelView) {
 }
 
 func (s *Server) handleRadio(w http.ResponseWriter, r *http.Request, session *sess) {
-	page, err := s.userData("Hemlig radio", "radio", session)
+	s.radioPage(w, "Radio", "radio", session)
+}
+
+// handleSecretRadio är radion bakom den halvhemliga lampan: telegram kodade med chiffer.
+func (s *Server) handleSecretRadio(w http.ResponseWriter, r *http.Request, session *sess) {
+	s.radioPage(w, "Hemlig radio", "secret", session)
+}
+
+func (s *Server) radioPage(w http.ResponseWriter, title, name string, session *sess) {
+	page, err := s.userData(title, name, session)
 	if err != nil {
 		http.Error(w, "internt fel", http.StatusInternalServerError)
 		return
@@ -239,7 +248,7 @@ func (s *Server) handleRadio(w http.ResponseWriter, r *http.Request, session *se
 	page.Alphabet = s.morse.Radio.Letters.Alphabet.Letters
 	page.Data["ExtraAlphabet"] = s.morse.Radio.Full.Alphabet.Letters[len(page.Alphabet):]
 	page.Data["DigitsToggle"] = true
-	s.render(w, http.StatusOK, "radio", page)
+	s.render(w, http.StatusOK, name, page)
 }
 
 func (s *Server) handleInbox(w http.ResponseWriter, r *http.Request, session *sess) {
@@ -279,4 +288,29 @@ func (s *Server) handleTelegram(w http.ResponseWriter, r *http.Request, session 
 	}
 	page.Data["Msg"] = msg
 	s.render(w, http.StatusOK, "telegram", page)
+}
+
+// handleCrack är kodknäckarsidan. Den öppnas först när morsen är avkodad.
+func (s *Server) handleCrack(w http.ResponseWriter, r *http.Request, session *sess) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	msg, err := db.GetMessageForRecipient(s.db, id, session.UserID)
+	if err != nil || msg.Cipher == "" {
+		http.NotFound(w, r)
+		return
+	}
+	if !msg.Decoded {
+		http.Redirect(w, r, "/inkorg/"+strconv.FormatInt(id, 10), http.StatusSeeOther)
+		return
+	}
+	page, err := s.userData("Kodknäckaren", "crack", session)
+	if err != nil {
+		http.Error(w, "internt fel", http.StatusInternalServerError)
+		return
+	}
+	page.Data["Msg"] = msg
+	s.render(w, http.StatusOK, "crack", page)
 }

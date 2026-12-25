@@ -9,6 +9,11 @@
 - magnifier.jpeg         -> förstoringsglaset, blå bakgrund blir genomskinlig
 - peg_*.jpeg             -> extrasakerna på tavlan och väggen, lila bakgrund
   blir genomskinlig
+- chifferskiva.png       -> chifferskivans två delar (vänster halva är yttre
+  ringen, höger halva den vridbara skivan); bokstäverna ritas i ciphertool.js
+- skytalestav_sida.png   -> staven
+- hemlig_knapp.png       -> knappen till hemliga radion, släckt och tänd
+- bakgrund_hemlig.jpeg   -> bakgrunden i hemliga radion och kodknäckaren
 - avatar_*.png           -> avatarerna, små och stora (till förstoringsglaset)
 
     python3 scripts/bilder.py      (kräver Pillow, körs i projektmappen)
@@ -112,3 +117,33 @@ for key, width in PEGS.items():
     img = cut_out(f"images/peg_{key}.jpeg", width)
     img.save(f"{OUT}peg-{key}.webp", quality=86, method=6)
     print("peg", key, img.size, os.path.getsize(f"{OUT}peg-{key}.webp") // 1024, "kB")
+
+# Chifferskivan: de två delarna ligger bredvid varandra i originalet.
+disc = Image.open("images/chifferskiva.png").convert("RGBA")
+half = 1460
+for key, box in {"yttre": (0, 0, half, disc.height), "inre": (half, 0, disc.width, disc.height)}.items():
+    part = disc.crop(box)
+    part = part.crop(part.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+    part = part.resize((560, 560), Image.LANCZOS)
+    part.save(f"{OUT}skiva-{key}.webp", quality=86, method=6)
+    print("chifferskiva", key, os.path.getsize(f"{OUT}skiva-{key}.webp") // 1024, "kB")
+
+# Skytalestaven: beslagen i ändarna behåller sin form och träet emellan töjs
+# med tjockleken (border-image på .rod i input.css).
+rod = Image.open("images/skytalestav_sida.png").convert("RGBA")
+rod = rod.crop(rod.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+rod = rod.resize((1000, round(1000 * rod.height / rod.width)), Image.LANCZOS)
+rod.save(OUT + "stav.webp", quality=86, method=6)
+print("stav", rod.size, os.path.getsize(OUT + "stav.webp") // 1024, "kB")
+
+secret = Image.open("images/bakgrund_hemlig.jpeg").convert("RGB").resize((1080, 1920), Image.LANCZOS)
+secret.save(OUT + "bakgrund-hemlig.webp", quality=78, method=6)
+print("hemlig bakgrund", os.path.getsize(OUT + "bakgrund-hemlig.webp") // 1024, "kB")
+
+# Hemliga knappen: släckt till vänster och tänd till höger i originalet.
+knob = Image.open("images/hemlig_knapp.png").convert("RGBA")
+for key, box in {"av": (0, 0, knob.width // 2, knob.height), "pa": (knob.width // 2, 0, knob.width, knob.height)}.items():
+    part = knob.crop(box)
+    part = part.crop(part.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+    part.resize((160, 160), Image.LANCZOS).save(f"{OUT}hemlig-{key}.webp", quality=88, method=6)
+    print("hemlig knapp", key, os.path.getsize(f"{OUT}hemlig-{key}.webp") // 1024, "kB")

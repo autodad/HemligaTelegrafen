@@ -3,7 +3,7 @@
          data-id="{{.Data.Msg.ID}}"
          data-morse="{{.Data.Msg.Morse}}"
          data-decoded="{{if .Data.Msg.Decoded}}1{{else}}0{{end}}"
-         {{if .Data.Msg.Decoded}}data-revealed="{{.Data.Msg.BodyText}}"{{end}}>
+         {{if .Data.Msg.Decoded}}data-revealed="{{.Data.Msg.BodyText}}"{{if .Data.Msg.Cipher}} data-secret="1"{{end}}{{end}}>
   <!-- Topprad: tillbaka + avsändare -->
   <div class="flex items-center gap-2">
     <a class="btn-icon" href="/inkorg" aria-label="Tillbaka till inkorgen">
@@ -35,6 +35,10 @@
   <div class="hidden rounded-xl border border-brass-500/60 bg-brass-800/20 px-3 py-2" data-reveal-box>
     <h2 class="text-xs font-semibold uppercase tracking-widest text-brass-400">Avkodat telegram</h2>
     <p class="reveal-text max-h-24 overflow-y-auto" data-reveal-text></p>
+    {{if .Data.Msg.Solved}}<p class="reveal-text mt-1" data-solved-text>{{.Data.Msg.PlainText}}</p>{{end}}
+    <a class="crack-link hidden" data-crack-link href="/inkorg/{{.Data.Msg.ID}}/knack">
+      <img src="/static/img/forstoringsglas.webp" alt=""> <span>{{if .Data.Msg.Solved}}Öppna kodknäckaren igen{{else}}Hmm … vad står det egentligen?{{end}}</span>
+    </a>
   </div>
 
   <div class="flex min-h-[1.75rem] items-center gap-2" data-feedback-row>

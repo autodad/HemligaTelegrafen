@@ -129,6 +129,18 @@ Radio, inkorg och telegram kräver uppkoppling — sidorna visar det tydligt
 offline, och meddelanden skickas inte. Adminsidorna cachas aldrig av
 tjänstearbetaren.
 
+### Den hemliga radion
+
+På radion sitter en släckt lampa som glöder till ibland. Bakom den finns den
+hemliga radion, där
+ett meddelande kodas med ett gammalt chiffer innan det nycklas in: Caesar,
+stavrullen (skytale), spegeln (Atbash), staketet eller kodordet (Vigenère).
+Mottagaren avkodar först morsen och öppnar sedan kodknäckaren för att lista ut
+chiffret. Nybörjare får veta vilket chiffer det är, och alla kan be om ledtrådar.
+
+Ordfiltret läser meddelandet innan det kodas, och på `/mod` syns både klartexten
+och den kodade texten.
+
 ### Gästläget
 
 På inloggningssidan finns *Fortsätt som gäst* (`/gast/`): träningen, prylarna och

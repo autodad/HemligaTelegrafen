@@ -2,7 +2,7 @@
 <div class="radio-page mx-auto flex w-full max-w-xl flex-1 flex-col">
   <!-- Topprad (i nybörjarläget behöver kodboken platsen) -->
   <div class="{{if eq .Difficulty "nyborjare"}}sr-only{{else}}flex items-center gap-2 pb-2{{end}}">
-    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-brass-300">Hemlig radio</h1>
+    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-brass-300">Radio</h1>
     {{if eq .Difficulty "aspirant"}}
     <button type="button" class="btn-icon shrink-0" data-drawer-toggle aria-expanded="false" aria-controls="fusk-drawer">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
@@ -29,8 +29,7 @@
       <select data-recipient class="input min-w-0 flex-1" aria-label="Till agent">
         {{range .Data.Recipients}}<option value="{{.Username}}" data-avatar="{{.Avatar}}" data-rank="{{.Rank.Name}}" data-stars="{{.Rank.StarText}}">{{.DisplayName}}</option>{{end}}
       </select>
-      <button type="button" class="btn-icon" data-sent-open>Skickade</button>
-    </div>
+      <button type="button" class="btn-icon" data-sent-open>Skickade</button>    </div>
 
     <div class="flex flex-1 gap-2">
       <div class="flex min-h-[5rem] min-w-0 flex-1 flex-col rounded-xl border border-phosphor-dim/50 bg-black/50 px-3 py-1.5">
@@ -57,7 +56,7 @@
 
   {{if not .Data.NoAgents}}
   <!-- Inmatningsrad + nyckel längst ner (tumvänlig) -->
-  <div data-keyer data-controls class="mt-auto flex flex-col items-center gap-2 pt-2">
+  <div data-keyer data-controls class="relative mt-auto flex flex-col items-center gap-2 pt-2">
     <p class="phos-box text-center text-2xl" data-keyer-word aria-label="Telegrammet hittills"></p>
     <div class="h-9 w-full max-w-[16rem] rounded-lg border border-olive-700/60 bg-black/40 px-1">
       <canvas data-meter class="h-full w-full"></canvas>
@@ -73,6 +72,8 @@
       </button>
     </div>
     {{template "key_button" .}}
+    <!-- Halvhemlig knapp: lampan glöder till ibland. -->
+    <a class="rivet !absolute bottom-0 right-0" href="/radio/hemlig" aria-label="Öppna den hemliga radion"></a>
     <p class="hint">Kort tryck = prick · Långt tryck = streck · ␣ = mellanslag</p>
   </div>
   {{end}}
@@ -95,7 +96,10 @@
           <span class="ml-auto text-xs text-stone-500">{{svTime .CreatedAt}}</span>
         </div>
         <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span class="phos min-w-0 break-words font-semibold">{{.BodyText}}</span>
+          {{if .Cipher}}<span class="phos min-w-0 break-words font-semibold">{{.PlainText}}</span>
+          <span class="chip">{{cipherName .Cipher}}{{with .CipherKey}} · {{.}}{{end}}</span>
+          <span class="min-w-0 break-words font-mono text-sm text-red-300">{{.BodyText}}</span>
+          {{else}}<span class="phos min-w-0 break-words font-semibold">{{.BodyText}}</span>{{end}}
           <span class="min-w-0 break-words font-mono text-xs text-stone-500">{{.Morse}}</span>
         </div>
       </li>

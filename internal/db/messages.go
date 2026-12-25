@@ -11,6 +11,26 @@ type Message struct {
 	Morse         string
 	CreatedAt     string
 	Read, Decoded bool
+
+	// Bara i telegram från den hemliga radion: BodyText är då den kodade texten.
+	Cipher, CipherKey, PlainText string
+	Solved                       bool
+}
+
+// InsertSecretMessage sparar ett telegram som är kodat med ett chiffer.
+func InsertSecretMessage(database *sql.DB, senderID, recipientID int64, coded, morse, cipher, key, plain string) (int64, error) {
+	res, err := database.Exec(`INSERT INTO messages (sender_id, recipient_id, body_text, morse, cipher, cipher_key, plain_text) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		senderID, recipientID, coded, morse, cipher, key, plain)
+	if err != nil {
+		return 0, err
+	}
+	return res.LastInsertId()
+}
+
+// MarkSolved noterar att mottagaren har knäckt chiffret.
+func MarkSolved(database *sql.DB, id, recipientID int64) error {
+	_, err := database.Exec(`UPDATE messages SET solved_at = COALESCE(solved_at, datetime('now')) WHERE id = ? AND recipient_id = ?`, id, recipientID)
+	return err
 }
 
 func InsertMessage(database *sql.DB, senderID, recipientID int64, text, morse string) (int64, error) {
@@ -28,12 +48,12 @@ func UnreadCount(database *sql.DB, userID int64) (int, error) {
 	return n, err
 }
 
-const messageCols = `m.id, COALESCE(NULLIF(su.display_name, ''), su.username), su.avatar, COALESCE(NULLIF(ru.display_name, ''), ru.username), m.body_text, m.morse, m.created_at, m.read_at, m.decoded_at`
+const messageCols = `m.id, COALESCE(NULLIF(su.display_name, ''), su.username), su.avatar, COALESCE(NULLIF(ru.display_name, ''), ru.username), m.body_text, m.morse, m.created_at, m.read_at, m.decoded_at, m.cipher, m.cipher_key, m.plain_text, (m.solved_at IS NOT NULL)`
 
 func scanMessage(scan func(dest ...any) error) (*Message, error) {
 	var m Message
 	var readAt, decodedAt sql.NullString
-	if err := scan(&m.ID, &m.Sender, &m.SenderAvatar, &m.Recipient, &m.BodyText, &m.Morse, &m.CreatedAt, &readAt, &decodedAt); err != nil {
+	if err := scan(&m.ID, &m.Sender, &m.SenderAvatar, &m.Recipient, &m.BodyText, &m.Morse, &m.CreatedAt, &readAt, &decodedAt, &m.Cipher, &m.CipherKey, &m.PlainText, &m.Solved); err != nil {
 		return nil, err
 	}
 	m.Read = readAt.Valid

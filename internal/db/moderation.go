@@ -110,16 +110,20 @@ type ModMessage struct {
 	Morse          string
 	CreatedAt      string
 	Read           bool
+	// Telegram från den hemliga radion: BodyText är den kodade texten.
+	Cipher, CipherKey, PlainText string
 }
 
 const modMessageCols = `m.id, su.username, COALESCE(NULLIF(su.display_name, ''), su.username), su.avatar, su.muted_until, su.is_moderator,
-	COALESCE(NULLIF(ru.display_name, ''), ru.username), m.body_text, m.morse, m.created_at, (m.read_at IS NOT NULL)`
+	COALESCE(NULLIF(ru.display_name, ''), ru.username), m.body_text, m.morse, m.created_at, (m.read_at IS NOT NULL),
+	m.cipher, m.cipher_key, m.plain_text`
 
 func scanModMessage(scan func(dest ...any) error) (*ModMessage, error) {
 	var m ModMessage
 	var muted sql.NullString
 	if err := scan(&m.ID, &m.SenderUsername, &m.Sender, &m.SenderAvatar, &muted, &m.SenderIsMod,
-		&m.Recipient, &m.BodyText, &m.Morse, &m.CreatedAt, &m.Read); err != nil {
+		&m.Recipient, &m.BodyText, &m.Morse, &m.CreatedAt, &m.Read,
+		&m.Cipher, &m.CipherKey, &m.PlainText); err != nil {
 		return nil, err
 	}
 	m.SenderMuted = activeMutedUntil(muted)
@@ -152,7 +156,7 @@ func ListRecentMessages(database *sql.DB, limit int) ([]ModMessage, error) {
 // (text + ny morse). Telegrammet finns kvar i tråden men innehållet
 // är borta – inget olämpligt kan spelas upp eller avkodas.
 func HideMessage(database *sql.DB, id int64, noticeText, noticeMorse string) error {
-	res, err := database.Exec(`UPDATE messages SET body_text = ?, morse = ? WHERE id = ?`, noticeText, noticeMorse, id)
+	res, err := database.Exec(`UPDATE messages SET body_text = ?, morse = ?, cipher = '', cipher_key = '', plain_text = '' WHERE id = ?`, noticeText, noticeMorse, id)
 	if err != nil {
 		return err
 	}

@@ -15,7 +15,9 @@ type PublicConfig struct {
 	Limits Limits            `json:"limits"`
 	Chat   map[string]string `json:"chat"`
 	Radio  RadioSigns        `json:"radio"`
-	Guest  *GuestRules       `json:"guest,omitempty"`
+	// Ciphers är chiffren i den hemliga radion.
+	Ciphers []Cipher    `json:"ciphers"`
+	Guest   *GuestRules `json:"guest,omitempty"`
 }
 
 // GuestRules är det som gästläget behöver för att räkna grad och märken i
@@ -69,6 +71,7 @@ type TimingSet struct {
 
 type Limits struct {
 	MaxMessageLength int `json:"maxMessageLength"`
+	MaxSecretLength  int `json:"maxSecretLength"` // kodad text är jobbigare att nyckla
 }
 
 // Public bygger hela konfigurationen. extra styr om Å/Ä/Ö ska finnas med.
@@ -111,9 +114,10 @@ func Public(extra []string) *PublicConfig {
 				"chat":   {MinPressMs: 30, DotMaxMs: 260, PauseMs: 1400},
 			},
 		},
-		Levels: Levels(),
-		Badges: Badges,
-		Limits: Limits{MaxMessageLength: 120},
+		Levels:  Levels(),
+		Badges:  Badges,
+		Limits:  Limits{MaxMessageLength: 120, MaxSecretLength: 40},
+		Ciphers: Ciphers,
 		Chat: map[string]string{
 			"slow":   "chatSlow",
 			"medium": "chatMedium",

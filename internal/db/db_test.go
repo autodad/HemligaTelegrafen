@@ -141,6 +141,24 @@ func TestProgressAndBadges(t *testing.T) {
 	}
 }
 
+func TestHideSecretMessage(t *testing.T) {
+	handle, cleanup := testDB(t)
+	defer cleanup()
+	aid, _ := CreateUser(handle, "agent1", "hash")
+	bid, _ := CreateUser(handle, "agent2", "hash")
+	id, err := InsertSecretMessage(handle, aid, bid, "KHM", "-.- .... --", "caesar", "3", "HEJ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := HideMessage(handle, id, "BORTA", "-"); err != nil {
+		t.Fatal(err)
+	}
+	m, err := GetMessageForRecipient(handle, id, bid)
+	if err != nil || m.BodyText != "BORTA" || m.Cipher != "" || m.CipherKey != "" || m.PlainText != "" {
+		t.Fatalf("ett borttaget telegram ska inte lämna något kvar: %v %+v", err, m)
+	}
+}
+
 func TestMessages(t *testing.T) {
 	handle, cleanup := testDB(t)
 	defer cleanup()

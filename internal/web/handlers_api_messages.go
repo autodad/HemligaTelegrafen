@@ -13,6 +13,12 @@ import (
 type sendRequest struct {
 	To   string `json:"to"`
 	Text string `json:"text"`
+
+	// Hemliga radion: Text är klartexten och servern kodar den själv, så att
+	// ordfiltret och de vuxna alltid ser vad som egentligen står.
+	Cipher string `json:"cipher"`
+	Key    string `json:"key"`
+	Check  bool   `json:"check"` // kontrollera och koda, men sänd inte
 }
 
 func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, session *sess) {
@@ -26,7 +32,12 @@ func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, sessi
 		writeJSONError(w, http.StatusBadRequest, "Telegrammet är tomt – knappa in något först!")
 		return
 	}
-	if len([]rune(text)) > s.morse.Limits.MaxMessageLength {
+	key := morse.NormalizeText(req.Key)
+	limit := s.morse.Limits.MaxMessageLength
+	if req.Cipher != "" {
+		limit = s.morse.Limits.MaxSecretLength
+	}
+	if len([]rune(text)) > limit {
 		writeJSONError(w, http.StatusBadRequest, "Telegrammet är för långt.")
 		return
 	}
@@ -47,7 +58,13 @@ func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, sessi
 		writeJSONError(w, http.StatusInternalServerError, "internt fel")
 		return
 	}
-	if hit := filterHit(text, words); hit != "" {
+	hit := filterHit(text, words)
+	if hit == "" && key != "" {
+		if hit = filterHit(key, words); hit != "" {
+			text += " (kodord: " + key + ")"
+		}
+	}
+	if hit != "" {
 		if err := db.InsertModerationEvent(s.db,
 			sql.NullInt64{Int64: session.UserID, Valid: true},
 			session.Username, text, hit); err != nil {
@@ -61,12 +78,28 @@ func (s *Server) handleSendMessage(w http.ResponseWriter, r *http.Request, sessi
 		writeJSONError(w, http.StatusBadRequest, "Agenten finns inte i radiorummet.")
 		return
 	}
-	morseText, err := morse.EncodeText(text, morse.CharMap(s.morse.Radio.Full.Alphabet.Letters))
+	sent := text
+	if req.Cipher != "" {
+		if sent, err = morse.Encipher(req.Cipher, key, text); err != nil {
+			writeJSONError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+	}
+	morseText, err := morse.EncodeText(sent, morse.CharMap(s.morse.Radio.Full.Alphabet.Letters))
 	if err != nil {
 		writeJSONError(w, http.StatusBadRequest, "Telegrafen kan bara sända tecknen i kodboken.")
 		return
 	}
-	id, err := db.InsertMessage(s.db, session.UserID, recipient.ID, text, morseText)
+	if req.Check {
+		writeJSON(w, http.StatusOK, map[string]any{"coded": sent, "morse": morseText})
+		return
+	}
+	var id int64
+	if req.Cipher != "" {
+		id, err = db.InsertSecretMessage(s.db, session.UserID, recipient.ID, sent, morseText, req.Cipher, key, text)
+	} else {
+		id, err = db.InsertMessage(s.db, session.UserID, recipient.ID, text, morseText)
+	}
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, "internt fel")
 		return
@@ -123,7 +156,7 @@ func (s *Server) handleGuess(w http.ResponseWriter, r *http.Request, session *se
 			return
 		}
 		// Facit lämnas först vid rätt gissning (ingen ledtråd på fel svar).
-		writeJSON(w, http.StatusOK, map[string]any{"correct": true, "text": msg.BodyText, "morse": msg.Morse})
+		writeJSON(w, http.StatusOK, map[string]any{"correct": true, "text": msg.BodyText, "morse": msg.Morse, "secret": msg.Cipher != ""})
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"correct": false})
@@ -138,5 +171,64 @@ func (s *Server) handleDecode(w http.ResponseWriter, r *http.Request, session *s
 		writeJSONError(w, http.StatusInternalServerError, "internt fel")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"text": msg.BodyText, "morse": msg.Morse})
+	writeJSON(w, http.StatusOK, map[string]any{"text": msg.BodyText, "morse": msg.Morse, "secret": msg.Cipher != ""})
+}
+
+// secretFor hämtar ett hemligt telegram vars morse redan är avkodad.
+func (s *Server) secretFor(w http.ResponseWriter, r *http.Request, session *sess) (int64, *db.Message, bool) {
+	id, msg, ok := s.telegramFor(w, r, session)
+	if !ok {
+		return 0, nil, false
+	}
+	if msg.Cipher == "" || !msg.Decoded {
+		writeJSONError(w, http.StatusBadRequest, "Avkoda morsen först.")
+		return 0, nil, false
+	}
+	return id, msg, true
+}
+
+// handleSolve provar om kodknäckaren har fått fram rätt text. Med giveUp
+// lämnas facit ut ändå.
+func (s *Server) handleSolve(w http.ResponseWriter, r *http.Request, session *sess) {
+	id, msg, ok := s.secretFor(w, r, session)
+	if !ok {
+		return
+	}
+	var req struct {
+		Text   string `json:"text"`
+		GiveUp bool   `json:"giveUp"`
+	}
+	if err := readJSON(w, r, &req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if !req.GiveUp && !morse.SameLetters(req.Text, msg.PlainText) {
+		writeJSON(w, http.StatusOK, map[string]any{"correct": false})
+		return
+	}
+	if err := db.MarkSolved(s.db, id, session.UserID); err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "internt fel")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"correct": true, "text": msg.PlainText, "cipher": msg.Cipher, "key": msg.CipherKey})
+}
+
+// handleHint ger en ledtråd: steg 1 är chiffret, steg 2 även nyckeln.
+func (s *Server) handleHint(w http.ResponseWriter, r *http.Request, session *sess) {
+	_, msg, ok := s.secretFor(w, r, session)
+	if !ok {
+		return
+	}
+	var req struct {
+		Step int `json:"step"`
+	}
+	if err := readJSON(w, r, &req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	hint := map[string]any{"cipher": msg.Cipher}
+	if req.Step >= 2 {
+		hint["key"] = msg.CipherKey
+	}
+	writeJSON(w, http.StatusOK, hint)
 }
