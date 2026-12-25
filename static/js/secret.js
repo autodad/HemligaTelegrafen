@@ -68,7 +68,7 @@ export function init(cfg, audio) {
   }
   root.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => show(b.closest('[data-view="3"]') ? 2 : 1)));
 
-  const request = (extra) => ({ to: $('[data-recipient]').value, text: plain(), cipher: cipher.id, key, ...extra });
+  const request = (extra) => ({ to: $('[data-recipient]')?.value, from: $('[data-from]')?.value, text: plain(), cipher: cipher.id, key, ...extra });
 
   // ---- 2. Servern provar meddelandet innan man lägger tid på att nyckla ----
   nextBtn.addEventListener('click', async () => {
@@ -156,6 +156,11 @@ export function init(cfg, audio) {
     try {
       const resp = await postJSON('/api/messages', request());
       celebrate(audio);
+      if (resp.link) { // gästen får en länk att dela
+        (await import('./share.js')).showShare(root, resp);
+        show(4);
+        return;
+      }
       toast(`Hemligt telegram skickat till ${resp.to}! 🤫`);
       textEl.value = '';
       count();
@@ -166,6 +171,8 @@ export function init(cfg, audio) {
       sendBtn.disabled = false;
     }
   });
+
+  $('[data-new]')?.addEventListener('click', () => { textEl.value = ''; count(); show(1); });
 
   show(1);
 }

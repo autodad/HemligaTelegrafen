@@ -48,6 +48,22 @@ export function encode(id, key, text) {
   }
 }
 
+// encipher kodar med samma kontroller och feltexter som Encipher på servern.
+export function encipher(ciphers, id, key, text) {
+  const c = ciphers.find((x) => x.id === id);
+  if (!c) throw new Error('Välj ett chiffer ur listan.');
+  const inRange = (n) => n >= c.min && n <= c.max;
+  const fine = c.word ? inRange(key.length) && [...key].every((ch) => LETTERS.includes(ch))
+    : c.max ? /^[1-9][0-9]?$/.test(key) && inRange(Number(key))
+      : key === '';
+  if (!fine) throw new Error('Den nyckeln går inte att använda.');
+  const out = encode(id, key, text);
+  if (out.replaceAll(' ', '') === text.replaceAll(' ', '')) {
+    throw new Error('Chiffret ändrar inte texten – skriv längre eller byt nyckel.');
+  }
+  return out;
+}
+
 export function decode(id, key, text) {
   switch (id) {
     case 'caesar': return substitute(text, (i) => i - Number(key));

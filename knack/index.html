@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kodknäckaren · Hemliga Telegrafen</title>
+
+<link rel="icon" href="/HemligaTelegrafen/static/img/favicon.png" type="image/png">
+
+<link rel="manifest" href="/HemligaTelegrafen/manifest.webmanifest">
+<meta name="theme-color" content="#191e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Telegrafen">
+<link rel="apple-touch-icon" href="/HemligaTelegrafen/static/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/HemligaTelegrafen/static/css/app.css">
+</head>
+<body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="crack" data-difficulty="nyborjare" data-guest="/HemligaTelegrafen/config.json">
+
+<header class="sticky top-0 z-40 border-b border-brass-700/40 bg-olive-900/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-2 px-3 py-2 sm:justify-between">
+    <a href="/HemligaTelegrafen/" class="navimg" aria-label="Hemliga Telegrafen – till startsidan">
+      <img src="/HemligaTelegrafen/static/img/logo_banner.png" alt="Hemliga Telegrafen" class="h-10 sm:h-11">
+    </a>
+    <nav class="flex flex-wrap items-center justify-center gap-1.5" aria-label="Huvudmeny">
+      <a href="/HemligaTelegrafen/" class="navimg" aria-label="Hem" title="Hem">
+        <img src="/HemligaTelegrafen/static/img/nav_home.png" alt="" class="navimg-circle">
+      </a>
+      <a href="/HemligaTelegrafen/trana/" data-train-link class="navimg" aria-label="Träna" title="Träna">
+        <img src="/HemligaTelegrafen/static/img/nav_trana.png" alt="" class="navimg-plaque">
+      </a>
+      
+      <a href="/HemligaTelegrafen/hemlig/" class="navimg" aria-label="Hemligt telegram" title="Hemligt telegram">
+        <img src="/HemligaTelegrafen/static/img/nav_radio.png" alt="" class="navimg-plaque">
+      </a>
+      
+      <button id="btn-mute" class="navimg" type="button" aria-pressed="false" aria-label="Stäng av ljudet" title="Ljud på/av">
+        <img data-nav-sound-img src="/HemligaTelegrafen/static/img/nav_sound.png" alt="" class="navimg-circle">
+      </button>
+      
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
+
+<article class="mx-auto flex w-full max-w-xl flex-col gap-2" data-crack data-id="0" data-coded=""
+         >
+  <div class="flex items-center gap-2">
+    <a class="btn-icon" data-keep-hash href="/HemligaTelegrafen/telegram/" aria-label="Tillbaka till telegrammet">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-red-300">Kodknäckaren</h1>
+    <span class="text-xs text-stone-500">från <span data-from></span></span>
+  </div>
+  <div class="panel p-3">
+    <p class="text-xs uppercase tracking-widest text-stone-500">Hemlig text</p>
+    <p class="break-words font-mono text-xl tracking-widest text-red-300" data-coded-text></p>
+  </div>
+  <div class="crack-tabs" data-tabs role="group" aria-label="Verktyg"></div>
+  <div class="panel p-3" data-tool></div>
+  <div class="hidden rounded-xl border border-brass-500/60 bg-brass-800/20 px-3 py-2" data-solved>
+    <h2 class="text-xs font-semibold uppercase tracking-widest text-brass-400">Hemligheten</h2>
+    <p class="reveal-text" data-plain-text></p>
+    <a class="btn btn-brass mt-2 w-full text-center" href="/HemligaTelegrafen/hemlig/">Svara med ett hemligt telegram</a>
+  </div>
+  <p class="min-h-[1.25rem] text-sm font-semibold text-phosphor" data-feedback aria-live="polite"></p>
+  <div class="flex gap-2" data-actions>
+    <button type="button" class="btn" data-hint>Ledtråd</button>
+    <button type="button" class="btn btn-brass flex-1" data-solve>Nu går det att läsa!</button>
+  </div>
+</article>
+
+<template data-broken>
+  <div class="panel mx-auto max-w-xl text-center">
+    <h1 class="panel-title">Telegrammet gick inte att läsa</h1>
+    <p class="text-sm text-stone-300">Länken verkar ha gått sönder på vägen. Be avsändaren att skicka den igen.</p>
+    <a class="btn btn-brass mt-3" href="/HemligaTelegrafen/">Till startsidan</a>
+  </div>
+</template>
+
+
+</main>
+<canvas id="fx-canvas" class="fx-layer" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/HemligaTelegrafen/static/js/app.js"></script>
+</body>
+</html>

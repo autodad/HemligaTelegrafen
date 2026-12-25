@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hemligt telegram · Hemliga Telegrafen</title>
+
+<link rel="icon" href="/HemligaTelegrafen/static/img/favicon.png" type="image/png">
+
+<link rel="manifest" href="/HemligaTelegrafen/manifest.webmanifest">
+<meta name="theme-color" content="#191e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Telegrafen">
+<link rel="apple-touch-icon" href="/HemligaTelegrafen/static/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/HemligaTelegrafen/static/css/app.css">
+</head>
+<body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="secret" data-difficulty="nyborjare" data-guest="/HemligaTelegrafen/config.json">
+
+<header class="sticky top-0 z-40 border-b border-brass-700/40 bg-olive-900/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-2 px-3 py-2 sm:justify-between">
+    <a href="/HemligaTelegrafen/" class="navimg" aria-label="Hemliga Telegrafen – till startsidan">
+      <img src="/HemligaTelegrafen/static/img/logo_banner.png" alt="Hemliga Telegrafen" class="h-10 sm:h-11">
+    </a>
+    <nav class="flex flex-wrap items-center justify-center gap-1.5" aria-label="Huvudmeny">
+      <a href="/HemligaTelegrafen/" class="navimg" aria-label="Hem" title="Hem">
+        <img src="/HemligaTelegrafen/static/img/nav_home.png" alt="" class="navimg-circle">
+      </a>
+      <a href="/HemligaTelegrafen/trana/" data-train-link class="navimg" aria-label="Träna" title="Träna">
+        <img src="/HemligaTelegrafen/static/img/nav_trana.png" alt="" class="navimg-plaque">
+      </a>
+      
+      <a href="/HemligaTelegrafen/hemlig/" class="navimg" aria-label="Hemligt telegram" title="Hemligt telegram">
+        <img src="/HemligaTelegrafen/static/img/nav_radio.png" alt="" class="navimg-plaque">
+      </a>
+      
+      <button id="btn-mute" class="navimg" type="button" aria-pressed="false" aria-label="Stäng av ljudet" title="Ljud på/av">
+        <img data-nav-sound-img src="/HemligaTelegrafen/static/img/nav_sound.png" alt="" class="navimg-circle">
+      </button>
+      
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
+
+<div class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-2" data-secret-radio>
+  <div class="flex items-center gap-2">
+    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-red-300">Hemlig radio</h1>
+    <ol class="flex gap-1.5" aria-label="Steg">
+      <li class="secret-step" data-step-dot="1">1</li><li class="secret-step" data-step-dot="2">2</li><li class="secret-step" data-step-dot="3">3</li>
+    </ol>
+    <a class="rivet is-red" href="/HemligaTelegrafen/" aria-label="Till startsidan"></a>
+  </div>
+
+  
+  
+  <section class="flex flex-col gap-3" data-view="1">
+    <div class="panel flex flex-col gap-2 p-3">
+      
+      <label class="flex items-center gap-2 text-sm"><span class="text-stone-400">från</span>
+        <input data-from class="input min-w-0 flex-1 uppercase" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ditt hemliga agentnamn">
+      </label>
+      
+      <div>
+        <div class="flex justify-between text-xs uppercase tracking-widest text-stone-500"><label for="secret-text">Hemligt meddelande</label><span data-count></span></div>
+        <textarea id="secret-text" class="input mt-1 w-full font-mono text-lg uppercase" rows="2" data-text autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VI SES VID EKEN"></textarea>
+      </div>
+    </div>
+    <div class="panel p-3">
+      <h2 class="panel-title">Välj chiffer</h2>
+      <div class="grid gap-2 sm:grid-cols-2" data-ciphers></div>
+    </div>
+  </section>
+
+  
+  <section class="hidden flex-col gap-2" data-view="2">
+    <div class="panel p-3" data-tool></div>
+    <p class="min-h-[1.25rem] text-sm font-semibold text-red-300" data-feedback aria-live="polite"></p>
+    <div class="flex gap-2">
+      <button type="button" class="btn" data-back>Tillbaka</button>
+      <button type="button" class="btn btn-brass flex-1" data-next>Nyckla in koden</button>
+    </div>
+  </section>
+
+  
+  <section class="hidden flex-1 flex-col gap-2" data-view="3">
+    <div class="panel p-3">
+      <p class="text-xs uppercase tracking-widest text-stone-500">Nyckla in koden, en bokstav i taget</p>
+      <div class="tele-letters mt-1 max-h-48 overflow-y-auto" data-coded></div>
+    </div>
+    <p class="min-h-[1.25rem] text-center text-sm font-semibold text-phosphor" data-key-feedback aria-live="polite"></p>
+    <div data-keyer class="mt-auto flex flex-col items-center gap-2">
+      <div class="h-9 w-full max-w-[16rem] rounded-lg border border-olive-700/60 bg-black/40 px-1"><canvas data-meter class="h-full w-full"></canvas></div>
+      <div class="phos-buffer w-full max-w-[16rem]" data-keyer-buffer aria-label="Din senaste signal"></div>
+      
+<button id="keyer-button" type="button" data-keyer-button-el class="keyer-hit"
+        aria-label="Telegrafnyckel – håll nere för att sända">
+  <img class="keyer-img" src="/HemligaTelegrafen/static/img/nyckel.png" alt="" draggable="false">
+  <svg class="keyer-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="ring-track" cx="60" cy="60" r="54"></circle>
+    <circle class="ring-progress" data-keyer-ring cx="60" cy="60" r="54"></circle>
+  </svg>
+  <span class="keyer-led" data-keyer-led></span>
+</button>
+
+      <div class="flex w-full gap-2">
+        <button type="button" class="btn" data-back>Tillbaka</button>
+        <button type="button" class="btn" data-show-code>Visa tecknet</button>
+        <button type="button" class="btn btn-brass flex-1" data-send disabled>Sänd</button>
+      </div>
+    </div>
+  </section>
+
+  
+  
+  <section class="hidden flex-col gap-2" data-view="4">
+    <div class="panel flex flex-col items-center gap-3 p-3">
+      <h2 class="panel-title mb-0">Telegrammet är klart!</h2>
+      <img class="qr-image" data-qr alt="QR-kod som öppnar telegrammet">
+      <p class="hidden text-center text-sm font-semibold text-red-300" data-keyword-note>Berätta kodordet för mottagaren på något annat hemligt sätt!</p>
+      <input class="input w-full font-mono text-xs" data-link readonly aria-label="Länken till telegrammet">
+      <div class="grid w-full grid-cols-2 gap-2">
+        <button type="button" class="btn btn-brass col-span-2 hidden" data-share>Dela …</button>
+        <button type="button" class="btn btn-brass col-span-2" data-copy-link>Kopiera länken</button>
+        <button type="button" class="btn" data-copy-qr>Kopiera QR-kod</button>
+        <a class="btn text-center" data-save-qr download="hemligt-telegram.png">Spara QR-kod</a>
+        <button type="button" class="btn col-span-2" data-print-telegram>Skriv ut telegrammet</button>
+      </div>
+      <p class="hint text-center">Telegrammet finns bara i länken och QR-koden. Spelet sparar det ingenstans, och den som har länken kan läsa det.</p>
+    </div>
+    <button type="button" class="btn" data-new>Skriv ett nytt telegram</button>
+  </section>
+  
+  
+</div>
+
+
+<section class="print-telegram" data-print>
+  <h1>Hemligt telegram</h1>
+  <p>Från: <b data-print-from></b></p>
+  <div class="print-morse" data-print-morse></div>
+  <p class="print-line">Bokstäver:</p><p class="print-line">&nbsp;</p>
+  <p class="print-line">Hemligheten:</p><p class="print-line">&nbsp;</p>
+  <div class="print-foot">
+    <img data-qr alt="">
+    <p>Avkoda morsen till bokstäver. De är också kodade med ett gammalt chiffer!<br><br>Skanna rutan med en telefon för att lyssna på telegrammet och öppna kodknäckaren.</p>
+  </div>
+</section>
+
+
+</main>
+<canvas id="fx-canvas" class="fx-layer" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/HemligaTelegrafen/static/js/app.js"></script>
+</body>
+</html>

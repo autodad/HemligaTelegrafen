@@ -3,13 +3,14 @@
 // Reglerna kommer från konfigurationen (cfg.guest), så att de är desamma som på
 // servern; browser-smoke.js jämför de två.
 import { loadConfig } from './config.js';
+import * as letter from './letter.js';
 
 const KEY = 'ht.guest';
 
 function load() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { /* trasig data: börja om */ }
-  return { difficulty: 'nyborjare', avatar: '', progress: {}, badges: [], ...saved };
+  return { difficulty: 'nyborjare', avatar: '', name: '', progress: {}, badges: [], ...saved };
 }
 
 function save(state) {
@@ -106,7 +107,17 @@ function complete(cfg, state, { levelId, mode, firstTry, total }) {
 export async function api(url, body) {
   const cfg = await loadConfig();
   const state = load();
+  const message = url.match(/^\/api\/messages\/0\/([a-z]+)$/);
+  if (message) return letter.read(cfg, message[1], body);
   switch (url) {
+    case '/api/messages': {
+      const sent = letter.send(cfg, state, body);
+      if (sent.link) {
+        state.name = sent.from;
+        try { save(state); } catch { /* länken fungerar ändå */ }
+      }
+      return sent;
+    }
     case '/api/progress':
       return progress(cfg, state);
     case '/api/training/complete':
@@ -201,5 +212,10 @@ export async function boot() {
   }
   document.querySelectorAll('[data-train-link]').forEach((a) => a.setAttribute('href', trainPath(state.difficulty)));
   if (page === 'home') showHome(await loadConfig(), state);
+  if (['secret', 'telegram', 'crack'].includes(page)) {
+    document.body.dataset.difficulty = state.difficulty;
+    if (page === 'secret') document.querySelector('[data-from]').value = state.name;
+    else letter.show(await loadConfig(), page);
+  }
   navigator.storage?.persist?.().catch(() => {}); // be webbläsaren att inte städa bort framstegen
 }

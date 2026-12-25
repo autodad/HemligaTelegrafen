@@ -31,6 +31,10 @@
         <img src="/HemligaTelegrafen/static/img/nav_trana.png" alt="" class="navimg-plaque">
       </a>
       
+      <a href="/HemligaTelegrafen/hemlig/" class="navimg" aria-label="Hemligt telegram" title="Hemligt telegram">
+        <img src="/HemligaTelegrafen/static/img/nav_radio.png" alt="" class="navimg-plaque">
+      </a>
+      
       <button id="btn-mute" class="navimg" type="button" aria-pressed="false" aria-label="Stäng av ljudet" title="Ljud på/av">
         <img data-nav-sound-img src="/HemligaTelegrafen/static/img/nav_sound.png" alt="" class="navimg-circle">
       </button>
@@ -174,10 +178,16 @@
   </a>
 
   
-  <a class="quicklink text-center" href="/HemligaTelegrafen/trana/" data-train-link>
-    <span class="quicklink-title">Träna</span>
-    <span class="quicklink-sub">Nyckel- &amp; lyssningsuppdrag</span>
-  </a>
+  <div class="grid grid-cols-2 gap-2">
+    <a class="quicklink text-center" href="/HemligaTelegrafen/trana/" data-train-link>
+      <span class="quicklink-title">Träna</span>
+      <span class="quicklink-sub">Nyckel- &amp; lyssningsuppdrag</span>
+    </a>
+    <a class="quicklink text-center" href="/HemligaTelegrafen/hemlig/" data-secret-link>
+      <span class="quicklink-title">Hemligt telegram</span>
+      <span class="quicklink-sub">Skicka som länk eller QR-kod</span>
+    </a>
+  </div>
   
 
   
@@ -523,7 +533,8 @@
   <section class="panel p-3 text-sm text-stone-300">
     <h2 class="panel-title">Du spelar som gäst</h2>
     <p>Stjärnor och märken sparas bara i den här webbläsaren. Lägg gärna till spelet på hemskärmen innan du börjar, så ligger de säkrare. Spelet fungerar sedan utan internet.</p>
-    <p class="mt-2">För vuxna: med en egen server kan agenterna också skicka hemliga telegram till varandra. <a class="text-brass-300 underline" href="https://github.com/autodad/HemligaTelegrafen" rel="noopener">Läs mer på GitHub</a>.</p>
+    <p class="mt-2">Hemliga telegram skickar ni själva, till exempel i familjens chatt. De finns bara i länken eller QR-koden, och den som har den kan läsa telegrammet. Spelet sparar inget om er och räknar inga besök.</p>
+    <p class="mt-2">Sidan ligger hos GitHub, som ser besökarnas IP-adresser men inte vad som står i telegrammen. För vuxna: med en egen server får agenterna också radio, inkorg och en vuxen som kan hålla ett öga på det som skickas. <a class="text-brass-300 underline" href="https://github.com/autodad/HemligaTelegrafen" rel="noopener">Läs mer på GitHub</a>.</p>
     <button type="button" class="btn btn-small mt-3" data-guest-reset data-confirm="Vill du ta bort alla stjärnor och märken och börja om från början?">Börja om från början</button>
   </section>
   
