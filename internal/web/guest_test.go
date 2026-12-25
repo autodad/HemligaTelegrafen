@@ -29,6 +29,14 @@ func TestGuestPages(t *testing.T) {
 			t.Errorf("gästens Hem ska inte ha %s", not)
 		}
 	}
+	for _, p := range []string{"/gast/hemlig/", "/gast/telegram/", "/gast/knack/"} {
+		_, page := c.get(t, p)
+		for _, not := range []string{`href="/radio`, `href="/inkorg`, "data-recipient"} {
+			if strings.Contains(page, not) {
+				t.Errorf("%s ska inte ha %s", p, not)
+			}
+		}
+	}
 	_, body := c.get(t, "/gast/config.json")
 	var cfg map[string]any
 	if err := json.Unmarshal([]byte(body), &cfg); err != nil || cfg["guest"] == nil {
@@ -64,7 +72,7 @@ func TestExportGuest(t *testing.T) {
 			t.Errorf("%s: %s finns inte", from, url)
 		}
 	}
-	for _, page := range []string{"index.html", "trana/index.html", "trana/aspirant/index.html", "trana/agent/index.html"} {
+	for _, page := range []string{"index.html", "trana/index.html", "trana/aspirant/index.html", "trana/agent/index.html", "hemlig/index.html", "telegram/index.html", "knack/index.html"} {
 		raw, err := os.ReadFile(filepath.Join(out, page))
 		if err != nil {
 			t.Fatal(err)

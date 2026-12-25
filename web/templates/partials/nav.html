@@ -19,6 +19,10 @@
         <img data-nav-inkorg-img src="/static/img/nav_inkorg{{if gt .Unread 0}}_msg{{end}}.png" alt="" class="navimg-plaque">
         <span data-nav-count class="navbadge absolute -right-1 -top-1{{if eq .Unread 0}} hidden{{end}}" aria-label="{{.Unread}} olästa">{{.Unread}}</span>
       </a>
+      {{else}}
+      <a href="/gast/hemlig/" class="navimg" aria-label="Hemligt telegram" title="Hemligt telegram">
+        <img src="/static/img/nav_radio.png" alt="" class="navimg-plaque">
+      </a>
       {{end}}
       <button id="btn-mute" class="navimg" type="button" aria-pressed="false" aria-label="Stäng av ljudet" title="Ljud på/av">
         <img data-nav-sound-img src="/static/img/nav_sound.png" alt="" class="navimg-circle">

@@ -2,21 +2,22 @@
 <article class="mx-auto flex w-full max-w-xl flex-col gap-2" data-crack data-id="{{.Data.Msg.ID}}" data-coded="{{.Data.Msg.BodyText}}"
          {{if .Data.Msg.Solved}}data-plain="{{.Data.Msg.PlainText}}" data-cipher="{{.Data.Msg.Cipher}}" data-key="{{.Data.Msg.CipherKey}}"{{end}}>
   <div class="flex items-center gap-2">
-    <a class="btn-icon" href="/inkorg/{{.Data.Msg.ID}}" aria-label="Tillbaka till telegrammet">
+    <a class="btn-icon" {{if .Guest}}data-keep-hash href="/gast/telegram/"{{else}}href="/inkorg/{{.Data.Msg.ID}}"{{end}} aria-label="Tillbaka till telegrammet">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
     <h1 class="min-w-0 flex-1 truncate text-base font-bold text-red-300">Kodknäckaren</h1>
-    <span class="text-xs text-stone-500">från {{.Data.Msg.Sender}}</span>
+    <span class="text-xs text-stone-500">från <span data-from>{{.Data.Msg.Sender}}</span></span>
   </div>
   <div class="panel p-3">
     <p class="text-xs uppercase tracking-widest text-stone-500">Hemlig text</p>
-    <p class="break-words font-mono text-xl tracking-widest text-red-300">{{.Data.Msg.BodyText}}</p>
+    <p class="break-words font-mono text-xl tracking-widest text-red-300" data-coded-text>{{.Data.Msg.BodyText}}</p>
   </div>
   <div class="crack-tabs" data-tabs role="group" aria-label="Verktyg"></div>
   <div class="panel p-3" data-tool></div>
   <div class="hidden rounded-xl border border-brass-500/60 bg-brass-800/20 px-3 py-2" data-solved>
     <h2 class="text-xs font-semibold uppercase tracking-widest text-brass-400">Hemligheten</h2>
     <p class="reveal-text" data-plain-text></p>
+    {{if .Guest}}<a class="btn btn-brass mt-2 w-full text-center" href="/gast/hemlig/">Svara med ett hemligt telegram</a>{{end}}
   </div>
   <p class="min-h-[1.25rem] text-sm font-semibold text-phosphor" data-feedback aria-live="polite"></p>
   <div class="flex gap-2" data-actions>
@@ -24,4 +25,13 @@
     <button type="button" class="btn btn-brass flex-1" data-solve>Nu går det att läsa!</button>
   </div>
 </article>
+{{if .Guest}}
+<template data-broken>
+  <div class="panel mx-auto max-w-xl text-center">
+    <h1 class="panel-title">Telegrammet gick inte att läsa</h1>
+    <p class="text-sm text-stone-300">Länken verkar ha gått sönder på vägen. Be avsändaren att skicka den igen.</p>
+    <a class="btn btn-brass mt-3" href="{{.HomeURL}}">Till startsidan</a>
+  </div>
+</template>
+{{end}}
 {{end}}

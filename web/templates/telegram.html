@@ -6,12 +6,12 @@
          {{if .Data.Msg.Decoded}}data-revealed="{{.Data.Msg.BodyText}}"{{if .Data.Msg.Cipher}} data-secret="1"{{end}}{{end}}>
   <!-- Topprad: tillbaka + avsändare -->
   <div class="flex items-center gap-2">
-    <a class="btn-icon" href="/inkorg" aria-label="Tillbaka till inkorgen">
+    <a class="btn-icon" href="{{if .Guest}}{{.HomeURL}}{{else}}/inkorg{{end}}" aria-label="{{if .Guest}}Till startsidan{{else}}Tillbaka till inkorgen{{end}}">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
     {{avatarHTML .Data.Msg.SenderAvatar .Data.Msg.Sender}}
-    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-brass-300">Telegram från {{.Data.Msg.Sender}}</h1>
-    <span class="shrink-0 text-xs text-stone-500">{{svTime .Data.Msg.CreatedAt}}</span>
+    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-brass-300">Telegram från <span data-from>{{.Data.Msg.Sender}}</span></h1>
+    {{if not .Guest}}<span class="shrink-0 text-xs text-stone-500">{{svTime .Data.Msg.CreatedAt}}</span>{{end}}
   </div>
 
   <div data-tree-panel>
@@ -36,7 +36,7 @@
     <h2 class="text-xs font-semibold uppercase tracking-widest text-brass-400">Avkodat telegram</h2>
     <p class="reveal-text max-h-24 overflow-y-auto" data-reveal-text></p>
     {{if .Data.Msg.Solved}}<p class="reveal-text mt-1" data-solved-text>{{.Data.Msg.PlainText}}</p>{{end}}
-    <a class="crack-link hidden" data-crack-link href="/inkorg/{{.Data.Msg.ID}}/knack">
+    <a class="crack-link hidden" data-crack-link {{if .Guest}}data-keep-hash href="/gast/knack/"{{else}}href="/inkorg/{{.Data.Msg.ID}}/knack"{{end}}>
       <img src="/static/img/forstoringsglas.webp" alt=""> <span>{{if .Data.Msg.Solved}}Öppna kodknäckaren igen{{else}}Hmm … vad står det egentligen?{{end}}</span>
     </a>
   </div>
@@ -79,4 +79,13 @@
     <div class="tele-choices hidden" data-choices role="group" aria-label="Välj bokstaven du hörde"></div>
   </div>
 </article>
+{{if .Guest}}
+<template data-broken>
+  <div class="panel mx-auto max-w-xl text-center">
+    <h1 class="panel-title">Telegrammet gick inte att läsa</h1>
+    <p class="text-sm text-stone-300">Länken verkar ha gått sönder på vägen. Be avsändaren att skicka den igen.</p>
+    <a class="btn btn-brass mt-3" href="{{.HomeURL}}">Till startsidan</a>
+  </div>
+</template>
+{{end}}
 {{end}}

@@ -241,7 +241,7 @@ document.getElementById('main')?.prepend(offlineNote);
 
 function updateOfflineState() {
   const offline = !navigator.onLine;
-  const relevant = ['radio', 'inbox', 'telegram', 'secret', 'crack'].includes(page);
+  const relevant = !guest && ['radio', 'inbox', 'telegram', 'secret', 'crack'].includes(page);
   offlineNote.classList.toggle('hidden', !(offline && relevant));
   if (page === 'radio') {
     document.querySelector('[data-send]') && (document.querySelector('[data-send]').disabled = offline);

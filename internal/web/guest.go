@@ -1,7 +1,8 @@
 package web
 
-// guest.go – gästläget: träna utan konto. Servern ritar bara sidorna; svårighet,
+// guest.go – gästläget: träna och skriva hemliga telegram utan konto. Servern ritar bara sidorna; svårighet,
 // avatar, stjärnor och märken sparas i webbläsaren (static/js/guest.js).
+// Telegrammen ligger helt i länken man delar (static/js/letter.js).
 // Samma sidor kan skrivas ut som en fristående webbsida (ExportGuest), så att
 // spelet går att spela från t.ex. GitHub Pages utan någon server alls.
 
@@ -17,8 +18,10 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
+	"hemligatelegrafen/internal/db"
 	"hemligatelegrafen/internal/morse"
 	webassets "hemligatelegrafen/web"
 )
@@ -34,6 +37,13 @@ func guestTrainPath(difficulty string) string {
 		return guestRoot + "trana/"
 	}
 	return guestRoot + "trana/" + difficulty + "/"
+}
+
+// guestSecretPages är sidorna för hemliga telegram, lånade av de vanliga.
+var guestSecretPages = map[string]struct{ title, page string }{
+	guestRoot + "hemlig/":   {"Hemligt telegram", "secret"},
+	guestRoot + "telegram/": {"Telegram", "telegram"},
+	guestRoot + "knack/":    {"Kodknäckaren", "crack"},
 }
 
 // asGuest är servern med gästens konfiguration (märkestexterna skiljer sig).
@@ -99,6 +109,12 @@ func (s *Server) guestFile(urlPath string, static bool) ([]byte, error) {
 		err = g.tpl["home"].ExecuteTemplate(&buf, "layout", page)
 		return buf.Bytes(), err
 	}
+	if p, ok := guestSecretPages[urlPath]; ok {
+		page := g.guestPage(p.title, p.page, "nyborjare", static)
+		page.Data["Msg"] = &db.Message{} // fylls i av letter.js ur länken
+		err := g.tpl[p.page].ExecuteTemplate(&buf, "layout", page)
+		return buf.Bytes(), err
+	}
 	for _, d := range guestDifficulties {
 		if urlPath != guestTrainPath(d) {
 			continue
@@ -120,6 +136,10 @@ func guestPaths() []string {
 	for _, d := range guestDifficulties {
 		paths = append(paths, guestTrainPath(d))
 	}
+	for p := range guestSecretPages {
+		paths = append(paths, p)
+	}
+	slices.Sort(paths) // samma ordning varje gång ger samma innehållssumma
 	return paths
 }
 

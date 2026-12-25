@@ -62,10 +62,16 @@
   </a>
 
   {{if .Guest}}
-  <a class="quicklink text-center" href="{{.TrainURL}}" data-train-link>
-    <span class="quicklink-title">Träna</span>
-    <span class="quicklink-sub">Nyckel- &amp; lyssningsuppdrag</span>
-  </a>
+  <div class="grid grid-cols-2 gap-2">
+    <a class="quicklink text-center" href="{{.TrainURL}}" data-train-link>
+      <span class="quicklink-title">Träna</span>
+      <span class="quicklink-sub">Nyckel- &amp; lyssningsuppdrag</span>
+    </a>
+    <a class="quicklink text-center" href="/gast/hemlig/" data-secret-link>
+      <span class="quicklink-title">Hemligt telegram</span>
+      <span class="quicklink-sub">Skicka som länk eller QR-kod</span>
+    </a>
+  </div>
   {{else}}
   <div class="grid grid-cols-3 gap-2">
     <a class="quicklink text-center sm:text-left" href="/trana">
@@ -142,7 +148,8 @@
   <section class="panel p-3 text-sm text-stone-300">
     <h2 class="panel-title">Du spelar som gäst</h2>
     <p>Stjärnor och märken sparas bara i den här webbläsaren. Lägg gärna till spelet på hemskärmen innan du börjar, så ligger de säkrare. Spelet fungerar sedan utan internet.</p>
-    {{if .Static}}<p class="mt-2">För vuxna: med en egen server kan agenterna också skicka hemliga telegram till varandra. <a class="text-brass-300 underline" href="https://github.com/autodad/HemligaTelegrafen" rel="noopener">Läs mer på GitHub</a>.</p>{{end}}
+    <p class="mt-2">Hemliga telegram skickar ni själva, till exempel i familjens chatt. De finns bara i länken eller QR-koden, och den som har den kan läsa telegrammet. Spelet sparar inget om er och räknar inga besök.</p>
+    {{if .Static}}<p class="mt-2">Sidan ligger hos GitHub, som ser besökarnas IP-adresser men inte vad som står i telegrammen. För vuxna: med en egen server får agenterna också radio, inkorg och en vuxen som kan hålla ett öga på det som skickas. <a class="text-brass-300 underline" href="https://github.com/autodad/HemligaTelegrafen" rel="noopener">Läs mer på GitHub</a>.</p>{{end}}
     <button type="button" class="btn btn-small mt-3" data-guest-reset data-confirm="Vill du ta bort alla stjärnor och märken och börja om från början?">Börja om från början</button>
   </section>
   {{end}}

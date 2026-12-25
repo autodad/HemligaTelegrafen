@@ -5,11 +5,12 @@ med retro-känsla av militärradio och hemliga agenter. Helt självhostat:
 **ingen registrering, inga personuppgifter, inga externa anrop.**
 
 **[▶ Spela direkt i webbläsaren](https://autodad.github.io/HemligaTelegrafen/)** –
-träna morse som gäst, utan konto och utan egen server. Stjärnor och märken sparas
-bara i din webbläsare, och efter första besöket fungerar spelet även offline.
+träna morse som gäst och skicka hemliga telegram som länk, QR-kod eller på papper,
+utan konto och utan egen server. Stjärnor och märken sparas bara i din webbläsare,
+och efter första besöket fungerar spelet även offline.
 
-Vill ni också skicka hemliga telegram till varandra behövs
-[en egen server](#kör-en-egen-server).
+Med [en egen server](#kör-en-egen-server) får agenterna också konton, radio och
+inkorg, och en vuxen kan hålla ett öga på det som skickas.
 
 ## Så ser det ut
 
@@ -145,7 +146,19 @@ och den kodade texten.
 
 På inloggningssidan finns *Fortsätt som gäst* (`/gast/`): träningen, prylarna och
 medaljerna utan konto. Allt sparas i webbläsaren, inget på servern. Radio och
-telegram kräver ett konto.
+inkorg kräver ett konto.
+
+Gäster kan också skriva **hemliga telegram** (`/gast/hemlig/`) med samma chiffer som
+i den hemliga radion. När koden är nycklad blir telegrammet en länk och en QR-kod
+att klistra in i en chatt, mejla eller skriva ut. Mottagaren öppnar länken, avkodar
+morsen och knäcker chiffret.
+
+- Hela telegrammet ligger i länken efter `#`. Den delen skickar webbläsaren aldrig
+  till servern, så inget sparas och ingen annan behöver lagra det.
+- Det är en lek och ingen kryptering: den som har länken kan läsa telegrammet.
+- Ordfiltret och `/mod` gäller inte här, eftersom inget passerar servern.
+- Länken pekar på adressen där spelet körs. Från en server hemma går den bara att
+  öppna för den som når servern.
 
 Gästläget kan också läggas ut som en vanlig webbsida, helt utan server:
 
