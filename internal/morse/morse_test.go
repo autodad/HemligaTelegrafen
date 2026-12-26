@@ -184,7 +184,7 @@ func TestRankFor(t *testing.T) {
 		{0, 0, 14, "Spion", "Hemlig spion", 3},
 	}
 	for _, c := range cases {
-		got := RankFor(map[string]int{"nyborjare": c.beginner, "aspirant": c.aspirant, "agent": c.agent}, c.profession)
+		got := Public(nil).RankFor(map[string]int{"nyborjare": c.beginner, "aspirant": c.aspirant, "agent": c.agent}, c.profession)
 		if got.Name != c.name || got.Stars != c.stars {
 			t.Errorf("%d/%d/%d %s: %q med %d stjärnor, vill ha %q med %d",
 				c.beginner, c.aspirant, c.agent, c.profession, got.Name, got.Stars, c.name, c.stars)

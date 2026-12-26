@@ -2,6 +2,7 @@
 import { postJSON } from './config.js';
 import { mountTool } from './ciphertool.js';
 import { celebrate, shake } from './fx.js';
+import { t } from './i18n.js';
 
 export async function init(cfg, audio) {
   const root = document.querySelector('[data-crack]');
@@ -50,9 +51,9 @@ export async function init(cfg, audio) {
     hints++;
     open(h.cipher, h.key);
     const name = cfg.ciphers.find((c) => c.id === h.cipher).name;
-    feedback.textContent = hints === 1 ? `Avsändaren använde ${name}.`
-      : h.key ? `Nyckeln är ${h.key}. Se hur texten blir!` : 'Det här chiffret har ingen nyckel. Texten är redan klar!';
-    hintBtn.textContent = hints === 1 ? 'Mer hjälp' : 'Visa facit';
+    feedback.textContent = hints === 1 ? t('Avsändaren använde {0}.', name)
+      : h.key ? t('Nyckeln är {0}. Se hur texten blir!', h.key) : t('Det här chiffret har ingen nyckel. Texten är redan klar!');
+    hintBtn.textContent = hints === 1 ? t('Mer hjälp') : t('Visa facit');
   }
   const guarded = (fn) => async () => {
     try { await fn(); } catch (e) { feedback.textContent = e.message; }
@@ -64,7 +65,7 @@ export async function init(cfg, audio) {
     if (!resp.correct) {
       audio.blipErr();
       shake($('[data-tool]'));
-      feedback.textContent = 'Inte riktigt än. Ändra verktyget eller prova ett annat!';
+      feedback.textContent = t('Inte riktigt än. Ändra verktyget eller prova ett annat!');
       return;
     }
     solved(resp);

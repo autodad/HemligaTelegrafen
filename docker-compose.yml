@@ -32,6 +32,9 @@ services:
       HT_SECURE_COOKIES: "${HT_SECURE_COOKIES:-0}"
       # Extra bokstäver i kodboken, t.ex. Å,Ä,Ö
       HT_EXTRA_LETTERS: "${HT_EXTRA_LETTERS:-}"
+      # Språk (mapp i lang/) och tema (mapp i themes/, tomt = originalet)
+      HT_LANG: "${HT_LANG:-sv}"
+      HT_THEME: "${HT_THEME:-}"
     # Databasen ligger i ./data UTANFÖR containern och överlever därför
     # varje ombyggnad och uppdatering (containern byts, mappen består).
     # ":z" märker mappen för SELinux (Fedora/RHEL kräver det för bind

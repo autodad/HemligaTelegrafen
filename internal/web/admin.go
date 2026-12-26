@@ -180,11 +180,11 @@ func (s *Server) handleAdminLoginPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := r.ParseForm(); err != nil {
-		http.Error(w, "ogiltigt formulär", http.StatusBadRequest)
+		s.httpError(w, "ogiltigt formulär", http.StatusBadRequest)
 		return
 	}
 	fail := func(msg string) {
-		http.Redirect(w, r, "/admin/login?fel="+template.URLQueryEscaper(msg), http.StatusSeeOther)
+		http.Redirect(w, r, "/admin/login?fel="+template.URLQueryEscaper(s.t(msg)), http.StatusSeeOther)
 	}
 	if !csrfCookieMatches(r, r.PostFormValue("csrf")) {
 		fail("Säkerhetstoken saknas – ladda om sidan och försök igen.")
@@ -209,7 +209,7 @@ func (s *Server) handleAdminLoginPost(w http.ResponseWriter, r *http.Request) {
 
 	raw, err := admin.newSession()
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	http.SetCookie(w, &http.Cookie{
@@ -233,7 +233,7 @@ func (s *Server) handleAdminLogout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
-		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		s.httpError(w, "ogiltig säkerhetstoken", http.StatusForbidden)
 		return
 	}
 	admin.logout(r)
@@ -246,12 +246,12 @@ func (s *Server) handleAdminLogout(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleAdmin(w http.ResponseWriter, r *http.Request) {
 	agents, err := db.ListAgents(s.db, 0) // 0 = uteslut ingen
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	words, err := db.FilterWords(s.db)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	data := map[string]any{"Page": "admin", "Agents": agents, "FilterWords": words, "FilterAction": "/admin/filter"}
@@ -274,25 +274,25 @@ func (s *Server) handleAdminDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
-		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		s.httpError(w, "ogiltig säkerhetstoken", http.StatusForbidden)
 		return
 	}
 	name := trimName(r.PostFormValue("username"))
 	if err := auth.ValidateUsername(name); err != nil {
-		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: err.Error(), Agent: name})
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: s.t(err.Error()), Agent: name})
 		return
 	}
 	if err := db.DeleteUser(s.db, name); err != nil {
-		msg := "Kunde inte ta bort agenten: " + err.Error()
+		msg := s.t("Kunde inte ta bort agenten: {0}", s.t(err.Error()))
 		if err == db.ErrNotFound {
-			msg = "Det finns ingen agent med det namnet."
+			msg = s.t("Det finns ingen agent med det namnet.")
 		}
 		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
 		return
 	}
 	s.adminRedirectFlash(w, r, adminFlashMsg{
 		Kind: "ok",
-		Text: "Agenten " + name + " är borttagen – även agentens telegram, stjärnor och märken.",
+		Text: s.t("Agenten {0} är borttagen – även agentens telegram, stjärnor och märken.", name),
 	})
 }
 
@@ -301,40 +301,40 @@ func (s *Server) handleAdminDelete(w http.ResponseWriter, r *http.Request) {
 // agentens egna öppna flikar (namnet läses från databasen vid varje anrop).
 func (s *Server) handleAdminRename(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
-		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		s.httpError(w, "ogiltig säkerhetstoken", http.StatusForbidden)
 		return
 	}
 	name := trimName(r.PostFormValue("username"))
 	newName := trimName(r.PostFormValue("newname"))
 	if err := auth.ValidateUsername(newName); err != nil {
-		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: err.Error(), Agent: name})
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: s.t(err.Error()), Agent: name})
 		return
 	}
 	if newName == name {
-		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Det nya namnet är samma som det gamla.", Agent: name})
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: s.t("Det nya namnet är samma som det gamla."), Agent: name})
 		return
 	}
 	if err := db.RenameUser(s.db, name, newName); err != nil {
-		msg := "Kunde inte byta namn: " + err.Error()
+		msg := s.t("Kunde inte byta namn: {0}", s.t(err.Error()))
 		switch err {
 		case db.ErrNotFound:
-			msg = "Det finns ingen agent med det namnet."
+			msg = s.t("Det finns ingen agent med det namnet.")
 		case db.ErrTaken:
-			msg = "Agentnamnet " + newName + " är redan upptaget."
+			msg = s.t("Agentnamnet {0} är redan upptaget.", newName)
 		}
 		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
 		return
 	}
 	s.adminRedirectFlash(w, r, adminFlashMsg{
 		Kind: "ok", Agent: newName,
-		Text: "Agenten " + name + " heter nu " + newName + ". Sessioner, telegram och framsteg följer med.",
+		Text: s.t("Agenten {0} heter nu {1}. Sessioner, telegram och framsteg följer med.", name, newName),
 	})
 }
 
 // handleAdminDisplayName sätter namnet andra ser. Inloggningen ändras inte.
 func (s *Server) handleAdminDisplayName(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
-		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		s.httpError(w, "ogiltig säkerhetstoken", http.StatusForbidden)
 		return
 	}
 	name := trimName(r.PostFormValue("username"))
@@ -343,19 +343,19 @@ func (s *Server) handleAdminDisplayName(w http.ResponseWriter, r *http.Request) 
 		err = db.SetDisplayName(s.db, name, display)
 	}
 	if err != nil {
-		msg := "Kunde inte spara visningsnamnet: " + err.Error()
+		msg := s.t("Kunde inte spara visningsnamnet: {0}", s.t(err.Error()))
 		switch err {
 		case db.ErrNotFound:
-			msg = "Det finns ingen agent med det namnet."
+			msg = s.t("Det finns ingen agent med det namnet.")
 		case db.ErrTaken:
-			msg = "Namnet " + display + " används redan av en annan agent."
+			msg = s.t("Namnet {0} används redan av en annan agent.", display)
 		}
 		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
 		return
 	}
-	text := "Agenten " + name + " visas nu med sitt agentnamn."
+	text := s.t("Agenten {0} visas nu med sitt agentnamn.", name)
 	if display != "" {
-		text = "Agenten " + name + " visas nu som " + display + ". Inloggningen är oförändrad."
+		text = s.t("Agenten {0} visas nu som {1}. Inloggningen är oförändrad.", name, display)
 	}
 	s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Agent: name, Text: text})
 }
@@ -373,45 +373,45 @@ func (s *Server) handleAdminCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
-		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		s.httpError(w, "ogiltig säkerhetstoken", http.StatusForbidden)
 		return
 	}
 	name := trimName(r.PostFormValue("username"))
 	password := r.PostFormValue("password")
 	generated := false
 	if err := auth.ValidateUsername(name); err != nil {
-		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: err.Error(), Agent: name})
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: s.t(err.Error()), Agent: name})
 		return
 	}
 	display, err := auth.CleanDisplayName(r.PostFormValue("display"))
 	if err != nil {
-		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: err.Error(), Agent: name})
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: s.t(err.Error()), Agent: name})
 		return
 	}
 	if password == "" {
 		password, generated = randomPassword(), true
 	}
 	if err := auth.ValidatePassword(password); err != nil {
-		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: err.Error(), Agent: name})
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: s.t(err.Error()), Agent: name})
 		return
 	}
 	hash, err := auth.HashPassword(password)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	if _, err := db.CreateUser(s.db, name, hash); err != nil {
-		msg := "Kunde inte skapa kontot: " + err.Error()
+		msg := s.t("Kunde inte skapa kontot: {0}", s.t(err.Error()))
 		if err == db.ErrTaken {
-			msg = "Agentnamnet " + name + " är redan upptaget."
+			msg = s.t("Agentnamnet {0} är redan upptaget.", name)
 		}
 		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
 		return
 	}
-	text := "Agenten " + name + " är skapad och kan logga in."
+	text := s.t("Agenten {0} är skapad och kan logga in.", name)
 	if display != "" {
 		if err := db.SetDisplayName(s.db, name, display); err != nil {
-			text += " Visningsnamnet kunde inte sparas: " + err.Error() + "."
+			text += " " + s.t("Visningsnamnet kunde inte sparas: {0}.", s.t(err.Error()))
 		}
 	}
 	s.adminRedirectFlash(w, r, adminFlashMsg{
@@ -427,7 +427,7 @@ func (s *Server) handleAdminPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
-		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		s.httpError(w, "ogiltig säkerhetstoken", http.StatusForbidden)
 		return
 	}
 	name := trimName(r.PostFormValue("username"))
@@ -437,24 +437,24 @@ func (s *Server) handleAdminPassword(w http.ResponseWriter, r *http.Request) {
 		password, generated = randomPassword(), true
 	}
 	if err := auth.ValidatePassword(password); err != nil {
-		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: err.Error(), Agent: name})
+		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: s.t(err.Error()), Agent: name})
 		return
 	}
 	hash, err := auth.HashPassword(password)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	if err := db.UpdatePassword(s.db, name, hash); err != nil {
-		msg := "Kunde inte byta lösenord: " + err.Error()
+		msg := s.t("Kunde inte byta lösenord: {0}", s.t(err.Error()))
 		if err == db.ErrNotFound {
-			msg = "Det finns ingen agent med det namnet."
+			msg = s.t("Det finns ingen agent med det namnet.")
 		}
 		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
 		return
 	}
 	s.adminRedirectFlash(w, r, adminFlashMsg{
 		Kind: "ok", Agent: name, Password: password, ShowPW: generated,
-		Text: "Nytt lösenord satt för " + name + ".",
+		Text: s.t("Nytt lösenord satt för {0}.", name),
 	})
 }

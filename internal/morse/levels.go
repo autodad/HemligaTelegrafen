@@ -44,8 +44,13 @@ func chars(letters []Letter) []string {
 	return out
 }
 
-func Levels() []Level {
-	full := FullAlphabet()
+// Levels är nivåerna på svenska.
+func Levels() []Level { return LevelsFor(Swedish) }
+
+// LevelsFor är nivåerna för ett språk. A–Z introduceras i samma ordning på alla
+// språk; språkets egna bokstäver kommer i nivå 8.
+func LevelsFor(extra []Letter) []Level {
+	full := FullAlphabet(extra)
 	return []Level{
 		{
 			ID: 1, Name: "Signalen",

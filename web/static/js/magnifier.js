@@ -2,6 +2,7 @@
 // glaset visar en förstorad kopia av tavlan, sakerna på väggen och agentens
 // avatar och berättar vad man tittar på. Släpps det på något av dem ligger det
 // kvar, släpps det utanför åker det tillbaka.
+import { t } from './i18n.js';
 const ZOOM = 2.6;
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
@@ -86,12 +87,12 @@ export function initMagnifier(audio) {
     label.classList.toggle('hidden', !hit);
     if (!hit) return;
     if (hit === hero) {
-      label.textContent = `Det här är du, ${hero.dataset.avatarHero}!`;
+      label.textContent = t('Det här är du, {0}!', hero.dataset.avatarHero);
       audio.tick();
       return;
     }
     const earned = hit.dataset.gadget === '1';
-    label.textContent = `${earned ? hit.alt : 'Hemlig pryl'}. ${hit.title}`;
+    label.textContent = `${earned ? hit.alt : t('Hemlig pryl')}. ${hit.title}`;
     if (earned) audio.tick();
   }
 

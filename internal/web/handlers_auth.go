@@ -71,7 +71,7 @@ func (s *Server) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := r.ParseForm(); err != nil {
-		http.Error(w, "ogiltigt formulär", http.StatusBadRequest)
+		s.httpError(w, "ogiltigt formulär", http.StatusBadRequest)
 		return
 	}
 	username := trimName(r.PostFormValue("username"))
@@ -81,7 +81,7 @@ func (s *Server) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 		s.render(w, http.StatusOK, "login", Page{
 			Title: "Logga in",
 			CSRF:  s.ensureCSRFCookie(w, r),
-			Data:  map[string]any{"Page": "login", "Error": msg, "Username": username},
+			Data:  map[string]any{"Page": "login", "Error": s.t(msg), "Username": username},
 		})
 	}
 
@@ -119,17 +119,17 @@ func (s *Server) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 
 	raw, tokenHash, err := auth.NewSessionToken()
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	user, _, err := db.GetUserByUsername(s.db, username)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	csrf := auth.NewCSRF()
 	if err := db.CreateSession(s.db, tokenHash, user.ID, csrf, sessionTTL); err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 
@@ -159,7 +159,7 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 	session := s.sessionFromRequest(r)
 	if session != nil {
 		if err := r.ParseForm(); err != nil || r.PostFormValue("csrf") != session.CSRF {
-			http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+			s.httpError(w, "ogiltig säkerhetstoken", http.StatusForbidden)
 			return
 		}
 		if c, err := r.Cookie(sessionCookie); err == nil {

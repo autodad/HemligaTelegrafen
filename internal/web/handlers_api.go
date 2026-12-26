@@ -12,7 +12,7 @@ func (s *Server) handleGetConfig(w http.ResponseWriter, r *http.Request, session
 	cfg, err := s.configWithWords()
 	if err != nil {
 		s.logger.Printf("ordlistor: %v", err)
-		writeJSONError(w, http.StatusInternalServerError, "internt fel")
+		s.writeJSONError(w, http.StatusInternalServerError, "internt fel")
 		return
 	}
 	writeJSON(w, http.StatusOK, cfg)
@@ -24,7 +24,7 @@ func (s *Server) configWithWords() (*morse.PublicConfig, error) {
 	cfg := *s.morse
 	cfg.Levels = append([]morse.Level(nil), s.morse.Levels...)
 	for i := range cfg.Levels {
-		words, err := db.TrainingWords(s.db, db.DefaultLanguage, cfg.Levels[i].ID)
+		words, err := db.TrainingWords(s.db, s.lang.Code, cfg.Levels[i].ID)
 		if err != nil {
 			return nil, err
 		}
@@ -114,16 +114,16 @@ func (s *Server) handleSetDifficulty(w http.ResponseWriter, r *http.Request, ses
 		Difficulty string `json:"difficulty"`
 	}
 	if err := readJSON(w, r, &req); err != nil {
-		writeJSONError(w, http.StatusBadRequest, err.Error())
+		s.writeJSONError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	difficulty := strings.TrimSpace(strings.ToLower(req.Difficulty))
 	if !validDifficulties[difficulty] {
-		writeJSONError(w, http.StatusBadRequest, "Okänd svårighetsgrad.")
+		s.writeJSONError(w, http.StatusBadRequest, "Okänd svårighetsgrad.")
 		return
 	}
 	if err := db.UpdateUserDifficulty(s.db, session.UserID, difficulty); err != nil {
-		writeJSONError(w, http.StatusInternalServerError, "internt fel")
+		s.writeJSONError(w, http.StatusInternalServerError, "internt fel")
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"difficulty": difficulty})
@@ -135,16 +135,16 @@ func (s *Server) handleSetAvatar(w http.ResponseWriter, r *http.Request, session
 		Avatar string `json:"avatar"`
 	}
 	if err := readJSON(w, r, &req); err != nil {
-		writeJSONError(w, http.StatusBadRequest, err.Error())
+		s.writeJSONError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	avatar := strings.TrimSpace(strings.ToLower(req.Avatar))
 	if !db.ValidAvatar(avatar) {
-		writeJSONError(w, http.StatusBadRequest, "Okänd avatar.")
+		s.writeJSONError(w, http.StatusBadRequest, "Okänd avatar.")
 		return
 	}
 	if err := db.UpdateUserAvatar(s.db, session.UserID, avatar); err != nil {
-		writeJSONError(w, http.StatusInternalServerError, "internt fel")
+		s.writeJSONError(w, http.StatusInternalServerError, "internt fel")
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"avatar": avatar})
@@ -153,7 +153,7 @@ func (s *Server) handleSetAvatar(w http.ResponseWriter, r *http.Request, session
 func (s *Server) handleGetProgress(w http.ResponseWriter, r *http.Request, session *sess) {
 	resp, err := s.buildProgress(session.UserID, session.Difficulty, nil)
 	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, "internt fel")
+		s.writeJSONError(w, http.StatusInternalServerError, "internt fel")
 		return
 	}
 	writeJSON(w, http.StatusOK, resp)

@@ -1,12 +1,12 @@
 {{define "content"}}
 <div class="mx-auto max-w-3xl space-y-4">
   <div class="flex flex-wrap items-center gap-3">
-    <h1 class="text-2xl font-bold text-brass-300">Agentcentralen</h1>
-    <span class="chip">Vuxen-ingång</span>
-    <a class="btn btn-small ml-auto" href="/hem">Till Hem</a>
+    <h1 class="text-2xl font-bold text-brass-300">{{t "Agentcentralen"}}</h1>
+    <span class="chip">{{t "Vuxen-ingång"}}</span>
+    <a class="btn btn-small ml-auto" href="/hem">{{t "Till Hem"}}</a>
     <form method="post" action="/admin/logout">
       <input type="hidden" name="csrf" value="{{.CSRF}}">
-      <button class="btn btn-small" type="submit">Stäng centralen</button>
+      <button class="btn btn-small" type="submit">{{t "Stäng centralen"}}</button>
     </form>
   </div>
 
@@ -15,7 +15,7 @@
   <div class="rounded-xl border border-red-500/40 bg-red-950/40 px-4 py-3 text-red-300" role="alert">
     <p class="text-sm font-semibold">{{.Text}}</p>
     {{if .ShowPW}}
-    <p class="mt-1 text-sm">Slumpat lösenord – visas bara denna gång, ge det till agenten:
+    <p class="mt-1 text-sm">{{t "Slumpat lösenord – visas bara denna gång, ge det till agenten:"}}
       <strong class="phos-box ml-1 px-2 py-0.5 text-lg tracking-widest">{{.Password}}</strong></p>
     {{end}}
   </div>
@@ -23,7 +23,7 @@
   <div class="rounded-xl border border-brass-500/50 bg-brass-900/30 px-4 py-3" role="status">
     <p class="text-sm font-semibold">{{.Text}}</p>
     {{if .ShowPW}}
-    <p class="mt-1 text-sm">Lösenordet visas bara denna gång, ge det till agenten:
+    <p class="mt-1 text-sm">{{t "Lösenordet visas bara denna gång, ge det till agenten:"}}
       <strong class="phos-box ml-1 px-2 py-0.5 text-lg tracking-widest">{{.Password}}</strong></p>
     {{end}}
   </div>
@@ -32,89 +32,89 @@
 
   <div class="grid gap-4 md:grid-cols-2">
     <section class="panel p-5">
-      <h2 class="panel-title">Ny agent</h2>
-      <p class="hint">Användarnamn: a–z, 0–9, _ eller – (3–20 tecken). Lämna lösenordet tomt för ett slumpat – annars sätter du något barnvänligt själv, t.ex. <span class="phos">dino123</span>.</p>
+      <h2 class="panel-title">{{t "Ny agent"}}</h2>
+      <p class="hint">{{t "Användarnamn: a–z, 0–9, _ eller - (3–20 tecken)."}} {{th `Lämna lösenordet tomt för ett slumpat – annars sätter du något barnvänligt själv, t.ex. <span class="phos">dino123</span>.`}}</p>
       <form method="post" action="/admin/agents/create" class="mt-3 space-y-3">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <label class="block">
-          <span class="label">Agentnamn</span>
+          <span class="label">{{t "Agentnamn"}}</span>
           <input class="input" name="username" required maxlength="20" minlength="3" spellcheck="false" autocomplete="off">
         </label>
         <label class="block">
-          <span class="label">Visningsnamn (valfritt)</span>
-          <input class="input" name="display" maxlength="20" spellcheck="false" autocomplete="off" placeholder="t.ex. Eda B">
+          <span class="label">{{t "Visningsnamn (valfritt)"}}</span>
+          <input class="input" name="display" maxlength="20" spellcheck="false" autocomplete="off" placeholder="{{t "t.ex. Eda B"}}">
         </label>
         <label class="block">
-          <span class="label">Lösenord (valfritt)</span>
-          <input class="input" type="text" name="password" maxlength="72" autocomplete="off" placeholder="lämna tomt = slumpat">
+          <span class="label">{{t "Lösenord (valfritt)"}}</span>
+          <input class="input" type="text" name="password" maxlength="72" autocomplete="off" placeholder="{{t "lämna tomt = slumpat"}}">
         </label>
-        <button class="btn btn-brass w-full" type="submit">Skapa agenten</button>
+        <button class="btn btn-brass w-full" type="submit">{{t "Skapa agenten"}}</button>
       </form>
     </section>
 
     <section class="panel p-5">
-      <h2 class="panel-title">Byt lösenord</h2>
-      <p class="hint">Välj agent och sätt ett lösenord åttaåringen kommer ihåg. Lämna fältet tomt för att slumpa ett nytt.</p>
+      <h2 class="panel-title">{{t "Byt lösenord"}}</h2>
+      <p class="hint">{{t "Välj agent och sätt ett lösenord åttaåringen kommer ihåg. Lämna fältet tomt för att slumpa ett nytt."}}</p>
       <form method="post" action="/admin/agents/password" class="mt-3 space-y-3">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <label class="block">
-          <span class="label">Agent</span>
+          <span class="label">{{t "Agent"}}</span>
           <select class="input" name="username" required>
             {{range .Data.Agents}}<option value="{{.Username}}">{{.DisplayName}}{{if ne .DisplayName .Username}} ({{.Username}}){{end}}</option>{{end}}
           </select>
         </label>
         <label class="block">
-          <span class="label">Nytt lösenord (valfritt)</span>
-          <input class="input" type="text" name="password" maxlength="72" autocomplete="off" placeholder="lämna tomt = slumpat">
+          <span class="label">{{t "Nytt lösenord (valfritt)"}}</span>
+          <input class="input" type="text" name="password" maxlength="72" autocomplete="off" placeholder="{{t "lämna tomt = slumpat"}}">
         </label>
-        <button class="btn btn-brass w-full" type="submit">Spara lösenordet</button>
+        <button class="btn btn-brass w-full" type="submit">{{t "Spara lösenordet"}}</button>
       </form>
     </section>
 
     <section class="panel p-5">
-      <h2 class="panel-title">Visningsnamn</h2>
-      <p class="hint">Namnet som syns i spelet. Här går det bra med stora bokstäver, å, ä, ö och mellanslag. Inloggningen ändras inte. Undvik barnets fullständiga namn. Lämna tomt för att visa agentnamnet.</p>
+      <h2 class="panel-title">{{t "Visningsnamn"}}</h2>
+      <p class="hint">{{t "Namnet som syns i spelet. Här går det bra med stora bokstäver, å, ä, ö och mellanslag. Inloggningen ändras inte. Undvik barnets fullständiga namn. Lämna tomt för att visa agentnamnet."}}</p>
       <form method="post" action="/admin/agents/display" class="mt-3 space-y-3">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <label class="block">
-          <span class="label">Agent</span>
+          <span class="label">{{t "Agent"}}</span>
           <select class="input" name="username" required>
             {{range .Data.Agents}}<option value="{{.Username}}">{{.DisplayName}}{{if ne .DisplayName .Username}} ({{.Username}}){{end}}</option>{{end}}
           </select>
         </label>
         <label class="block">
-          <span class="label">Visningsnamn</span>
-          <input class="input" name="display" maxlength="20" spellcheck="false" autocomplete="off" placeholder="t.ex. Eda B">
+          <span class="label">{{t "Visningsnamn"}}</span>
+          <input class="input" name="display" maxlength="20" spellcheck="false" autocomplete="off" placeholder="{{t "t.ex. Eda B"}}">
         </label>
-        <button class="btn btn-brass w-full" type="submit">Spara visningsnamnet</button>
+        <button class="btn btn-brass w-full" type="submit">{{t "Spara visningsnamnet"}}</button>
       </form>
     </section>
 
     <section class="panel p-5">
-      <h2 class="panel-title">Byt agentnamn</h2>
-      <p class="hint">Välj agent och ge den ett nytt namn. Allt agenten gjort – telegram, stjärnor och märken – följer med; sessionen fortsätter gälla, men nästa inloggning sker med det nya namnet. Visningsnamnet ändras inte.</p>
+      <h2 class="panel-title">{{t "Byt agentnamn"}}</h2>
+      <p class="hint">{{t "Välj agent och ge den ett nytt namn. Allt agenten gjort – telegram, stjärnor och märken – följer med; sessionen fortsätter gälla, men nästa inloggning sker med det nya namnet. Visningsnamnet ändras inte."}}</p>
       <form method="post" action="/admin/agents/rename" class="mt-3 space-y-3">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <label class="block">
-          <span class="label">Agent</span>
+          <span class="label">{{t "Agent"}}</span>
           <select class="input" name="username" required>
             {{range .Data.Agents}}<option value="{{.Username}}">{{.DisplayName}}{{if ne .DisplayName .Username}} ({{.Username}}){{end}}</option>{{end}}
           </select>
         </label>
         <label class="block">
-          <span class="label">Nytt agentnamn</span>
-          <input class="input" name="newname" required maxlength="20" minlength="3" spellcheck="false" autocomplete="off" placeholder="t.ex. agent-eda">
+          <span class="label">{{t "Nytt agentnamn"}}</span>
+          <input class="input" name="newname" required maxlength="20" minlength="3" spellcheck="false" autocomplete="off" placeholder="{{t "t.ex. agent-eda"}}">
         </label>
         <button class="btn btn-brass w-full" type="submit"
-                data-confirm="Byta agentnamn? Agenten behåller sitt lösenord men loggar in med det nya namnet.">Byt namn</button>
+                data-confirm="{{t "Byta agentnamn? Agenten behåller sitt lösenord men loggar in med det nya namnet."}}">{{t "Byt namn"}}</button>
       </form>
     </section>
   </div>
 
   <section class="panel p-5">
-    <h2 class="panel-title">Agenter ({{len .Data.Agents}})</h2>
+    <h2 class="panel-title">{{t "Agenter ({0})" (len .Data.Agents)}}</h2>
     {{if not .Data.Agents}}
-    <p class="hint">Inga agenter ännu – skapa den första ovan.</p>
+    <p class="hint">{{t "Inga agenter ännu – skapa den första ovan."}}</p>
     {{else}}
     <ul class="mt-2 space-y-2">
       {{range .Data.Agents}}
@@ -124,10 +124,10 @@
           <div class="min-w-0 flex-1">
             <p class="flex flex-wrap items-center gap-x-2">
               <span class="min-w-0 break-words font-semibold text-brass-300">{{.DisplayName}}</span>
-              {{if .IsModerator}}<span class="chip chip-new">moderator</span>{{end}}
-              {{if .MutedUntil}}<span class="chip chip-locked">tystad till {{svTime .MutedUntil}}</span>{{end}}
+              {{if .IsModerator}}<span class="chip chip-new">{{t "moderator"}}</span>{{end}}
+              {{if .MutedUntil}}<span class="chip chip-locked">{{t "tystad till {0}" (svTime .MutedUntil)}}</span>{{end}}
             </p>
-            <p class="break-words text-xs text-stone-400"><span class="block sm:inline">loggar in som {{.Username}}</span><span class="hidden sm:inline"> · </span><span class="block sm:inline">skapad {{svTime .CreatedAt}}</span></p>
+            <p class="break-words text-xs text-stone-400"><span class="block sm:inline">{{t "loggar in som {0}" .Username}}</span><span class="hidden sm:inline"> · </span><span class="block sm:inline">{{t "skapad {0}" (svTime .CreatedAt)}}</span></p>
           </div>
         </div>
         <div class="mt-2 flex shrink-0 gap-2 sm:mt-0">
@@ -136,21 +136,21 @@
             <input type="hidden" name="username" value="{{.Username}}">
             <input type="hidden" name="on" value="{{if .IsModerator}}0{{else}}1{{end}}">
             <button class="btn btn-small w-full sm:w-36" type="submit"
-                    data-confirm="{{if .IsModerator}}Ta bort moderatorrollen för {{.Username}}?{{else}}Gör {{.Username}} till moderator? Agenten kan då öppna telegraf-tillsynen på /mod.{{end}}">
-              {{if .IsModerator}}Ta bort moderator{{else}}Gör moderator{{end}}</button>
+                    data-confirm="{{if .IsModerator}}{{t "Ta bort moderatorrollen för {0}?" .Username}}{{else}}{{t "Gör {0} till moderator? Agenten kan då öppna telegraf-tillsynen på /mod." .Username}}{{end}}">
+              {{if .IsModerator}}{{t "Ta bort moderator"}}{{else}}{{t "Gör moderator"}}{{end}}</button>
           </form>
           <form class="flex-1 sm:flex-none" method="post" action="/admin/agents/delete">
             <input type="hidden" name="csrf" value="{{$.CSRF}}">
             <input type="hidden" name="username" value="{{.Username}}">
             <button class="btn btn-small btn-danger w-full" type="submit"
-                    data-confirm="Ta bort agenten {{.Username}}? Allt agenten gjort – telegram, stjärnor och märken – försvinner.">Ta bort</button>
+                    data-confirm="{{t "Ta bort agenten {0}? Allt agenten gjort – telegram, stjärnor och märken – försvinner." .Username}}">{{t "Ta bort"}}</button>
           </form>
         </div>
       </li>
       {{end}}
     </ul>
     {{end}}
-    <p class="hint mt-3">Länk till granskningen: <a class="text-brass-300 underline" href="/mod">Telegraf-tillsyn (/mod)</a> – synlig för dig och för agenter du gjort till moderator.</p>
+    <p class="hint mt-3">{{th `Länk till granskningen: <a class="text-brass-300 underline" href="/mod">Telegraf-tillsyn (/mod)</a> – synlig för dig och för agenter du gjort till moderator.`}}</p>
   </section>
 
   {{template "word_filter" .}}

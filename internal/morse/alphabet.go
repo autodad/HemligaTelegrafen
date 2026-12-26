@@ -2,6 +2,8 @@
 // timing och nivåer. Samma konfig serialiseras till frontend via /api/config.
 package morse
 
+import "slices"
+
 // Letter är en bokstav och dess morsesevens.
 type Letter struct {
 	Char string `json:"char"` // "A"
@@ -17,28 +19,25 @@ var baseAlphabet = []Letter{
 	{"Z", "--.."},
 }
 
-// extraAlphabet innehåller de svenska bokstäverna. De kan slås på via
+// Swedish är de svenska bokstäverna utöver A–Z. Andra språk har sina i
+// lang/<kod>/lang.json. De kan slås på i det vanliga trädet via
 // HT_EXTRA_LETTERS (default är bara A–Z).
-var extraAlphabet = map[string]Letter{
-	"Å": {"Å", ".--.-"},
-	"Ä": {"Ä", ".-.-"},
-	"Ö": {"Ö", "---."},
-}
+var Swedish = []Letter{{"Å", ".--.-"}, {"Ä", ".-.-"}, {"Ö", "---."}}
 
-// Alphabet returnerar A–Z plus begärda extra bokstäver i fast ordning Å, Ä, Ö.
-func Alphabet(extra []string) []Letter {
+// AlphabetFor returnerar A–Z plus de av språkets bokstäver som finns i shown,
+// i språkets ordning.
+func AlphabetFor(extra []Letter, shown []string) []Letter {
 	out := append([]Letter(nil), baseAlphabet...)
-	want := map[string]bool{}
-	for _, e := range extra {
-		want[e] = true
-	}
-	for _, k := range []string{"Å", "Ä", "Ö"} {
-		if want[k] {
-			out = append(out, extraAlphabet[k])
+	for _, l := range extra {
+		if slices.Contains(shown, l.Char) {
+			out = append(out, l)
 		}
 	}
 	return out
 }
+
+// Alphabet är AlphabetFor på svenska.
+func Alphabet(shown []string) []Letter { return AlphabetFor(Swedish, shown) }
 
 // digits är siffrorna. De ingår bara i nivå 8 och i radion (där man själv
 // tar fram dem), aldrig i det vanliga alfabetet eller trädet: för nybörjare
@@ -48,9 +47,9 @@ var digits = []Letter{
 	{"6", "-...."}, {"7", "--..."}, {"8", "---.."}, {"9", "----."}, {"0", "-----"},
 }
 
-// FullAlphabet är A–Z, Å, Ä, Ö och siffrorna, oavsett HT_EXTRA_LETTERS.
-func FullAlphabet() []Letter {
-	return append(Alphabet([]string{"Å", "Ä", "Ö"}), digits...)
+// FullAlphabet är A–Z, språkets bokstäver och siffrorna, oavsett HT_EXTRA_LETTERS.
+func FullAlphabet(extra []Letter) []Letter {
+	return append(AlphabetFor(extra, chars(extra)), digits...)
 }
 
 // CodeMap mappar morsesevens -> bokstav (t.ex. ".-" -> "A").

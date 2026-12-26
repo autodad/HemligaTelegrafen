@@ -11,7 +11,7 @@ func TestEncipher(t *testing.T) {
 		{"kodord", "BC", "HE J", "IG K"},
 	}
 	for _, c := range cases {
-		if got, err := Encipher(c.id, c.key, c.text); err != nil || got != c.want {
+		if got, err := Public(nil).Encipher(c.id, c.key, c.text); err != nil || got != c.want {
 			t.Errorf("%s %q: %q %v, vill ha %q", c.id, c.key, got, err, c.want)
 		}
 	}
@@ -20,7 +20,7 @@ func TestEncipher(t *testing.T) {
 		{"skytale", "9", "HEJSAN"}, {"skytale", "8", "HEJ"}, {"spegel", "1", "HEJ"}, {"spegel", "", "O"},
 		{"staket", "6", "HEJ"}, {"kodord", "A", "HEJ"}, {"kodord", "AA", "HEJ"}, {"kodord", "B1", "HEJ"},
 	} {
-		if got, err := Encipher(c[0], c[1], c[2]); err == nil {
+		if got, err := Public(nil).Encipher(c[0], c[1], c[2]); err == nil {
 			t.Errorf("%v ska avvisas, gav %q", c, got)
 		}
 	}

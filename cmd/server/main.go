@@ -15,6 +15,7 @@ import (
 	"hemligatelegrafen/internal/db"
 	"hemligatelegrafen/internal/morse"
 	"hemligatelegrafen/internal/web"
+	"hemligatelegrafen/lang"
 )
 
 func main() {
@@ -26,7 +27,14 @@ func main() {
 	}
 	defer database.Close()
 
-	srvCfg := morse.Public(cfg.ExtraLetters)
+	language, err := lang.Load(cfg.Lang)
+	if err != nil {
+		log.Fatalf("telegrafen: HT_LANG: %v", err)
+	}
+	if err := db.SeedLanguage(database, language.Code, language.Words, language.Filter); err != nil {
+		log.Fatalf("telegrafen: ordlistor: %v", err)
+	}
+	srvCfg := morse.PublicFor(language.Letters, cfg.ExtraLetters)
 	server, err := web.New(database, cfg, srvCfg)
 	if err != nil {
 		log.Fatalf("telegrafen: webb: %v", err)

@@ -46,7 +46,7 @@ func (s *Server) apiGuard(next func(http.ResponseWriter, *http.Request, *sess)) 
 	return func(w http.ResponseWriter, r *http.Request) {
 		session := s.sessionFromRequest(r)
 		if session == nil {
-			writeJSONError(w, http.StatusUnauthorized, "Du är inte inloggad.")
+			s.writeJSONError(w, http.StatusUnauthorized, "Du är inte inloggad.")
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
@@ -58,7 +58,7 @@ func (s *Server) apiGuard(next func(http.ResponseWriter, *http.Request, *sess)) 
 func (s *Server) apiGuardCSRF(next func(http.ResponseWriter, *http.Request, *sess)) http.HandlerFunc {
 	return s.apiGuard(func(w http.ResponseWriter, r *http.Request, session *sess) {
 		if r.Header.Get("X-CSRF-Token") != session.CSRF {
-			writeJSONError(w, http.StatusForbidden, "Säkerhetstoken saknas – ladda om sidan.")
+			s.writeJSONError(w, http.StatusForbidden, "Säkerhetstoken saknas – ladda om sidan.")
 			return
 		}
 		next(w, r, session)

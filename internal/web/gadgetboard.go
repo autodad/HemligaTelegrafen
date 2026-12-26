@@ -93,7 +93,7 @@ func (s *Server) gadgetBoard(earned map[string]bool) []gadgetView {
 	for _, sl := range gadgetSlots {
 		g := gadgetView{
 			Img:    "/static/img/gadget-" + sl.Key + ".png",
-			Name:   sl.Name,
+			Name:   s.t(sl.Name),
 			Cls:    sl.Cls,
 			Badge:  sl.Badge,
 			Earned: earned[sl.Badge],
@@ -102,9 +102,9 @@ func (s *Server) gadgetBoard(earned map[string]bool) []gadgetView {
 			// Målad ruta med egen skugga, skarp nog för förstoringsglaset.
 			g.Img = "/static/img/gadget-" + sl.Key + ".webp"
 			g.Cls = sl.Full
-			g.Tip = "Tjänat! " + badgeTip[sl.Badge]
+			g.Tip = s.t("Tjänat! {0}", badgeTip[sl.Badge])
 		} else {
-			g.Tip = "Låst – " + badgeTip[sl.Badge]
+			g.Tip = s.t("Låst – {0}", badgeTip[sl.Badge])
 		}
 		out = append(out, g)
 	}
@@ -118,8 +118,8 @@ func (s *Server) earnedExtras(slots []gadgetSlot, earned map[string]bool) []gadg
 	for _, sl := range slots {
 		if earned[sl.Badge] {
 			out = append(out, gadgetView{
-				Img: "/static/img/peg-" + sl.Key + ".webp", Name: sl.Name, Cls: sl.Full,
-				Tip: "Tjänat! " + badgeTip[sl.Badge], Badge: sl.Badge, Earned: true,
+				Img: "/static/img/peg-" + sl.Key + ".webp", Name: s.t(sl.Name), Cls: sl.Full,
+				Tip: s.t("Tjänat! {0}", badgeTip[sl.Badge]), Badge: sl.Badge, Earned: true,
 			})
 		}
 	}

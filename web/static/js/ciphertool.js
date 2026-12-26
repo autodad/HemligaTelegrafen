@@ -2,16 +2,17 @@
 // staketet och kodordet. Samma verktyg visar hur ett meddelande kodas (mode
 // 'encode') och används av kodknäckaren (mode 'decode').
 import { LETTERS, encode, decode, railOf } from './cipher.js';
+import { t } from './i18n.js';
 
 const STEP = 360 / LETTERS.length;
 const HELP = {
-  caesar: ['Yttre ringen är ditt meddelande. Bokstaven innanför är den som ska sändas.', 'Vrid skivan tills texten går att läsa.'],
-  skytale: ['Skriv längs staven, rad för rad. Linda sedan av remsan och läs den uppifrån och ner.', 'Remsan är lindad runt staven. Ändra tjockleken tills raderna går att läsa.'],
-  spegel: ['Hitta bokstaven och byt den mot den som står mitt emot.', 'Alfabetet är vikt på mitten. Varje bokstav har bytt plats med den mitt emot.'],
-  staket: ['Skriv i sicksack mellan raderna. Läs sedan en rad i taget.', 'Ändra antalet rader tills sicksacken går att läsa.'],
-  kodord: ['Kodordets bokstäver bestämmer hur långt varje bokstav flyttas. Mottagaren måste få veta ordet på något hemligt sätt!', 'Skriv kodordet som ni har kommit överens om.'],
+  caesar: [t('Yttre ringen är ditt meddelande. Bokstaven innanför är den som ska sändas.'), t('Vrid skivan tills texten går att läsa.')],
+  skytale: [t('Skriv längs staven, rad för rad. Linda sedan av remsan och läs den uppifrån och ner.'), t('Remsan är lindad runt staven. Ändra tjockleken tills raderna går att läsa.')],
+  spegel: [t('Hitta bokstaven och byt den mot den som står mitt emot.'), t('Alfabetet är vikt på mitten. Varje bokstav har bytt plats med den mitt emot.')],
+  staket: [t('Skriv i sicksack mellan raderna. Läs sedan en rad i taget.'), t('Ändra antalet rader tills sicksacken går att läsa.')],
+  kodord: [t('Kodordets bokstäver bestämmer hur långt varje bokstav flyttas. Mottagaren måste få veta ordet på något hemligt sätt!'), t('Skriv kodordet som ni har kommit överens om.')],
 };
-const LABEL = { caesar: 'steg', skytale: 'bokstäver per varv', staket: 'rader' };
+const LABEL = { caesar: t('steg'), skytale: t('bokstäver per varv'), staket: t('rader') };
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -36,7 +37,7 @@ export function mountTool(root, cipher, { mode, text, key = startKey(cipher, mod
   const control = controls();
   if (control) root.append(control);
   // Kodknäckaren vill se texten ändras medan verktyget vrids: den står överst.
-  const result = [el('p', 'mt-2 text-xs uppercase tracking-widest text-stone-500', mode === 'encode' ? 'Det här ska sändas' : 'Så blir texten'), out];
+  const result = [el('p', 'mt-2 text-xs uppercase tracking-widest text-stone-500', mode === 'encode' ? t('Det här ska sändas') : t('Så blir texten')), out];
   root.append(...(mode === 'encode' ? [stage, ...result] : [...result, stage]));
 
   let wheel = null;
@@ -56,12 +57,12 @@ export function mountTool(root, cipher, { mode, text, key = startKey(cipher, mod
     if (cipher.word) {
       const input = el('input', 'input w-full font-mono text-lg uppercase');
       input.maxLength = cipher.max;
-      input.placeholder = 'KODORD';
+      input.placeholder = t('KODORD');
       input.value = key;
       input.autocomplete = 'off';
       input.spellcheck = false;
       input.setAttribute('autocapitalize', 'characters');
-      input.setAttribute('aria-label', 'Kodord');
+      input.setAttribute('aria-label', t('Kodord'));
       input.dataset.keyword = '';
       input.addEventListener('input', () => {
         setKey([...input.value.toUpperCase()].filter((c) => LETTERS.includes(c)).join(''));
@@ -81,7 +82,7 @@ export function mountTool(root, cipher, { mode, text, key = startKey(cipher, mod
     const num = el('b', 'mr-1 text-xl text-brass-200');
     num.dataset.keyValue = '';
     value.append(num, LABEL[cipher.id]);
-    row.append(btn('Minska', '−', -1), value, btn('Öka', '+', 1));
+    row.append(btn(t('Minska'), '−', -1), value, btn(t('Öka'), '+', 1));
     return row;
   }
 
@@ -168,7 +169,7 @@ export function mountTool(root, cipher, { mode, text, key = startKey(cipher, mod
       parent?.append(e);
       return e;
     };
-    const svg = make('svg', { viewBox: '-150 -150 300 300', class: 'cipher-wheel', role: 'img', 'aria-label': 'Chifferskiva' });
+    const svg = make('svg', { viewBox: '-150 -150 300 300', class: 'cipher-wheel', role: 'img', 'aria-label': t('Chifferskiva') });
     const picture = (parent, src, r) => make('image', { href: src, x: -r, y: -r, width: 2 * r, height: 2 * r }, parent);
     // Ett emaljband med ett fält per bokstav; ringarna på bilderna har färre.
     const band = (parent, r, width, cls, textCls) => {

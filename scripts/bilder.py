@@ -19,12 +19,34 @@
 - button_*.png           -> menyns knappar
 
     python3 scripts/bilder.py      (kräver Pillow, körs i projektmappen)
+
+Till ett språk eller ett tema: lägg originalen med samma namn och storlek som i
+images/ i en egen mapp. Bara de som finns där görs om.
+
+    python3 scripts/bilder.py --fran mina-bilder --till themes/rymden/img
+    python3 scripts/bilder.py --fran mina-bilder --till lang/en/img
 """
+import argparse
 import glob
 import os
+import sys
 from PIL import Image, ImageChops, ImageFilter
 
-OUT = "web/static/img/"
+parser = argparse.ArgumentParser(description="Gör spelets bilder ur originalen.")
+parser.add_argument("--fran", default="images", help="mappen med original")
+parser.add_argument("--till", default="web/static/img", help="mappen att skriva till")
+args = parser.parse_args()
+SRC = args.fran.rstrip("/") + "/"
+OUT = args.till.rstrip("/") + "/"
+if not os.path.isdir(SRC):
+    sys.exit(f"Mappen {SRC} finns inte.")
+os.makedirs(OUT, exist_ok=True)
+
+
+def have(name):
+    return os.path.exists(SRC + name)
+
+
 # x0, y0, x1, y1 i originalets pixlar
 BOXES = {
     "lupp": (253, 330, 487, 818),
@@ -39,46 +61,52 @@ BOXES = {
 }
 FEATHER = 5
 
-full = Image.open("images/agent-board.png").convert("RGB")
-W, H = full.size
-for key, box in BOXES.items():
-    crop = full.crop(box)
-    mask = Image.new("L", crop.size, 0)
-    m = 2 * FEATHER
-    mask.paste(255, (m, m, crop.width - m, crop.height - m))
-    crop.putalpha(mask.filter(ImageFilter.GaussianBlur(FEATHER)))
-    crop.save(f"{OUT}gadget-{key}.webp", quality=86, method=6)
-    x0, y0, x1, _ = box
-    size = os.path.getsize(f"{OUT}gadget-{key}.webp") // 1024
-    print(f"{key}: left-[{100*x0/W:.2f}%] top-[{100*y0/H:.2f}%] w-[{100*(x1-x0)/W:.2f}%]  {size} kB")
+if have("agent-board.png"):
+    full = Image.open(SRC + "agent-board.png").convert("RGB")
+    W, H = full.size
+    for key, box in BOXES.items():
+        crop = full.crop(box)
+        mask = Image.new("L", crop.size, 0)
+        m = 2 * FEATHER
+        mask.paste(255, (m, m, crop.width - m, crop.height - m))
+        crop.putalpha(mask.filter(ImageFilter.GaussianBlur(FEATHER)))
+        crop.save(f"{OUT}gadget-{key}.webp", quality=86, method=6)
+        x0, y0, x1, _ = box
+        size = os.path.getsize(f"{OUT}gadget-{key}.webp") // 1024
+        print(f"{key}: left-[{100*x0/W:.2f}%] top-[{100*y0/H:.2f}%] w-[{100*(x1-x0)/W:.2f}%]  {size} kB")
 
-board = Image.open("images/agent-board-empty.png").convert("RGBA")
-board.save(OUT + "agent-board-empty.webp", quality=80, method=6)
-print("tavlan", board.size, os.path.getsize(OUT + "agent-board-empty.webp") // 1024, "kB")
+if have("agent-board-empty.png"):
+    board = Image.open(SRC + "agent-board-empty.png").convert("RGBA")
+    board.save(OUT + "agent-board-empty.webp", quality=80, method=6)
+    print("tavlan", board.size, os.path.getsize(OUT + "agent-board-empty.webp") // 1024, "kB")
 
-login = Image.open("images/login_screen.png").convert("RGBA").resize((1152, 1536), Image.LANCZOS)
-login.save(OUT + "login-plaque.webp", quality=86, method=6)
-logo = Image.open("images/logo_big.png").convert("RGBA").resize((512, 512), Image.LANCZOS)
-logo.save(OUT + "logo_big.png", optimize=True)
+if have("login_screen.png"):
+    login = Image.open(SRC + "login_screen.png").convert("RGBA").resize((1152, 1536), Image.LANCZOS)
+    login.save(OUT + "login-plaque.webp", quality=86, method=6)
+
+if have("logo_big.png"):
+    logo = Image.open(SRC + "logo_big.png").convert("RGBA").resize((512, 512), Image.LANCZOS)
+    logo.save(OUT + "logo_big.png", optimize=True)
 
 # Förstoringsglaset: ju mer blått än rött/grönt, desto genomskinligare. Det blå
 # räknas sedan bort ur kantpixlarna, så att det inte blir någon blå rand.
-glass = Image.open("images/magnifier.jpeg").convert("RGB")
-r, g, b = glass.split()
-rest = ImageChops.lighter(r, g)
-blue = ImageChops.subtract(b, rest)
-alpha = blue.point(lambda v: 0 if v > 225 else 255 if v < 30 else round(255 * (225 - v) / 195))
-glass = Image.merge("RGB", (r, g, ImageChops.darker(b, rest)))
-glass.putalpha(alpha)
-glass = glass.crop(alpha.point(lambda v: 255 if v > 128 else 0).getbbox())
-glass = glass.resize((480, round(480 * glass.height / glass.width)), Image.LANCZOS)
-glass.save(OUT + "forstoringsglas.webp", quality=88, method=6)
-print("förstoringsglas", glass.size)
+if have("magnifier.jpeg"):
+    glass = Image.open(SRC + "magnifier.jpeg").convert("RGB")
+    r, g, b = glass.split()
+    rest = ImageChops.lighter(r, g)
+    blue = ImageChops.subtract(b, rest)
+    alpha = blue.point(lambda v: 0 if v > 225 else 255 if v < 30 else round(255 * (225 - v) / 195))
+    glass = Image.merge("RGB", (r, g, ImageChops.darker(b, rest)))
+    glass.putalpha(alpha)
+    glass = glass.crop(alpha.point(lambda v: 255 if v > 128 else 0).getbbox())
+    glass = glass.resize((480, round(480 * glass.height / glass.width)), Image.LANCZOS)
+    glass.save(OUT + "forstoringsglas.webp", quality=88, method=6)
+    print("förstoringsglas", glass.size)
 
 # Avatarerna: 128 px överallt i spelet och 800 px i förstoringsglaset. En ny
 # avatar ska också läggas till i internal/db/avatars.go.
-os.makedirs(OUT + "avatar/stor", exist_ok=True)
-for path in sorted(glob.glob("images/avatar_*.png")):
+for path in sorted(glob.glob(SRC + "avatar_*.png")):
+    os.makedirs(OUT + "avatar/stor", exist_ok=True)
     key = os.path.basename(path)[len("avatar_"):-len(".png")]
     img = Image.open(path).convert("RGBA")
     img = img.crop(img.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
@@ -89,8 +117,10 @@ for path in sorted(glob.glob("images/avatar_*.png")):
 
 # Menyn: skylten och knapparna. De små runda knapparna (108 av 128 px) får lika
 # stor ram allihop, så att ljudknappen inte hoppar när symbolen byts.
-Image.open("images/Logo_banner.png").convert("RGBA").resize((373, 160), Image.LANCZOS).save(
-    OUT + "logo_banner.png", optimize=True)
+if have("Logo_banner.png"):
+    Image.open(SRC + "Logo_banner.png").convert("RGBA").resize((373, 160), Image.LANCZOS).save(
+        OUT + "logo_banner.png", optimize=True)
+
 NAV = {
     "home": ("home", 108, 128), "sound": ("sound", 108, 128),
     "sound_off": ("sound_off", 108, 128), "logout": ("logout", 108, 128),
@@ -98,7 +128,9 @@ NAV = {
     "inkorg": ("inkorg", 160, 160), "inkorg_messages": ("inkorg_msg", 160, 160),
 }
 for src, (key, size, canvas) in NAV.items():
-    img = Image.open(f"images/button_{src}.png").convert("RGBA")
+    if not have(f"button_{src}.png"):
+        continue
+    img = Image.open(f"{SRC}button_{src}.png").convert("RGBA")
     img = img.crop(img.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
     img = img.resize((size, size), Image.LANCZOS)
     out = Image.new("RGBA", (canvas, canvas))
@@ -135,36 +167,50 @@ PEGS = {
     "medal1": 260, "medal2": 260, "medal3": 260,
 }
 for key, width in PEGS.items():
-    img = cut_out(f"images/peg_{key}.jpeg", width)
+    if not have(f"peg_{key}.jpeg"):
+        continue
+    img = cut_out(f"{SRC}peg_{key}.jpeg", width)
     img.save(f"{OUT}peg-{key}.webp", quality=86, method=6)
     print("peg", key, img.size, os.path.getsize(f"{OUT}peg-{key}.webp") // 1024, "kB")
 
 # Chifferskivan: de två delarna ligger bredvid varandra i originalet.
-disc = Image.open("images/chifferskiva.png").convert("RGBA")
-half = 1460
-for key, box in {"yttre": (0, 0, half, disc.height), "inre": (half, 0, disc.width, disc.height)}.items():
-    part = disc.crop(box)
-    part = part.crop(part.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
-    part = part.resize((560, 560), Image.LANCZOS)
-    part.save(f"{OUT}skiva-{key}.webp", quality=86, method=6)
-    print("chifferskiva", key, os.path.getsize(f"{OUT}skiva-{key}.webp") // 1024, "kB")
+if have("chifferskiva.png"):
+    disc = Image.open(SRC + "chifferskiva.png").convert("RGBA")
+    half = 1460
+    for key, box in {"yttre": (0, 0, half, disc.height), "inre": (half, 0, disc.width, disc.height)}.items():
+        part = disc.crop(box)
+        part = part.crop(part.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+        part = part.resize((560, 560), Image.LANCZOS)
+        part.save(f"{OUT}skiva-{key}.webp", quality=86, method=6)
+        print("chifferskiva", key, os.path.getsize(f"{OUT}skiva-{key}.webp") // 1024, "kB")
 
 # Skytalestaven: beslagen i ändarna behåller sin form och träet emellan töjs
 # med tjockleken (border-image på .rod i input.css).
-rod = Image.open("images/skytalestav_sida.png").convert("RGBA")
-rod = rod.crop(rod.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
-rod = rod.resize((1000, round(1000 * rod.height / rod.width)), Image.LANCZOS)
-rod.save(OUT + "stav.webp", quality=86, method=6)
-print("stav", rod.size, os.path.getsize(OUT + "stav.webp") // 1024, "kB")
+if have("skytalestav_sida.png"):
+    rod = Image.open(SRC + "skytalestav_sida.png").convert("RGBA")
+    rod = rod.crop(rod.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+    rod = rod.resize((1000, round(1000 * rod.height / rod.width)), Image.LANCZOS)
+    rod.save(OUT + "stav.webp", quality=86, method=6)
+    print("stav", rod.size, os.path.getsize(OUT + "stav.webp") // 1024, "kB")
 
-secret = Image.open("images/bakgrund_hemlig.jpeg").convert("RGB").resize((1080, 1920), Image.LANCZOS)
-secret.save(OUT + "bakgrund-hemlig.webp", quality=78, method=6)
-print("hemlig bakgrund", os.path.getsize(OUT + "bakgrund-hemlig.webp") // 1024, "kB")
+if have("bakgrund_hemlig.jpeg"):
+    secret = Image.open(SRC + "bakgrund_hemlig.jpeg").convert("RGB").resize((1080, 1920), Image.LANCZOS)
+    secret.save(OUT + "bakgrund-hemlig.webp", quality=78, method=6)
+    print("hemlig bakgrund", os.path.getsize(OUT + "bakgrund-hemlig.webp") // 1024, "kB")
 
 # Hemliga knappen: släckt till vänster och tänd till höger i originalet.
-knob = Image.open("images/hemlig_knapp.png").convert("RGBA")
-for key, box in {"av": (0, 0, knob.width // 2, knob.height), "pa": (knob.width // 2, 0, knob.width, knob.height)}.items():
-    part = knob.crop(box)
-    part = part.crop(part.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
-    part.resize((160, 160), Image.LANCZOS).save(f"{OUT}hemlig-{key}.webp", quality=88, method=6)
-    print("hemlig knapp", key, os.path.getsize(f"{OUT}hemlig-{key}.webp") // 1024, "kB")
+if have("hemlig_knapp.png"):
+    knob = Image.open(SRC + "hemlig_knapp.png").convert("RGBA")
+    for key, box in {"av": (0, 0, knob.width // 2, knob.height), "pa": (knob.width // 2, 0, knob.width, knob.height)}.items():
+        part = knob.crop(box)
+        part = part.crop(part.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+        part.resize((160, 160), Image.LANCZOS).save(f"{OUT}hemlig-{key}.webp", quality=88, method=6)
+        print("hemlig knapp", key, os.path.getsize(f"{OUT}hemlig-{key}.webp") // 1024, "kB")
+
+# Skrivbordet och telegrafnyckeln, till språk och teman. Originalets är gjorda
+# med magick (se README) och görs inte om här.
+if SRC != "images/" and have("bakgrund.jpeg"):
+    desk = Image.open(SRC + "bakgrund.jpeg").convert("RGB")
+    desk.resize((1080, round(1080 * desk.height / desk.width)), Image.LANCZOS).save(OUT + "bakgrund.jpeg", quality=82)
+if SRC != "images/" and have("nyckel.png"):
+    Image.open(SRC + "nyckel.png").convert("RGBA").resize((512, 512), Image.LANCZOS).save(OUT + "nyckel.png", optimize=True)

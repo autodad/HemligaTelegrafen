@@ -94,20 +94,22 @@ func difficultyName(key, avatar string) string {
 	}
 }
 
+func (s *Server) difficultyName(key, avatar string) string { return s.t(difficultyName(key, avatar)) }
+
 func (s *Server) handleHome(w http.ResponseWriter, r *http.Request, session *sess) {
 	page, err := s.userData("Hem", "home", session)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	levels, err := s.levelViews(session.UserID, session.Difficulty)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	badges, err := db.GetBadges(s.db, session.UserID)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	earned := map[string]bool{}
@@ -133,17 +135,17 @@ func (s *Server) homeData(page *Page, levels []levelView, earned map[string]bool
 	// Svårighetsgradernas namn: det svåraste spåret namnges efter
 	// avatar-gruppen (Agent/Detektiv/Spökjägare/Spion).
 	diffNames := map[string]string{
-		"nyborjare": difficultyName("nyborjare", page.User.Avatar),
-		"aspirant":  difficultyName("aspirant", page.User.Avatar),
-		"agent":     difficultyName("agent", page.User.Avatar),
+		"nyborjare": s.difficultyName("nyborjare", page.User.Avatar),
+		"aspirant":  s.difficultyName("aspirant", page.User.Avatar),
+		"agent":     s.difficultyName("agent", page.User.Avatar),
 	}
 	type diffOption struct{ Key, Name, Desc string }
 	// Svårighetsgradernas namn: det svåraste spåret namnges efter
 	// avatar-gruppen (Agent/Detektiv/Spökjägare/Spion).
 	page.Data["Difficulties"] = []diffOption{
-		{"nyborjare", diffNames["nyborjare"], "Fusk-lappen är alltid framme, med ordet du ska nyckla eller lyssna på."},
-		{"aspirant", diffNames["aspirant"], "Fusk-lappen öppnar och stänger du själv."},
-		{"agent", diffNames["agent"], "Ingen fusk-lapp – för riktiga proffs."},
+		{"nyborjare", diffNames["nyborjare"], s.t("Fusk-lappen är alltid framme, med ordet du ska nyckla eller lyssna på.")},
+		{"aspirant", diffNames["aspirant"], s.t("Fusk-lappen öppnar och stänger du själv.")},
+		{"agent", diffNames["agent"], s.t("Ingen fusk-lapp – för riktiga proffs.")},
 	}
 	page.Data["DiffNames"] = diffNames
 	page.Data["Avatars"] = db.ValidAvatars
@@ -170,12 +172,12 @@ func (s *Server) homeData(page *Page, levels []levelView, earned map[string]bool
 func (s *Server) handleTraining(w http.ResponseWriter, r *http.Request, session *sess) {
 	page, err := s.userData("Träna", "training", session)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	levels, err := s.levelViews(session.UserID, session.Difficulty)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	s.trainingData(&page, levels)
@@ -212,12 +214,12 @@ func (s *Server) handleSecretRadio(w http.ResponseWriter, r *http.Request, sessi
 func (s *Server) radioPage(w http.ResponseWriter, title, name string, session *sess) {
 	page, err := s.userData(title, name, session)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	recipients, err := db.ListAgents(s.db, session.UserID)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	if len(recipients) == 0 {
@@ -232,7 +234,7 @@ func (s *Server) radioPage(w http.ResponseWriter, title, name string, session *s
 	for _, a := range recipients {
 		rank, err := s.rankOf(a.ID, a.Avatar)
 		if err != nil {
-			http.Error(w, "internt fel", http.StatusInternalServerError)
+			s.httpError(w, "internt fel", http.StatusInternalServerError)
 			return
 		}
 		views = append(views, recipientView{Agent: a, Rank: rank})
@@ -240,7 +242,7 @@ func (s *Server) radioPage(w http.ResponseWriter, title, name string, session *s
 	page.Data["Recipients"] = views
 	sent, err := db.ListSent(s.db, session.UserID)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	page.Data["Sent"] = sent
@@ -254,12 +256,12 @@ func (s *Server) radioPage(w http.ResponseWriter, title, name string, session *s
 func (s *Server) handleInbox(w http.ResponseWriter, r *http.Request, session *sess) {
 	page, err := s.userData("Inkorg", "inbox", session)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	messages, err := db.ListInbox(s.db, session.UserID)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	page.Data["Messages"] = messages
@@ -283,7 +285,7 @@ func (s *Server) handleTelegram(w http.ResponseWriter, r *http.Request, session 
 	}
 	page, err := s.userData("Telegram", "telegram", session)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	page.Data["Msg"] = msg
@@ -308,7 +310,7 @@ func (s *Server) handleCrack(w http.ResponseWriter, r *http.Request, session *se
 	}
 	page, err := s.userData("Kodknäckaren", "crack", session)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	page.Data["Msg"] = msg

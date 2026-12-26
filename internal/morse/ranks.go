@@ -29,7 +29,8 @@ type rankTrack struct {
 
 // rankTracks har de svårare spåren sist. Högsta graden kräver nivå 1–7 (14
 // uppdrag); nivå 8 kom till senare och ska inte ta graden från någon. I det svåraste byts %s mot
-// avatarens yrke: agent, detektiv, spökjägare eller spion.
+// avatarens yrke: agent, detektiv, spökjägare eller spion. %S är yrket med stor
+// bokstav, för språk som skriver det så.
 var rankTracks = []rankTrack{
 	{"nyborjare", []rankStep{
 		{1, "recruit", "Rekryt"},
@@ -51,17 +52,19 @@ var rankTracks = []rankTrack{
 	}},
 }
 
+const beginnerRank = "Nybörjare"
+
 // RankFor ger graden ur antalet klarade uppdrag per svårighetsgrad. Det
 // svåraste spåret man klarat något i avgör, så att graden aldrig sjunker
 // när man byter tillbaka till en lättare svårighetsgrad.
-func RankFor(cleared map[string]int, profession string) Rank {
-	best := Rank{Key: "beginner", Name: "Nybörjare"}
-	for i, track := range rankTracks {
+func (c *PublicConfig) RankFor(cleared map[string]int, profession string) Rank {
+	best := Rank{Key: "beginner", Name: c.first}
+	for i, track := range c.ranks {
 		for _, step := range track.Steps {
 			if cleared[track.Difficulty] >= step.Missions {
 				best = Rank{
 					Key:   step.Key,
-					Name:  strings.ReplaceAll(step.Name, "%s", strings.ToLower(profession)),
+					Name:  strings.NewReplacer("%s", strings.ToLower(profession), "%S", profession).Replace(step.Name),
 					Stars: i + 1,
 				}
 			}

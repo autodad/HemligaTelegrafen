@@ -7,24 +7,24 @@
   {{end}}
   <form method="post" action="/login" class="absolute inset-0">
     <input type="hidden" name="csrf" value="{{.CSRF}}">
-    <label class="sr-only" for="login-username">Agentnamn</label>
+    <label class="sr-only" for="login-username">{{t "Agentnamn"}}</label>
     <input id="login-username" name="username" autocomplete="username" required maxlength="20" spellcheck="false"
-           value="{{.Data.Username}}"
+           value="{{.Data.Username}}"{{if not (ownImage "login-plaque.webp")}} placeholder="{{t "Agentnamn"}}"{{end}}
            class="absolute left-[20%] top-[53.5%] h-[5.8%] w-[60%] rounded border-0 bg-transparent px-3 text-base text-brass-200 outline-none focus:outline-none focus:ring-1 focus:ring-brass-400/70">
-    <label class="sr-only" for="login-password">Lösenord</label>
-    <input id="login-password" name="password" type="password" autocomplete="current-password" required
+    <label class="sr-only" for="login-password">{{t "Lösenord"}}</label>
+    <input id="login-password" name="password" type="password" autocomplete="current-password" required{{if not (ownImage "login-plaque.webp")}} placeholder="{{t "Lösenord"}}"{{end}}
            class="absolute left-[20%] top-[68.5%] h-[5.8%] w-[60%] rounded border-0 bg-transparent px-3 text-base text-brass-200 outline-none focus:outline-none focus:ring-1 focus:ring-brass-400/70">
-    <button type="submit" aria-label="Kliva in i radiorummet"
+    <button type="submit" aria-label="{{t "Kliva in i radiorummet"}}"
             class="absolute left-[14.5%] top-[81.5%] h-[7.2%] w-[71%] cursor-pointer rounded-lg border-0 bg-transparent text-transparent transition hover:bg-white/5 active:bg-black/15 focus-visible:ring-2 focus-visible:ring-brass-300 focus:outline-none">
-      Kliva in i radiorummet
+      {{t "Kliva in i radiorummet"}}
     </button>
   </form>
   <button type="button" class="logo-key left-[32%] top-[9.5%] h-[24.5%] w-[36%]" data-logo-key
-          aria-label="Logotypen är en morsenyckel. Håll in för att höra tonen.">{{template "logo_star"}}</button>
+          aria-label="{{t "Logotypen är en morsenyckel. Håll in för att höra tonen."}}">{{template "logo_star"}}</button>
 </div>
 <div class="mt-3 text-center">
-  <a class="btn btn-brass" href="/gast/">Fortsätt som gäst</a>
-  <p class="mt-2 text-xs text-stone-400">Träna morse utan konto. Allt sparas bara på den här enheten.</p>
+  <a class="btn btn-brass" href="/gast/">{{t "Fortsätt som gäst"}}</a>
+  <p class="mt-2 text-xs text-stone-400">{{t "Träna morse utan konto. Allt sparas bara på den här enheten."}}</p>
 </div>
 {{end}}
 

@@ -1,0 +1,31 @@
+{
+  "name": "English",
+  "letters": [],
+  "months": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ],
+  "filter": [
+    "idiot",
+    "stupid",
+    "ugly",
+    "dumb",
+    "moron",
+    "loser",
+    "hate",
+    "crap",
+    "damn",
+    "hell",
+    "jerk"
+  ]
+}

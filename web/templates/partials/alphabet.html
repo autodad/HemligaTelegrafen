@@ -16,15 +16,15 @@
     </button>
     {{end}}
     {{if .Data.DigitsToggle}}
-    <button type="button" class="digits-toggle" data-digits-toggle aria-pressed="false" aria-label="Visa siffrorna" title="Visa eller dölj siffrorna">0–9</button>
+    <button type="button" class="digits-toggle" data-digits-toggle aria-pressed="false" aria-label="{{t "Visa siffrorna"}}" title="{{t "Visa eller dölj siffrorna"}}">0–9</button>
     {{end}}
     <!-- Trädets hjälpnivå bor i kodbokens tomma hörn; när kodboken är dold
          flyttas knapparna in under trädet (placeHelpButtons i fx.js). -->
     <div class="alpha-help" data-help-slot>
-      <div class="segmented" data-help-level role="group" aria-label="Hjälp från trädet">
-        <button type="button" class="seg" data-help="full">Hela trädet</button>
-        <button type="button" class="seg" data-help="last">Sista noden</button>
-        <button type="button" class="seg" data-help="off">Proffs</button>
+      <div class="segmented" data-help-level role="group" aria-label="{{t "Hjälp från trädet"}}">
+        <button type="button" class="seg" data-help="full">{{t "Hela trädet"}}</button>
+        <button type="button" class="seg" data-help="last">{{t "Sista noden"}}</button>
+        <button type="button" class="seg" data-help="off">{{t "Proffs"}}</button>
       </div>
     </div>
   </div>

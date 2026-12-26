@@ -13,9 +13,12 @@ const PRECACHE = [
   '/offline',
   '/api/config',
   '/static/css/app.css',
+  '/static/css/theme.css',
   '/static/js/app.js',
   '/static/js/boot.js',
   '/static/js/config.js',
+  '/static/js/i18n.js',
+  '/static/js/lang.js',
   '/static/js/fx.js',
   '/static/js/audio.js',
   '/static/js/keyer.js',
@@ -92,7 +95,10 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith('ht-') && k !== CACHE).map((k) => caches.delete(k)));
+    // Bara äldre versioner av den egna cachen: spelet kan ligga på flera språk
+    // på samma värd (ht-gast-…, ht-gast-en-…).
+    const kind = (k) => k.slice(0, k.lastIndexOf('-'));
+    await Promise.all(keys.filter((k) => k !== CACHE && kind(k) === kind(CACHE)).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });

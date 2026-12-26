@@ -1,12 +1,12 @@
 {{define "content"}}
 <div class="panel mx-auto w-full max-w-xl p-3">
   <div class="flex flex-wrap items-baseline gap-x-3">
-    <h1 class="text-xl font-bold text-brass-300">Inkorg</h1>
-    <p class="text-sm text-stone-400">Telegram till agent {{.User.DisplayName}}.</p>
+    <h1 class="text-xl font-bold text-brass-300">{{t "Inkorg"}}</h1>
+    <p class="text-sm text-stone-400">{{t "Telegram till agent {0}." .User.DisplayName}}</p>
   </div>
   {{if .Data.Empty}}
   <p class="mt-4 rounded-xl border border-olive-700/60 bg-olive-900/60 p-6 text-center text-stone-400">
-    Inga telegram ännu. Be en agent vän sända något till dig från Radion!
+    {{t "Inga telegram ännu. Be en agent vän sända något till dig från Radion!"}}
   </p>
   {{else}}
   <ul class="mt-2 space-y-1.5">
@@ -17,7 +17,7 @@
         {{avatarHTML .SenderAvatar .Sender}}
         <span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           <strong class="truncate text-brass-300">{{.Sender}}</strong>
-          {{if and .Decoded .Cipher (not .Solved)}}<span class="chip chip-secret">Går inte att läsa?</span>{{else if .Solved}}<span class="chip chip-go">Koden knäckt</span>{{else if .Decoded}}<span class="chip chip-go">Avkodat</span>{{else if .Read}}<span class="chip chip-locked">Läst, olöst</span>{{else}}<span class="chip chip-new">Nytt telegram!</span>{{end}}
+          {{if and .Decoded .Cipher (not .Solved)}}<span class="chip chip-secret">{{t "Går inte att läsa?"}}</span>{{else if .Solved}}<span class="chip chip-go">{{t "Koden knäckt"}}</span>{{else if .Decoded}}<span class="chip chip-go">{{t "Avkodat"}}</span>{{else if .Read}}<span class="chip chip-locked">{{t "Läst, olöst"}}</span>{{else}}<span class="chip chip-new">{{t "Nytt telegram!"}}</span>{{end}}
         </span>
         <span class="ml-auto shrink-0 text-xs text-stone-500">{{svTime .CreatedAt}}</span>
       </a>

@@ -3,6 +3,8 @@
 # pushar den till grenen gh-pages. Koden på den nuvarande grenen rörs inte.
 #
 #   sh scripts/publicera-gast.sh
+#   SPRAK="sv en" sh scripts/publicera-gast.sh    svenska, och engelska på /en/
+#   TEMA=marin sh scripts/publicera-gast.sh       med ett tema
 #
 # Första gången: slå på sidan på GitHub under Settings > Pages, med
 # "Deploy from a branch", grenen gh-pages och mappen / (root).
@@ -12,9 +14,15 @@ cd "$(dirname "$0")/.."
 BASE=${BASE:-/HemligaTelegrafen}   # sidans adress = namnet på projektet på GitHub
 REMOTE=${REMOTE:-origin}
 OUT=dist/gast
+SPRAK=${SPRAK:-sv}                 # det första hamnar på BASE, resten på BASE/<kod>
+TEMA=${TEMA:-}
 
 rm -rf "$OUT"
-go run ./cmd/gast -base "$BASE" -out "$OUT"
+FIRST=1
+for KOD in $SPRAK; do
+  if [ "$FIRST" ]; then SUB=; FIRST=; else SUB=/$KOD; fi
+  go run ./cmd/gast -base "$BASE$SUB" -out "$OUT$SUB" -lang "$KOD" -theme "$TEMA"
+done
 
 # En commit byggs direkt av mappen, utan att byta gren.
 GIT_INDEX_FILE=$(mktemp -u)
