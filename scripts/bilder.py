@@ -21,7 +21,8 @@
     python3 scripts/bilder.py      (kräver Pillow, körs i projektmappen)
 
 Till ett språk eller ett tema: lägg originalen med samma namn och storlek som i
-images/ i en egen mapp. Bara de som finns där görs om.
+images/ i en egen mapp. Bara de som finns där görs om. Finns logo_big.png men
+ingen tavla eller inloggningsskylt sätts logotypen på de vanliga.
 
     python3 scripts/bilder.py --fran mina-bilder --till themes/rymden/img
     python3 scripts/bilder.py --fran mina-bilder --till lang/en/img
@@ -80,8 +81,21 @@ if have("agent-board-empty.png"):
     board.save(OUT + "agent-board-empty.webp", quality=80, method=6)
     print("tavlan", board.size, os.path.getsize(OUT + "agent-board-empty.webp") // 1024, "kB")
 
-if have("login_screen.png"):
-    login = Image.open(SRC + "login_screen.png").convert("RGBA").resize((1152, 1536), Image.LANCZOS)
+elif have("logo_big.png"):
+    # Bara logotypen är ritad: sätt den på tavlan, precis ovanpå den svenska.
+    board = Image.open("images/agent-board-empty.png").convert("RGBA")
+    logo = Image.open(SRC + "logo_big.png").convert("RGBA").resize((1170, 1170), Image.LANCZOS)
+    board.alpha_composite(logo, (759, 174))
+    board.save(OUT + "agent-board-empty.webp", quality=80, method=6)
+
+if have("login_screen.png") or have("logo_big.png"):
+    if have("login_screen.png"):
+        login = Image.open(SRC + "login_screen.png").convert("RGBA")
+    else: # bara logotypen är ritad, som för tavlan
+        login = Image.open("images/login_screen.png").convert("RGBA")
+        logo = Image.open(SRC + "logo_big.png").convert("RGBA").resize((759, 759), Image.LANCZOS)
+        login.alpha_composite(logo, (484, 121))
+    login = login.resize((1152, 1536), Image.LANCZOS)
     login.save(OUT + "login-plaque.webp", quality=86, method=6)
 
 if have("logo_big.png"):

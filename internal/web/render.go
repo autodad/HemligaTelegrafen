@@ -12,7 +12,6 @@ import (
 
 	"hemligatelegrafen/internal/db"
 	"hemligatelegrafen/internal/morse"
-	"hemligatelegrafen/lang"
 )
 
 // UserInfo är den inloggade agenten i templates.
@@ -181,8 +180,6 @@ func (s *Server) funcMap() template.FuncMap {
 		"t": s.t, "th": s.th,
 		"lang":       func() string { return s.lang.Code },
 		"themeColor": func() string { return s.theme.Color },
-		// ownImage: har språket eller temat en egen version av bilden?
-		"ownImage":   func(name string) bool { _, ok := s.assets["img/"+name]; return ok || s.lang.Code == lang.Source },
 		"svTime":     s.shortTime,
 		"stars":      starsBars,
 		"initial":    initial,

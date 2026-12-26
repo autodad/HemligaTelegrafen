@@ -39,7 +39,7 @@ create the agents. They log in at `http://localhost:8080`.
 Add `HT_THEME=marin` to `.env` for a blue theme. The other settings are described in
 [.env.example](.env.example) and the [Swedish README](README.md), both in Swedish.
 
-A few pictures, such as the logo, still have Swedish text.
+The login plaque still has some Swedish text.
 
 ## Translate it, draw for it or give it a new look
 
@@ -54,7 +54,7 @@ You don't need to know Swedish. The English translation is there to work from.
 | Language | Code | Texts and words | Pictures |
 |----------|------|-----------------|----------|
 | Swedish  | `sv` | ✓ | ✓ |
-| English  | `en` | ✓ | wanted |
+| English  | `en` | ✓ | login plaque wanted |
 
 ## Licence
 

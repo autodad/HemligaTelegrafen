@@ -9,10 +9,10 @@
     <input type="hidden" name="csrf" value="{{.CSRF}}">
     <label class="sr-only" for="login-username">{{t "Agentnamn"}}</label>
     <input id="login-username" name="username" autocomplete="username" required maxlength="20" spellcheck="false"
-           value="{{.Data.Username}}"{{if not (ownImage "login-plaque.webp")}} placeholder="{{t "Agentnamn"}}"{{end}}
+           value="{{.Data.Username}}"{{if ne lang "sv"}} placeholder="{{t "Agentnamn"}}"{{end}}
            class="absolute left-[20%] top-[53.5%] h-[5.8%] w-[60%] rounded border-0 bg-transparent px-3 text-base text-brass-200 outline-none focus:outline-none focus:ring-1 focus:ring-brass-400/70">
     <label class="sr-only" for="login-password">{{t "Lösenord"}}</label>
-    <input id="login-password" name="password" type="password" autocomplete="current-password" required{{if not (ownImage "login-plaque.webp")}} placeholder="{{t "Lösenord"}}"{{end}}
+    <input id="login-password" name="password" type="password" autocomplete="current-password" required{{if ne lang "sv"}} placeholder="{{t "Lösenord"}}"{{end}}
            class="absolute left-[20%] top-[68.5%] h-[5.8%] w-[60%] rounded border-0 bg-transparent px-3 text-base text-brass-200 outline-none focus:outline-none focus:ring-1 focus:ring-brass-400/70">
     <button type="submit" aria-label="{{t "Kliva in i radiorummet"}}"
             class="absolute left-[14.5%] top-[81.5%] h-[7.2%] w-[71%] cursor-pointer rounded-lg border-0 bg-transparent text-transparent transition hover:bg-white/5 active:bg-black/15 focus-visible:ring-2 focus-visible:ring-brass-300 focus:outline-none">

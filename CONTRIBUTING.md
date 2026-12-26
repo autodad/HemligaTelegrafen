@@ -127,20 +127,30 @@ These pictures have Swedish text in them and need a version for each language:
 | `login-plaque.webp` | `login_screen.png` | 1728×2304 | Name, "Log in, agent", field labels and the button |
 | `peg-efterlyst.webp` | `peg_efterlyst.jpeg` | 1728×2304 | A "Wanted" poster |
 
-English has none of these yet, so they are a good place to start.
+Logos without text are in `images/blank/`, ready for you to write the name in your
+language. Save them as PNG with a transparent background; JPEG gives them a black box.
+You only need to draw the logo once: if your folder has no `agent-board-empty.png`, the
+script below puts your `logo_big.png` on the board for you, and in the same way on the
+login plaque if there is no `login_screen.png`.
+
+English has the logo everywhere, but the other texts on the login plaque are still in
+Swedish. A new plaque is welcome. The poster stays in Swedish on purpose: children can
+learn "Efterlyst" from it, the way Swedish children learn "R.I.P." from American cartoons.
+You may of course translate it for your language.
 
 Keep the size of the original and the position of everything in it. The game places
 the login fields, the button and the gadgets on top of the picture.
 
 Put your originals in a folder of their own, with the same names as in `images/`, and
-let the script make the game's versions (needs Python with Pillow):
+let the script make the game's versions (needs Python with Pillow). For German, with the
+originals in `images/de/`:
 
 ```sh
-python3 scripts/bilder.py --fran my-pictures --till lang/en/img
+python3 scripts/bilder.py --fran images/de --till lang/de/img
 ```
 
-Include the originals in your pull request if you can, in `images/<code or theme>/`,
-so that others can keep working on them.
+Include the originals in your pull request if you can, so that others can keep working on
+them.
 
 ## Make a theme
 

@@ -209,7 +209,8 @@ befintlig `telegrafen.db` är säkra och bevarar all data.
 
 En server har ett språk och ett tema, som väljs med `HT_LANG` och `HT_THEME`. Med
 engelska ändras texterna, alfabetet, orden i träningen och startorden i ordfiltret.
-Bilderna med text i är fortfarande på svenska tills någon ritar nya.
+Logotypen finns på engelska, men de andra texterna på inloggningsskylten är
+fortfarande på svenska. Det är efterlysningen också, med flit. Logotyper utan text finns i `images/blank/`.
 
 Översättningarna ligger i `lang/`, teman i `themes/`. **[CONTRIBUTING.md](CONTRIBUTING.md)**
 (på engelska) beskriver hur man lägger till ett språk, ritar bilder eller gör ett tema.
