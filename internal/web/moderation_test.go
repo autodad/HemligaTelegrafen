@@ -244,16 +244,39 @@ func TestModRemoveMessage(t *testing.T) {
 		t.Fatalf("borttagning ska redirecta (303), fick %d", code)
 	}
 
-	// Mottagarens telegram är nu den vänliga notisen (text + morse bytt).
-	msg, err := db.GetMessageForRecipient(database, 1, 2)
+	// Telegrammet är helt borta hos mottagaren.
+	if code, _ := mod.get(t, "/inkorg/1"); code != http.StatusNotFound {
+		t.Errorf("borttaget telegram ska ge 404, fick %d", code)
+	}
+	if _, body := mod.get(t, "/inkorg"); strings.Contains(body, "/inkorg/1") {
+		t.Error("borttaget telegram ska inte ligga kvar i inkorgen")
+	}
+
+	// Byt mottagare: agent2 blir av med telegrammet och den nya får det.
+	if _, err := db.CreateUser(database, "agent9", "hash"); err != nil {
+		t.Fatal(err)
+	}
+	nine, _, err := db.GetUserByUsername(database, "agent9")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if msg.BodyText != db.RemovedMessageNotice {
-		t.Errorf("telegram ska visa notisen, fick %q", msg.BodyText)
+	if code, r := sender.postJSON(t, "/api/messages", map[string]any{"to": "agent2", "text": "FEL AGENT"}, csrf); code != http.StatusOK {
+		t.Fatalf("sändning: %d %v", code, r)
 	}
-	if !strings.Contains(msg.Morse, " / ") {
-		t.Errorf("notisen ska vara kodad till morse, fick %q", msg.Morse)
+	if _, body := mod.get(t, "/mod"); !strings.Contains(body, `<option value="agent9">`) || strings.Contains(body, `<option value="agent1">`) || strings.Contains(body, `<option value="agent2">`) {
+		t.Error("listan ska ha andra agenter men inte avsändaren eller nuvarande mottagare")
+	}
+	if code, _ := mod.postForm(t, "/mod/reassign", url.Values{"id": {"2"}, "to": {"agent9"}}); code != http.StatusForbidden {
+		t.Errorf("byte utan csrf ska ge 403, fick %d", code)
+	}
+	if code, _ := mod.postForm(t, "/mod/reassign", url.Values{"csrf": {string(m[1])}, "id": {"2"}, "to": {"agent9"}}); code != http.StatusSeeOther {
+		t.Fatalf("byte ska redirecta (303), fick %d", code)
+	}
+	if code, _ := mod.get(t, "/inkorg/2"); code != http.StatusNotFound {
+		t.Errorf("flyttat telegram ska ge 404 hos den gamla mottagaren, fick %d", code)
+	}
+	if msg, err := db.GetMessageForRecipient(database, 2, nine.ID); err != nil || msg.BodyText != "FEL AGENT" {
+		t.Errorf("den nya mottagaren ska ha telegrammet: %v %+v", err, msg)
 	}
 
 	// Tystningsflödet: moderatorn tystar agent1 och agent1 blockeras.
@@ -377,4 +400,27 @@ func TestModeratorEditsWordFilter(t *testing.T) {
 	if body := post("/mod/filter/remove", "tönt"); !strings.Contains(body, "borttaget ur filtret") || send() != http.StatusOK {
 		t.Error("ordet ska släppas igenom igen")
 	}
+}
+
+// TestRecipientMustBeChosen: med flera agenter är ingen förvald, så att ett
+// telegram inte råkar gå till den första i listan.
+func TestRecipientMustBeChosen(t *testing.T) {
+	s, database := newServer(t)
+	seedAgents(t, database)
+	c := newClient(t, s.Routes())
+	c.login(t, "agent1", "losen-agent1")
+	const placeholder = `<option value="">Välj agent …</option>`
+	check := func(want bool) {
+		t.Helper()
+		for _, path := range []string{"/radio", "/radio/hemlig"} {
+			if _, body := c.get(t, path); strings.Contains(body, placeholder) != want {
+				t.Errorf("%s: \"Välj agent …\" ska finnas: %v", path, want)
+			}
+		}
+	}
+	check(false) // bara en möjlig mottagare: inget att välja på
+	if _, err := db.CreateUser(database, "agent9", "hash"); err != nil {
+		t.Fatal(err)
+	}
+	check(true)
 }

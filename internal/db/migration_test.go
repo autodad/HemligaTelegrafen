@@ -46,6 +46,7 @@ func buildLegacyDB(t *testing.T, path string) {
 		)`,
 		`INSERT INTO users (username, password_hash, difficulty, avatar) VALUES ('gammal', 'hash', 'agent', 'dino_agent')`,
 		`INSERT INTO messages (sender_id, recipient_id, body_text, morse) VALUES (1, 1, 'HEJ', '.... . .---')`,
+		`INSERT INTO messages (sender_id, recipient_id, body_text, morse) VALUES (1, 1, '[Meddelandet borttaget av radiooperatören]', '-')`,
 		`INSERT INTO users (username, password_hash, difficulty) VALUES ('aspirant', 'hash2', 'aspirant')`,
 		// Gammal level_progress (utan svårighetsgrad) – ska bäras över till
 		// respektive agents NUVARANDE svårighetsgrad av migration 005.
@@ -83,6 +84,12 @@ func TestMigration004UpgradesLegacyDatabase(t *testing.T) {
 		t.Fatalf("migrering av gammal databas misslyckades: %v", err)
 	}
 	defer handle.Close()
+
+	// Gamla notiser om borttagna telegram städas bort (015), resten är kvar.
+	var texts string
+	if err := handle.QueryRow(`SELECT group_concat(body_text) FROM messages`).Scan(&texts); err != nil || texts != "HEJ" {
+		t.Errorf("bara det riktiga telegrammet ska vara kvar: %v %q", err, texts)
+	}
 
 	// Befintlig data får aldrig tappas bort.
 	u, _, err := GetUserByUsername(handle, "gammal")
@@ -193,8 +200,8 @@ func TestMigrationsAreIdempotent(t *testing.T) {
 	if err := handle2.QueryRow(`SELECT COUNT(*) FROM schema_migrations`).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
-	if n != 14 {
-		t.Errorf("fjorton migreringar ska vara registrerade, fick %d", n)
+	if n != 15 {
+		t.Errorf("femton migreringar ska vara registrerade, fick %d", n)
 	}
 	u, err := GetUserByID(handle2, id)
 	if err != nil || u.Difficulty != "agent" {

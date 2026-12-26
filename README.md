@@ -184,9 +184,8 @@ uppmaning att skriva om, och försöket loggas. Siffror som ersätter bokstäver
 (`1D1OT`) stoppas också. På `http://<värd>:8080/mod`
 (**telegraf-tillsynen**, syns för admin och utsedda moderatorer, alla
 andra får 404) granskas de senaste telegrammen med text och morse; elaka
-telegram tas bort (mottagaren ser notisen
-`[Meddelandet borttaget av radiooperatören]`) och elaka avsändare kan
-tystas i 24 timmar. Databasen migreras automatiskt vid start
+telegram tas bort (de försvinner helt hos mottagaren), telegram som hamnat fel
+kan få en ny mottagare, och elaka avsändare kan tystas i 24 timmar. Databasen migreras automatiskt vid start
 (`schema_migrations`, transaktion per steg) så uppdateringar av en
 befintlig `telegrafen.db` är säkra och bevarar all data.
 

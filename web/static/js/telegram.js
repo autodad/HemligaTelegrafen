@@ -185,7 +185,7 @@ export function init(cfg, audio) {
     const text = words.map(w => w.map(code => codeMap.get(code)).join('')).join(' ');
     try {
       let resp = await postJSON(`/api/messages/${id}/guess`, { text });
-      // Ett telegram som radiooperatören tagit bort har en annan text än signalen.
+      // Skiljer sig den sparade texten från signalen ska barnet ändå inte fastna.
       if (!resp.correct) resp = await postJSON(`/api/messages/${id}/decode`, {});
       win(resp);
     } catch (e) {

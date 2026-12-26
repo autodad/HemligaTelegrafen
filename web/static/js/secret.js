@@ -58,6 +58,8 @@ export function init(cfg, audio) {
     desc.textContent = c.desc;
     b.append(name, desc);
     b.addEventListener('click', () => {
+      const to = $('[data-recipient]'); // gästen har ingen mottagarlista
+      if (to && !to.value) { toast('Välj en agent att sända till.'); to.focus(); return; }
       if (!plain()) { toast('Skriv ett meddelande först!'); textEl.focus(); return; }
       cipher = c;
       feedback.textContent = '';

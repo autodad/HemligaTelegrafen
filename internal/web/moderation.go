@@ -13,7 +13,6 @@ import (
 	"unicode"
 
 	"hemligatelegrafen/internal/db"
-	"hemligatelegrafen/internal/morse"
 )
 
 // normalizeForFilter gör text jämförbar: versaler, å/ä -> A, ö -> O och
@@ -121,7 +120,7 @@ func (s *Server) modFormCheck(w http.ResponseWriter, r *http.Request) bool {
 }
 
 // handleMod visar tillsynen: senaste telegrammen (med text och morse),
-// stoppade försök från ordfiltret och möjlighet att ta bort/tysta.
+// stoppade försök från ordfiltret och möjlighet att ta bort, byta mottagare och tysta.
 func (s *Server) handleMod(w http.ResponseWriter, r *http.Request, _ *sess) {
 	messages, err := db.ListRecentMessages(s.db, 100)
 	if err != nil {
@@ -138,8 +137,14 @@ func (s *Server) handleMod(w http.ResponseWriter, r *http.Request, _ *sess) {
 		http.Error(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
+	agents, err := db.ListAgents(s.db, 0)
+	if err != nil {
+		http.Error(w, "internt fel", http.StatusInternalServerError)
+		return
+	}
 	data := map[string]any{
 		"Page":         "mod",
+		"Agents":       agents,
 		"Messages":     messages,
 		"Events":       events,
 		"IsAdmin":      admin.valid(r),
@@ -156,7 +161,7 @@ func (s *Server) handleMod(w http.ResponseWriter, r *http.Request, _ *sess) {
 	})
 }
 
-// handleModRemove byter ut ett olämpligt telegram mot en vänlig notis.
+// handleModRemove tar bort ett telegram helt, även hos mottagaren.
 func (s *Server) handleModRemove(w http.ResponseWriter, r *http.Request, _ *sess) {
 	if !s.modFormCheck(w, r) {
 		return
@@ -166,13 +171,7 @@ func (s *Server) handleModRemove(w http.ResponseWriter, r *http.Request, _ *sess
 		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Telegrammet hittades inte."})
 		return
 	}
-	notice := normalizeForFilter(db.RemovedMessageNotice)
-	noticeMorse, err := morse.EncodeText(notice, morse.CharMap(s.morse.Alphabet.Letters))
-	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
-		return
-	}
-	if err := db.HideMessage(s.db, id, db.RemovedMessageNotice, noticeMorse); err != nil {
+	if err := db.DeleteMessage(s.db, id); err != nil {
 		msg := "Kunde inte ta bort telegrammet: " + err.Error()
 		if err == db.ErrNotFound {
 			msg = "Telegrammet finns inte (kanske redan borttaget)."
@@ -180,10 +179,33 @@ func (s *Server) handleModRemove(w http.ResponseWriter, r *http.Request, _ *sess
 		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg})
 		return
 	}
-	s.modRedirectFlash(w, r, adminFlashMsg{
-		Kind: "ok",
-		Text: "Telegrammet är borttaget – mottagaren ser nu en vänlig notis i stället.",
-	})
+	s.modRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Text: "Telegrammet är borttaget och syns inte längre hos mottagaren."})
+}
+
+// handleModReassign flyttar ett telegram som sänts till fel agent.
+func (s *Server) handleModReassign(w http.ResponseWriter, r *http.Request, _ *sess) {
+	if !s.modFormCheck(w, r) {
+		return
+	}
+	id, err := strconv.ParseInt(r.PostFormValue("id"), 10, 64)
+	if err != nil {
+		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Telegrammet hittades inte."})
+		return
+	}
+	recipient, _, err := db.GetUserByUsername(s.db, trimName(r.PostFormValue("to")))
+	if err != nil {
+		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Välj en agent som finns i radiorummet."})
+		return
+	}
+	if err := db.ReassignMessage(s.db, id, recipient.ID); err != nil {
+		msg := "Kunde inte byta mottagare: " + err.Error()
+		if err == db.ErrNotFound {
+			msg = "Telegrammet kunde inte flyttas: det är borttaget, ligger redan hos " + recipient.DisplayName + " eller är sänt av samma agent."
+		}
+		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg})
+		return
+	}
+	s.modRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Text: "Telegrammet ligger nu som nytt i inkorgen hos " + recipient.DisplayName + "."})
 }
 
 // handleModMute tystar (eller släpper fram) en agent i 24 timmar.

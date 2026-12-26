@@ -154,6 +154,7 @@ func (s *Server) Routes() http.Handler {
 	// får 404, så att barnen aldrig ens ser att sidan finns.
 	mux.HandleFunc("GET /mod", s.modGuard(s.handleMod))
 	mux.HandleFunc("POST /mod/remove", s.modGuard(s.handleModRemove))
+	mux.HandleFunc("POST /mod/reassign", s.modGuard(s.handleModReassign))
 	mux.HandleFunc("POST /mod/mute", s.modGuard(s.handleModMute))
 	mux.HandleFunc("POST /mod/filter/add", s.modGuard(s.handleModFilterAdd))
 	mux.HandleFunc("POST /mod/filter/remove", s.modGuard(s.handleModFilterRemove))

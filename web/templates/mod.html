@@ -8,7 +8,7 @@
       <a class="btn btn-small" href="/hem">Till Hem</a>
     </div>
   </div>
-  <p class="text-sm text-stone-400">Här ser du de senaste telegrammen som sänts i radiorummet. Ta bort elaka telegram (mottagaren får en vänlig notis i stället) och tysta i 24 timmar vid behov.</p>
+  <p class="text-sm text-stone-400">Här ser du de senaste telegrammen som sänts i radiorummet. Ta bort telegram (de försvinner helt hos mottagaren), byt mottagare om ett telegram hamnat fel och tysta i 24 timmar vid behov.</p>
 
   {{with .Data.Flash}}
   {{if eq .Kind "error"}}
@@ -51,7 +51,7 @@
     <p class="hint mt-2">Inga telegram ännu.</p>
     {{else}}
     <ul class="mt-2 space-y-2">
-      {{range .Data.Messages}}
+      {{range $msg := .Data.Messages}}
       <li class="rounded-lg border border-olive-700/60 bg-olive-900/60 px-3 py-2">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
           {{avatarHTML .SenderAvatar .Sender}}
@@ -71,7 +71,7 @@
             <input type="hidden" name="csrf" value="{{$.CSRF}}">
             <input type="hidden" name="id" value="{{.ID}}">
             <button class="btn btn-small btn-danger" type="submit"
-                    data-confirm="Ta bort telegrammet från {{.Sender}} till {{.Recipient}}? Mottagaren ser en vänlig notis i stället.">Ta bort telegram</button>
+                    data-confirm="Ta bort telegrammet från {{.Sender}} till {{.Recipient}}? Det försvinner helt och går inte att få tillbaka.">Ta bort telegram</button>
           </form>
           {{if .SenderMuted}}
           <form method="post" action="/mod/mute">
@@ -90,6 +90,15 @@
           </form>
           {{end}}
         </div>
+        <form method="post" action="/mod/reassign" class="mt-2 flex items-center gap-2">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <input type="hidden" name="id" value="{{.ID}}">
+          <select class="input min-w-0 flex-1" name="to" required aria-label="Ny mottagare för telegrammet från {{.Sender}}">
+            <option value="">Välj ny mottagare …</option>
+            {{range $.Data.Agents}}{{if and (ne .Username $msg.SenderUsername) (ne .Username $msg.RecipientUsername)}}<option value="{{.Username}}">{{.DisplayName}}{{if ne .DisplayName .Username}} ({{.Username}}){{end}}</option>{{end}}{{end}}
+          </select>
+          <button class="btn btn-small" type="submit">Byt mottagare</button>
+        </form>
       </li>
       {{end}}
     </ul>

@@ -141,7 +141,7 @@ func TestProgressAndBadges(t *testing.T) {
 	}
 }
 
-func TestHideSecretMessage(t *testing.T) {
+func TestReassignAndDeleteMessage(t *testing.T) {
 	handle, cleanup := testDB(t)
 	defer cleanup()
 	aid, _ := CreateUser(handle, "agent1", "hash")
@@ -150,12 +150,41 @@ func TestHideSecretMessage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := HideMessage(handle, id, "BORTA", "-"); err != nil {
+	cid, _ := CreateUser(handle, "agent3", "hash")
+	for _, mark := range []func(*sql.DB, int64, int64) error{MarkRead, MarkDecoded, MarkSolved} {
+		if err := mark(handle, id, bid); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Avsändaren själv och nuvarande mottagare går inte att välja.
+	for _, to := range []int64{aid, bid} {
+		if err := ReassignMessage(handle, id, to); !errors.Is(err, ErrNotFound) {
+			t.Errorf("flytt till %d ska avvisas, fick %v", to, err)
+		}
+	}
+	if err := ReassignMessage(handle, id, cid); err != nil {
 		t.Fatal(err)
 	}
-	m, err := GetMessageForRecipient(handle, id, bid)
-	if err != nil || m.BodyText != "BORTA" || m.Cipher != "" || m.CipherKey != "" || m.PlainText != "" {
-		t.Fatalf("ett borttaget telegram ska inte lämna något kvar: %v %+v", err, m)
+	if _, err := GetMessageForRecipient(handle, id, bid); !errors.Is(err, ErrNotFound) {
+		t.Errorf("telegrammet ska vara borta hos den första mottagaren: %v", err)
+	}
+	m, err := GetMessageForRecipient(handle, id, cid)
+	if err != nil || m.Read || m.Decoded || m.Solved || m.PlainText != "HEJ" {
+		t.Fatalf("telegrammet ska vara nytt och helt hos den nya mottagaren: %v %+v", err, m)
+	}
+
+	if err := DeleteMessage(handle, id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := GetMessageForRecipient(handle, id, cid); !errors.Is(err, ErrNotFound) {
+		t.Errorf("ett borttaget telegram ska inte finnas kvar: %v", err)
+	}
+	if n, _ := UnreadCount(handle, cid); n != 0 {
+		t.Errorf("borttaget telegram räknas som oläst: %d", n)
+	}
+	if err := DeleteMessage(handle, id); !errors.Is(err, ErrNotFound) {
+		t.Errorf("andra borttagningen ska ge ErrNotFound, fick %v", err)
 	}
 }
 

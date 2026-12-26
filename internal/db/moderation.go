@@ -92,37 +92,34 @@ func boolInt(b bool) int {
 	return 0
 }
 
-// RemovedMessageNotice är texten ett borttaget telegram får (barnet ser
-// en vänlig förklaring i stället för det olämpliga innehållet).
-const RemovedMessageNotice = "[Meddelandet borttaget av radiooperatören]"
-
 // ModMessage är ett telegram sett från moderatorns sida: samma data som
 // mottagaren ser, plus avsändarens moderator-/tystnads-status.
 type ModMessage struct {
-	ID             int64
-	Sender         string // visningsnamn, liksom Recipient
-	SenderUsername string // agentnamnet, för att tysta rätt agent
-	SenderAvatar   string
-	SenderMuted    string // tomt = får sända
-	SenderIsMod    bool
-	Recipient      string
-	BodyText       string
-	Morse          string
-	CreatedAt      string
-	Read           bool
+	ID                int64
+	Sender            string // visningsnamn, liksom Recipient
+	SenderUsername    string // agentnamnet, för att tysta rätt agent
+	SenderAvatar      string
+	SenderMuted       string // tomt = får sända
+	SenderIsMod       bool
+	Recipient         string
+	RecipientUsername string
+	BodyText          string
+	Morse             string
+	CreatedAt         string
+	Read              bool
 	// Telegram från den hemliga radion: BodyText är den kodade texten.
 	Cipher, CipherKey, PlainText string
 }
 
 const modMessageCols = `m.id, su.username, COALESCE(NULLIF(su.display_name, ''), su.username), su.avatar, su.muted_until, su.is_moderator,
-	COALESCE(NULLIF(ru.display_name, ''), ru.username), m.body_text, m.morse, m.created_at, (m.read_at IS NOT NULL),
+	COALESCE(NULLIF(ru.display_name, ''), ru.username), ru.username, m.body_text, m.morse, m.created_at, (m.read_at IS NOT NULL),
 	m.cipher, m.cipher_key, m.plain_text`
 
 func scanModMessage(scan func(dest ...any) error) (*ModMessage, error) {
 	var m ModMessage
 	var muted sql.NullString
 	if err := scan(&m.ID, &m.SenderUsername, &m.Sender, &m.SenderAvatar, &muted, &m.SenderIsMod,
-		&m.Recipient, &m.BodyText, &m.Morse, &m.CreatedAt, &m.Read,
+		&m.Recipient, &m.RecipientUsername, &m.BodyText, &m.Morse, &m.CreatedAt, &m.Read,
 		&m.Cipher, &m.CipherKey, &m.PlainText); err != nil {
 		return nil, err
 	}
@@ -152,11 +149,25 @@ func ListRecentMessages(database *sql.DB, limit int) ([]ModMessage, error) {
 	return out, rows.Err()
 }
 
-// HideMessage ersätter ett olämpligt telegram med en vänlig notis
-// (text + ny morse). Telegrammet finns kvar i tråden men innehållet
-// är borta – inget olämpligt kan spelas upp eller avkodas.
-func HideMessage(database *sql.DB, id int64, noticeText, noticeMorse string) error {
-	res, err := database.Exec(`UPDATE messages SET body_text = ?, morse = ?, cipher = '', cipher_key = '', plain_text = '' WHERE id = ?`, noticeText, noticeMorse, id)
+// DeleteMessage tar bort ett telegram helt. Det försvinner ur mottagarens
+// inkorg och ur avsändarens lista över sända telegram.
+func DeleteMessage(database *sql.DB, id int64) error {
+	res, err := database.Exec(`DELETE FROM messages WHERE id = ?`, id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+// ReassignMessage flyttar ett telegram till en annan mottagare, där det blir
+// nytt och oläst. Ger ErrNotFound om telegrammet saknas, redan ligger hos
+// mottagaren eller om mottagaren är avsändaren själv.
+func ReassignMessage(database *sql.DB, id, recipientID int64) error {
+	res, err := database.Exec(`UPDATE messages SET recipient_id = ?, read_at = NULL, decoded_at = NULL, solved_at = NULL
+		WHERE id = ? AND recipient_id <> ? AND sender_id <> ?`, recipientID, id, recipientID, recipientID)
 	if err != nil {
 		return err
 	}
