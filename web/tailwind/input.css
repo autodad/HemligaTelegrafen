@@ -3,6 +3,36 @@
 @tailwind utilities;
 
 @layer base {
+  /* Spelets färger, som "röd grön blå". Ett tema byter dem i themes/<namn>/theme.css. */
+  :root {
+    --olive-950: 17 20 14;
+    --olive-900: 25 30 20;
+    --olive-850: 31 38 25;
+    --olive-800: 39 48 30;
+    --olive-700: 58 69 45;
+    --olive-600: 77 90 58;
+    --olive-500: 107 122 79;
+    --brass-200: 247 227 189;
+    --brass-300: 240 209 154;
+    --brass-400: 228 189 119;
+    --brass-500: 210 162 78;
+    --brass-600: 176 127 44;
+    --brass-700: 134 95 30;
+    --brass-800: 92 63 20;
+    --phosphor: 142 245 138;
+    --phosphor-bright: 200 255 192;
+    --phosphor-dim: 63 107 58;
+    --glow: 255 184 77;
+    --page: 20 17 13;
+    --shade: 15 18 12;
+    --tree-node: 29 36 23;
+    --tree-line: 85 100 74;
+    --tree-text: 151 164 137;
+    --tree-lit: 36 56 32;
+    --tree-label: 143 161 110;
+    --tree-halo: 12 14 9;
+    --lens: 21 24 15;
+  }
   :root {
     color-scheme: dark;
     /* Klockan och kameran på iPhone: den installerade appen ritar under dem. */
@@ -11,9 +41,9 @@
   body {
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     /* Bakgrund: träskrivbordsillustration med mörk overlay för läsbarhet. */
-    background-color: #14110d;
+    background-color: rgb(var(--page));
     background-image:
-      linear-gradient(rgba(15, 18, 12, 0.76), rgba(15, 18, 12, 0.86)),
+      linear-gradient(rgb(var(--shade) / 0.76), rgb(var(--shade) / 0.86)),
       url('/static/img/bakgrund.jpeg');
     background-size: cover;
     background-position: center 30%;
@@ -234,7 +264,7 @@
   .tele-tile.is-solved .tele-char { @apply text-brass-200; }
   .tele-tile.is-played { @apply border-phosphor-dim; }
   .tele-tile.is-playing { @apply border-phosphor bg-phosphor-dim/30 shadow-glow; transform: scale(1.08); }
-  .tele-code i.is-on { background: theme('colors.phosphor.bright'); box-shadow: 0 0 8px 1px rgba(142, 245, 138, 0.9); }
+  .tele-code i.is-on { background: theme('colors.phosphor.bright'); box-shadow: 0 0 8px 1px rgb(var(--phosphor) / 0.9); }
   .slot.is-playing { @apply border-brass-400 shadow-glowAmber; }
   .tele-choices { @apply grid grid-cols-6 gap-1.5; }
   .tele-choices.hidden { display: none; }
@@ -413,7 +443,7 @@
   .listen-btn.is-playing { animation: listen-pulse 0.9s ease-in-out infinite; }
   .choice-btn {
     @apply inline-flex h-16 min-w-[4rem] touch-manipulation select-none items-center justify-center rounded-2xl border-2 border-olive-600 bg-olive-850 px-6 text-3xl font-bold text-phosphor transition active:scale-90 hover:border-phosphor focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400;
-    text-shadow: 0 0 10px rgba(142, 245, 138, 0.4);
+    text-shadow: 0 0 10px rgb(var(--phosphor) / 0.4);
   }
 
   .lamp {
@@ -465,7 +495,7 @@
   }
   .ring-track {
     fill: none;
-    stroke: rgba(142, 245, 138, 0.3);
+    stroke: rgb(var(--phosphor) / 0.3);
     stroke-width: 6;
   }
   .ring-progress {
@@ -475,10 +505,10 @@
     stroke-linecap: round;
     transform: rotate(-90deg);
     transform-origin: 60px 60px;
-    filter: drop-shadow(0 0 4px rgba(142, 245, 138, 0.8));
+    filter: drop-shadow(0 0 4px rgb(var(--phosphor) / 0.8));
   }
   .ring-progress.ring-dash {
-    stroke: #ffb84d;
+    stroke: rgb(var(--glow));
   }
   .sym-dot, .sym-dash { @apply inline-block; }
   .sym-dash { letter-spacing: -0.05em; }
@@ -499,7 +529,7 @@
   /* Mobil: lite större knappar så plakett-texten går att läsa */
   .navimg-circle { @apply h-11 w-11 sm:h-10 sm:w-10; }
   .navimg-plaque { @apply h-11 sm:h-10; }
-  .navimg:hover img { filter: brightness(1.12) drop-shadow(0 0 6px rgba(255, 184, 77, 0.35)); }
+  .navimg:hover img { filter: brightness(1.12) drop-shadow(0 0 6px rgb(var(--glow) / 0.35)); }
   .navimg img { transition: filter 120ms ease; }
   .navbadge { @apply rounded-full bg-brass-500 px-1.5 text-xs font-bold text-olive-950; }
   .btn {
@@ -514,18 +544,18 @@
   .hint { @apply mt-2 text-xs text-stone-500; }
   .phos {
     color: theme('colors.phosphor.DEFAULT');
-    text-shadow: 0 0 8px rgba(142, 245, 138, 0.55);
+    text-shadow: 0 0 8px rgb(var(--phosphor) / 0.55);
   }
   .phos-box {
     @apply font-mono;
     color: theme('colors.phosphor.DEFAULT');
-    text-shadow: 0 0 10px rgba(142, 245, 138, 0.5);
+    text-shadow: 0 0 10px rgb(var(--phosphor) / 0.5);
     letter-spacing: 0.12em;
   }
   .phos-buffer {
     @apply flex min-h-[2.5rem] min-w-[12rem] items-center justify-center gap-2 rounded-lg border border-phosphor-dim/40 bg-black/60 px-4 font-mono text-3xl;
     color: theme('colors.phosphor.bright');
-    text-shadow: 0 0 12px rgba(142, 245, 138, 0.7);
+    text-shadow: 0 0 12px rgb(var(--phosphor) / 0.7);
   }
   .rank-chip { @apply flex items-center gap-2 rounded-full border border-brass-600/60 bg-brass-800/40 px-3 py-1.5 text-sm font-semibold text-brass-300; }
   .rank-stars { @apply text-base leading-none tracking-tight text-brass-400; }
@@ -615,7 +645,7 @@
   body[data-page="home"] { position: relative; }
   .lens-layer { @apply pointer-events-none absolute inset-0 z-50 overflow-hidden; }
   .lens-layer .lens { pointer-events: auto; }
-  .lens-glass { @apply absolute block overflow-hidden rounded-full; inset: 5%; background: #15180f; }
+  .lens-glass { @apply absolute block overflow-hidden rounded-full; inset: 5%; background: rgb(var(--lens)); }
   .lens-glass::after {
     content: '';
     @apply absolute inset-0 rounded-full;
@@ -676,13 +706,13 @@
     transform-origin: 0 0;
   }
   .tree-node circle {
-    fill: #1d2417;
-    stroke: #55644a;
+    fill: rgb(var(--tree-node));
+    stroke: rgb(var(--tree-line));
     stroke-width: 2;
     transition: all 150ms ease;
   }
   .tree-node text {
-    fill: #97a489;
+    fill: rgb(var(--tree-text));
     font-weight: 700;
     font-size: 17px;
     font-family: ui-monospace, monospace;
@@ -690,9 +720,9 @@
   }
   .tree-node.is-lit circle {
     /* Solid mörkgrön istället för rgba() så att strecken inte lyser igenom */
-    fill: #243820;
+    fill: rgb(var(--tree-lit));
     stroke: theme('colors.phosphor.DEFAULT');
-    filter: drop-shadow(0 0 4px rgba(142, 245, 138, 0.6));
+    filter: drop-shadow(0 0 4px rgb(var(--phosphor) / 0.6));
   }
   .tree-node.is-lit text { fill: theme('colors.phosphor.bright'); }
   .tree-node.is-final circle {
@@ -700,7 +730,7 @@
     stroke: #ffffff;
     animation: node-final 0.9s ease-in-out infinite;
   }
-  .tree-node.is-final text { fill: #11140e; }
+  .tree-node.is-final text { fill: rgb(var(--olive-950)); }
   /* Aktiverings-blixt: en färsk glöd som fadear ut (900 ms) VARJE gång en
      nod aktiveras – då syns upprepade bokstäver tydligt, t.ex. i "Sista
      noden"-läget där tända noder annars bara ligger kvar. Blixten sitter
@@ -712,25 +742,25 @@
     animation: node-char-flash 900ms ease-out;
   }
   @keyframes node-flash {
-    0% { filter: drop-shadow(0 0 14px rgba(200, 255, 192, 0.9)) drop-shadow(0 0 5px rgba(142, 245, 138, 0.85)); }
-    100% { filter: drop-shadow(0 0 0 rgba(200, 255, 192, 0)); }
+    0% { filter: drop-shadow(0 0 14px rgb(var(--phosphor-bright) / 0.9)) drop-shadow(0 0 5px rgb(var(--phosphor) / 0.85)); }
+    100% { filter: drop-shadow(0 0 0 rgb(var(--phosphor-bright) / 0)); }
   }
   @keyframes node-char-flash {
     0% { fill: #ffffff; }
-    100% { fill: #11140e; }
+    100% { fill: rgb(var(--olive-950)); }
   }
-  .tree-edge { stroke: #4d5a3a; stroke-width: 2; transition: all 120ms ease; }
+  .tree-edge { stroke: rgb(var(--olive-600)); stroke-width: 2; transition: all 120ms ease; }
   .tree-edge.is-active {
     stroke: theme('colors.phosphor.DEFAULT');
     stroke-width: 3;
-    filter: drop-shadow(0 0 3px rgba(142, 245, 138, 0.7));
+    filter: drop-shadow(0 0 3px rgb(var(--phosphor) / 0.7));
   }
   .tree-edge-label {
-    fill: #8fa16e;
+    fill: rgb(var(--tree-label));
     font-size: 15px;
     font-weight: 700;
     paint-order: stroke;
-    stroke: #0c0e09; /* Matchar trädets bg-black/40 på olive-900 */
+    stroke: rgb(var(--tree-halo)); /* Matchar trädets bg-black/40 på olive-900 */
     stroke-width: 5px;
     stroke-linejoin: round;
   }
@@ -739,7 +769,7 @@
   /* ---- Segmenterade val ---- */
   .segmented { @apply inline-flex overflow-hidden rounded-lg border border-olive-600; }
   .seg { @apply px-3 py-1.5 text-xs font-semibold text-stone-400 transition; }
-  .seg + .seg { border-left: 1px solid rgba(107, 122, 79, 0.5); }
+  .seg + .seg { border-left: 1px solid rgb(var(--olive-500) / 0.5); }
   .seg.is-active { @apply bg-brass-500/30 text-brass-200; }
   .seg:hover { @apply bg-olive-800; }
 }
@@ -760,25 +790,25 @@
   50% { opacity: 0.45; }
 }
 @keyframes card-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(142, 245, 138, 0.6); }
-  60% { box-shadow: 0 0 0 10px rgba(142, 245, 138, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(142, 245, 138, 0); }
+  0% { box-shadow: 0 0 0 0 rgb(var(--phosphor) / 0.6); }
+  60% { box-shadow: 0 0 0 10px rgb(var(--phosphor) / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(var(--phosphor) / 0); }
 }
 @keyframes card-guide {
-  0%, 100% { box-shadow: 0 0 6px 0 rgba(142, 245, 138, 0.5); }
-  50% { box-shadow: 0 0 16px 4px rgba(142, 245, 138, 0.85); }
+  0%, 100% { box-shadow: 0 0 6px 0 rgb(var(--phosphor) / 0.5); }
+  50% { box-shadow: 0 0 16px 4px rgb(var(--phosphor) / 0.85); }
 }
 @keyframes node-final {
-  0%, 100% { filter: drop-shadow(0 0 3px rgba(142, 245, 138, 0.9)); }
-  50% { filter: drop-shadow(0 0 10px rgba(142, 245, 138, 1)); }
+  0%, 100% { filter: drop-shadow(0 0 3px rgb(var(--phosphor) / 0.9)); }
+  50% { filter: drop-shadow(0 0 10px rgb(var(--phosphor) / 1)); }
 }
 @keyframes prompt-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
 }
 @keyframes listen-pulse {
-  0%, 100% { box-shadow: 0 0 10px rgba(255, 184, 77, 0.4); }
-  50% { box-shadow: 0 0 24px rgba(255, 184, 77, 0.9); transform: scale(1.02); }
+  0%, 100% { box-shadow: 0 0 10px rgb(var(--glow) / 0.4); }
+  50% { box-shadow: 0 0 24px rgb(var(--glow) / 0.9); transform: scale(1.02); }
 }
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
@@ -789,8 +819,8 @@
 }
 .shake { animation: shake 0.45s ease-in-out; }
 @keyframes flash-good {
-  0% { box-shadow: 0 0 0 0 rgba(142, 245, 138, 0.7); }
-  100% { box-shadow: 0 0 0 14px rgba(142, 245, 138, 0); }
+  0% { box-shadow: 0 0 0 0 rgb(var(--phosphor) / 0.7); }
+  100% { box-shadow: 0 0 0 14px rgb(var(--phosphor) / 0); }
 }
 .flash-good { animation: flash-good 0.7s ease-out; }
 .flash-bad { animation: shake 0.45s ease-in-out; }
@@ -812,13 +842,13 @@
    Nybörjare = fosforgrön, Aspirant = mässingsguld, Agent/Spökjägare = röd.
    Klassenamnet byggs dynamiskt i templates (stars-diff-{{svårighetsgrad}}),
    så dessa regler ligger UTANFÖR @layer och ska alltid följa med. */
-.stars-diff-nyborjare { color: #8ef58a; }
-.stars-diff-aspirant { color: #f0d19a; }
+.stars-diff-nyborjare { color: rgb(var(--phosphor)); }
+.stars-diff-aspirant { color: rgb(var(--brass-300)); }
 .stars-diff-agent { color: #f87171; }
 
 /* Svårighetsgradens färg på Hem: grön, gul eller röd (klassnamnet byggs i
    mallen, därför utanför @layer precis som stjärnorna ovan). */
-.diff-tone-nyborjare { --tone: #8ef58a; }
+.diff-tone-nyborjare { --tone: rgb(var(--phosphor)); }
 .diff-tone-aspirant { --tone: #ffd23f; }
 .diff-tone-agent { --tone: #f87171; }
 

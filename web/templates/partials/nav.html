@@ -1,41 +1,41 @@
 {{define "nav"}}
 <header class="sticky top-0 z-40 border-b border-brass-700/40 bg-olive-900/95 backdrop-blur">
   <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-2 px-3 py-2 sm:justify-between">
-    <a href="{{.HomeURL}}" class="navimg" aria-label="Hemliga Telegrafen – till startsidan">
-      <img src="/static/img/logo_banner.png" alt="Hemliga Telegrafen" class="h-10 sm:h-11">
+    <a href="{{.HomeURL}}" class="navimg" aria-label="{{t "Hemliga Telegrafen – till startsidan"}}">
+      <img src="/static/img/logo_banner.png" alt="{{t "Hemliga Telegrafen"}}" class="h-10 sm:h-11">
     </a>
-    <nav class="flex flex-wrap items-center justify-center gap-1.5" aria-label="Huvudmeny">
-      <a href="{{.HomeURL}}" class="navimg" aria-label="Hem" title="Hem">
+    <nav class="flex flex-wrap items-center justify-center gap-1.5" aria-label="{{t "Huvudmeny"}}">
+      <a href="{{.HomeURL}}" class="navimg" aria-label="{{t "Hem"}}" title="{{t "Hem"}}">
         <img src="/static/img/nav_home.png" alt="" class="navimg-circle">
       </a>
-      <a href="{{.TrainURL}}" data-train-link class="navimg" aria-label="Träna" title="Träna">
+      <a href="{{.TrainURL}}" data-train-link class="navimg" aria-label="{{t "Träna"}}" title="{{t "Träna"}}">
         <img src="/static/img/nav_trana.png" alt="" class="navimg-plaque">
       </a>
       {{if not .Guest}}
-      <a href="/radio" class="navimg" aria-label="Radio" title="Radio">
+      <a href="/radio" class="navimg" aria-label="{{t "Radio"}}" title="{{t "Radio"}}">
         <img src="/static/img/nav_radio.png" alt="" class="navimg-plaque">
       </a>
-      <a href="/inkorg" class="navimg relative" aria-label="Inkorg" title="Inkorg">
+      <a href="/inkorg" class="navimg relative" aria-label="{{t "Inkorg"}}" title="{{t "Inkorg"}}">
         <img data-nav-inkorg-img src="/static/img/nav_inkorg{{if gt .Unread 0}}_msg{{end}}.png" alt="" class="navimg-plaque">
-        <span data-nav-count class="navbadge absolute -right-1 -top-1{{if eq .Unread 0}} hidden{{end}}" aria-label="{{.Unread}} olästa">{{.Unread}}</span>
+        <span data-nav-count class="navbadge absolute -right-1 -top-1{{if eq .Unread 0}} hidden{{end}}" aria-label="{{t "{0} olästa" .Unread}}">{{.Unread}}</span>
       </a>
       {{else}}
-      <a href="/gast/hemlig/" class="navimg" aria-label="Hemligt telegram" title="Hemligt telegram">
+      <a href="/gast/hemlig/" class="navimg" aria-label="{{t "Hemligt telegram"}}" title="{{t "Hemligt telegram"}}">
         <img src="/static/img/nav_radio.png" alt="" class="navimg-plaque">
       </a>
       {{end}}
-      <button id="btn-mute" class="navimg" type="button" aria-pressed="false" aria-label="Stäng av ljudet" title="Ljud på/av">
+      <button id="btn-mute" class="navimg" type="button" aria-pressed="false" aria-label="{{t "Stäng av ljudet"}}" title="{{t "Ljud på/av"}}">
         <img data-nav-sound-img src="/static/img/nav_sound.png" alt="" class="navimg-circle">
       </button>
       {{if not .Guest}}
       <form method="post" action="/logout" class="inline">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
-        <button class="navimg" type="submit" aria-label="Logga ut" title="Logga ut">
+        <button class="navimg" type="submit" aria-label="{{t "Logga ut"}}" title="{{t "Logga ut"}}">
           <img src="/static/img/nav_logout.png" alt="" class="navimg-circle">
         </button>
       </form>
       {{else if not .Static}}
-      <a href="/login" class="navimg" aria-label="Till inloggningen" title="Till inloggningen">
+      <a href="/login" class="navimg" aria-label="{{t "Till inloggningen"}}" title="{{t "Till inloggningen"}}">
         <img src="/static/img/nav_logout.png" alt="" class="navimg-circle">
       </a>
       {{end}}

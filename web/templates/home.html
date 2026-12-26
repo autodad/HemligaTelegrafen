@@ -12,7 +12,7 @@
              class="pointer-events-none absolute h-auto select-none object-contain {{.Cls}} {{if not .Earned}}opacity-25 brightness-0 contrast-200{{end}}">
         {{end}}
         <button type="button" class="logo-key left-[34%] top-[22%] h-[56%] w-[32%]" data-logo-key
-                aria-label="Logotypen är en morsenyckel. Håll in för att höra tonen.">{{template "logo_star"}}</button>
+                aria-label="{{t "Logotypen är en morsenyckel. Håll in för att höra tonen."}}">{{template "logo_star"}}</button>
       </div>
     </div>
 
@@ -28,7 +28,7 @@
       </div>
       <!-- Förstoringsglaset ligger under tavlan tills man plockar upp det -->
       <button type="button" class="lens-rest" data-lens-rest aria-pressed="false"
-              aria-label="Förstoringsglas: dra det över tavlan, väggen eller din avatar för att titta på nära håll">
+              aria-label="{{t "Förstoringsglas: dra det över tavlan, väggen eller din avatar för att titta på nära håll"}}">
         <img src="/static/img/forstoringsglas.webp" alt="" draggable="false">
       </button>
       <span data-avatar-hero="{{.User.DisplayName}}">{{avatarHTML .User.Avatar .User.DisplayName "msg-avatar avatar-hero"}}</span>
@@ -36,15 +36,15 @@
         <h1 class="min-w-0 text-2xl font-bold text-brass-300">
           <button type="button" class="name-toggle" data-avatar-toggle
                   aria-expanded="false" aria-controls="avatar-panel"
-                  title="Tryck för att byta din avatar">
+                  title="{{t "Tryck för att byta din avatar"}}">
             {{.User.DisplayName}}
             <svg data-avatar-chevron width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
         </h1>
         <button type="button" class="diff-btn diff-tone-{{.Difficulty}}" data-diff-open
-                aria-label="Svårighetsgrad: {{index .Data.DiffNames .Difficulty}}. Tryck för att byta.">{{index .Data.DiffNames .Difficulty}}</button>
+                aria-label="{{t "Svårighetsgrad: {0}. Tryck för att byta." (index .Data.DiffNames .Difficulty)}}">{{index .Data.DiffNames .Difficulty}}</button>
       </div>
-      <div class="rank-chip" title="Din grad" data-rank>
+      <div class="rank-chip" title="{{t "Din grad"}}" data-rank>
         {{with .User.Rank}}{{if .Stars}}<span class="rank-stars" aria-hidden="true">{{.StarText}}</span>{{end}}
         <span>{{.Name}}</span>
         {{if .Stars}}<span class="rank-stars" aria-hidden="true">{{.StarText}}</span>{{end}}{{end}}
@@ -55,27 +55,27 @@
   {{if .Guest}}
   <div class="grid grid-cols-2 gap-2">
     <a class="quicklink text-center" href="{{.TrainURL}}" data-train-link>
-      <span class="quicklink-title">Träna</span>
-      <span class="quicklink-sub">Nyckel- &amp; lyssningsuppdrag</span>
+      <span class="quicklink-title">{{t "Träna"}}</span>
+      <span class="quicklink-sub">{{t "Nyckel- & lyssningsuppdrag"}}</span>
     </a>
     <a class="quicklink text-center" href="/gast/hemlig/" data-secret-link>
-      <span class="quicklink-title">Hemligt telegram</span>
-      <span class="quicklink-sub">Skicka som länk eller QR-kod</span>
+      <span class="quicklink-title">{{t "Hemligt telegram"}}</span>
+      <span class="quicklink-sub">{{t "Skicka som länk eller QR-kod"}}</span>
     </a>
   </div>
   {{else}}
   <div class="grid grid-cols-3 gap-2">
     <a class="quicklink text-center sm:text-left" href="/trana">
-      <span class="quicklink-title">Träna</span>
-      <span class="quicklink-sub hidden sm:block">Nyckel- & lyssningsuppdrag</span>
+      <span class="quicklink-title">{{t "Träna"}}</span>
+      <span class="quicklink-sub hidden sm:block">{{t "Nyckel- & lyssningsuppdrag"}}</span>
     </a>
     <a class="quicklink text-center sm:text-left" href="/radio">
-      <span class="quicklink-title">Radio</span>
-      <span class="quicklink-sub hidden sm:block">Sänd ett telegram</span>
+      <span class="quicklink-title">{{t "Radio"}}</span>
+      <span class="quicklink-sub hidden sm:block">{{t "Sänd ett telegram"}}</span>
     </a>
     <a class="quicklink text-center sm:text-left" href="/inkorg">
-      <span class="quicklink-title">Inkorg <span class="lamp lamp-small{{if gt .Unread 0}} lamp-on{{end}}" data-nav-lamp aria-hidden="true"></span></span>
-      <span class="quicklink-sub hidden sm:block">{{if gt .Unread 0}}{{.Unread}} nytt telegram!{{else}}Inga nya telegram{{end}}</span>
+      <span class="quicklink-title">{{t "Inkorg"}} <span class="lamp lamp-small{{if gt .Unread 0}} lamp-on{{end}}" data-nav-lamp aria-hidden="true"></span></span>
+      <span class="quicklink-sub hidden sm:block">{{if gt .Unread 0}}{{t "{0} nytt telegram!" .Unread}}{{else}}{{t "Inga nya telegram"}}{{end}}</span>
     </a>
   </div>
   {{end}}
@@ -83,8 +83,8 @@
   <!-- Klarade uppdrag i den valda svårighetsgraden: en bit per uppdrag -->
   <a class="quicklink diff-tone-{{.Difficulty}}" href="{{.TrainURL}}" data-train-link data-missions>
     <span class="flex items-baseline justify-between gap-2">
-      <span class="quicklink-title">Klarade uppdrag</span>
-      <span class="text-sm text-stone-300" data-missions-done>{{.Data.MissionsDone}} av {{len .Data.Missions}}</span>
+      <span class="quicklink-title">{{t "Klarade uppdrag"}}</span>
+      <span class="text-sm text-stone-300" data-missions-done>{{t "{0} av {1}" .Data.MissionsDone (len .Data.Missions)}}</span>
     </span>
     <span class="mission-bar" aria-hidden="true">{{range .Data.Missions}}<i{{if .}} class="is-done"{{end}}></i>{{end}}</span>
   </a>
@@ -92,8 +92,8 @@
   {{if .User.IsModerator}}
   <a class="quicklink flex items-center justify-between gap-3" href="/mod">
     <span>
-      <span class="quicklink-title">Moderator</span>
-      <span class="quicklink-sub">Granska, flytta och ta bort telegram</span>
+      <span class="quicklink-title">{{t "Moderator"}}</span>
+      <span class="quicklink-sub">{{t "Granska, flytta och ta bort telegram"}}</span>
     </span>
     <span class="text-brass-300" aria-hidden="true">→</span>
   </a>
@@ -101,30 +101,30 @@
 
   <section class="panel p-5 hidden" id="avatar-panel" data-avatar-panel>
     <div class="flex items-start gap-2">
-      <h2 class="panel-title mb-0">Din avatar</h2>
-      <button type="button" class="btn-icon ml-auto" data-avatar-close aria-label="Stäng avatarväljaren">
+      <h2 class="panel-title mb-0">{{t "Din avatar"}}</h2>
+      <button type="button" class="btn-icon ml-auto" data-avatar-close aria-label="{{t "Stäng avatarväljaren"}}">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     <div class="flex flex-wrap items-center gap-4">
       <span data-avatar-preview>{{avatarHTML .User.Avatar .User.DisplayName "msg-avatar avatar-big"}}</span>
-      <p class="min-w-0 flex-1 text-sm text-stone-300">Välj din agent-avatar! {{if not .Guest}}Den syns vid ditt namn när du sänder och tar emot hemliga telegram.{{end}}</p>
+      <p class="min-w-0 flex-1 text-sm text-stone-300">{{t "Välj din agent-avatar!"}} {{if not .Guest}}{{t "Den syns vid ditt namn när du sänder och tar emot hemliga telegram."}}{{end}}</p>
     </div>
     <div class="avatar-grid mt-4" data-avatar-picker>
       {{range .Data.Avatars}}
       <button type="button" class="avatar-card{{if eq . $.User.Avatar}} avatar-active{{end}}"
               data-avatar="{{.}}"
               aria-pressed="{{if eq . $.User.Avatar}}true{{else}}false{{end}}"
-              aria-label="Välj avatar {{.}}">
+              aria-label="{{t "Välj avatar {0}" .}}">
         <img src="/static/img/avatar/{{.}}.png" alt="" loading="lazy">
       </button>
       {{end}}
     </div>
-    <p class="hint mt-2">Tryck på en avatar för att välja den. Valen sparas för din agent.</p>
+    <p class="hint mt-2">{{t "Tryck på en avatar för att välja den. Valen sparas för din agent."}}</p>
   </section>
 
   <div class="panel p-5">
-    <h2 class="panel-title">Dina märken</h2>
+    <h2 class="panel-title">{{t "Dina märken"}}</h2>
     <div class="grid gap-2 sm:grid-cols-2">
       {{range .Data.Badges}}
       <div class="badge-card{{if .Earned}} badge-earned{{end}}" data-badge-card="{{.Key}}">
@@ -139,24 +139,24 @@
   </div>
 
   <section class="panel p-3">
-    <h2 class="panel-title">Så funkar morse</h2>
-    <p class="text-sm text-stone-300">En <span class="phos">prick ·</span> är en kort ton och ett <span class="phos">streck –</span> är en lång. Bokstäverna byggs av prickar och streck – öppna <strong>Fusk-lappen</strong> på {{if .Guest}}Träna-sidan{{else}}Träna- eller Radio-sidan{{end}} för att se kodboken och avkodningsträdet.</p>
+    <h2 class="panel-title">{{t "Så funkar morse"}}</h2>
+    <p class="text-sm text-stone-300">{{th `En <span class="phos">prick ·</span> är en kort ton och ett <span class="phos">streck –</span> är en lång.`}} {{if .Guest}}{{th "Bokstäverna byggs av prickar och streck – öppna <strong>Fusk-lappen</strong> på Träna-sidan för att se kodboken och avkodningsträdet."}}{{else}}{{th "Bokstäverna byggs av prickar och streck – öppna <strong>Fusk-lappen</strong> på Träna- eller Radio-sidan för att se kodboken och avkodningsträdet."}}{{end}}</p>
   </section>
 
   {{if .Guest}}
   <section class="panel p-3 text-sm text-stone-300">
-    <h2 class="panel-title">Du spelar som gäst</h2>
-    <p>Stjärnor och märken sparas bara i den här webbläsaren. Lägg gärna till spelet på hemskärmen innan du börjar, så ligger de säkrare. Spelet fungerar sedan utan internet.</p>
-    <p class="mt-2">Hemliga telegram skickar ni själva, till exempel i familjens chatt. De finns bara i länken eller QR-koden, och den som har den kan läsa telegrammet. Spelet sparar inget om er och räknar inga besök.</p>
-    {{if .Static}}<p class="mt-2">Sidan ligger hos GitHub, som ser besökarnas IP-adresser men inte vad som står i telegrammen. För vuxna: med en egen server får agenterna också radio, inkorg och en vuxen som kan hålla ett öga på det som skickas. <a class="text-brass-300 underline" href="https://github.com/autodad/HemligaTelegrafen" rel="noopener">Läs mer på GitHub</a>.</p>{{end}}
-    <button type="button" class="btn btn-small mt-3" data-guest-reset data-confirm="Vill du ta bort alla stjärnor och märken och börja om från början?">Börja om från början</button>
+    <h2 class="panel-title">{{t "Du spelar som gäst"}}</h2>
+    <p>{{t "Stjärnor och märken sparas bara i den här webbläsaren. Lägg gärna till spelet på hemskärmen innan du börjar, så ligger de säkrare. Spelet fungerar sedan utan internet."}}</p>
+    <p class="mt-2">{{t "Hemliga telegram skickar ni själva, till exempel i familjens chatt. De finns bara i länken eller QR-koden, och den som har den kan läsa telegrammet. Spelet sparar inget om er och räknar inga besök."}}</p>
+    {{if .Static}}<p class="mt-2">{{t "Sidan ligger hos GitHub, som ser besökarnas IP-adresser men inte vad som står i telegrammen. För vuxna: med en egen server får agenterna också radio, inkorg och en vuxen som kan hålla ett öga på det som skickas."}} <a class="text-brass-300 underline" href="https://github.com/autodad/HemligaTelegrafen" rel="noopener">{{t "Läs mer på GitHub"}}</a>.</p>{{end}}
+    <button type="button" class="btn btn-small mt-3" data-guest-reset data-confirm="{{t "Vill du ta bort alla stjärnor och märken och börja om från början?"}}">{{t "Börja om från början"}}</button>
   </section>
   {{end}}
 
-  <dialog class="dialog-panel" data-diff-dialog aria-label="Välj svårighetsgrad">
+  <dialog class="dialog-panel" data-diff-dialog aria-label="{{t "Välj svårighetsgrad"}}">
     <div class="mb-2 flex items-center justify-between gap-2">
-      <h2 class="panel-title mb-0">Svårighetsgrad</h2>
-      <form method="dialog"><button class="btn-icon" aria-label="Stäng">
+      <h2 class="panel-title mb-0">{{t "Svårighetsgrad"}}</h2>
+      <form method="dialog"><button class="btn-icon" aria-label="{{t "Stäng"}}">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button></form>
     </div>
@@ -169,7 +169,7 @@
       </button>
       {{end}}
     </div>
-    <p class="hint">Stjärnor och klarade uppdrag räknas för varje svårighetsgrad för sig.</p>
+    <p class="hint">{{t "Stjärnor och klarade uppdrag räknas för varje svårighetsgrad för sig."}}</p>
   </dialog>
 </div>
 {{end}}

@@ -1,0 +1,32 @@
+{
+  "name": "Svenska",
+  "letters": [
+    {
+      "char": "Å",
+      "code": ".--.-"
+    },
+    {
+      "char": "Ä",
+      "code": ".-.-"
+    },
+    {
+      "char": "Ö",
+      "code": "---."
+    }
+  ],
+  "months": [
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "maj",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "okt",
+    "nov",
+    "dec"
+  ],
+  "filter": []
+}

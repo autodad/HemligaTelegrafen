@@ -18,7 +18,7 @@ type trainingRequest struct {
 func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, session *sess) {
 	var req trainingRequest
 	if err := readJSON(w, r, &req); err != nil {
-		writeJSONError(w, http.StatusBadRequest, err.Error())
+		s.writeJSONError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	var level *morse.Level
@@ -28,12 +28,12 @@ func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, 
 		}
 	}
 	if level == nil || (req.Mode != "send" && req.Mode != "listen") {
-		writeJSONError(w, http.StatusBadRequest, "okänt uppdrag")
+		s.writeJSONError(w, http.StatusBadRequest, "okänt uppdrag")
 		return
 	}
 	total := level.Prompts
 	if req.Total != total || req.FirstTry < 0 || req.FirstTry > total {
-		writeJSONError(w, http.StatusBadRequest, "ogiltigt resultat")
+		s.writeJSONError(w, http.StatusBadRequest, "ogiltigt resultat")
 		return
 	}
 	stars := morse.StarsFor(req.FirstTry, total)
@@ -41,7 +41,7 @@ func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, 
 	grant := func(key string) {
 		fresh, err := db.GrantBadge(s.db, session.UserID, key)
 		if err == nil && fresh {
-			for _, b := range morse.Badges {
+			for _, b := range s.morse.Badges {
 				if b.Key == key {
 					newBadges = append(newBadges, b)
 				}
@@ -56,13 +56,13 @@ func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, 
 	// Avataren påverkar bara gradens namn, inte om den är ny.
 	before, err := s.rankOf(session.UserID, "")
 	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, "internt fel")
+		s.writeJSONError(w, http.StatusInternalServerError, "internt fel")
 		return
 	}
 	if stars >= 1 {
 		accuracy := req.FirstTry * 100 / total
 		if err := db.UpsertProgress(s.db, session.UserID, int64(level.ID), difficulty, req.Mode, stars, accuracy); err != nil {
-			writeJSONError(w, http.StatusInternalServerError, "internt fel")
+			s.writeJSONError(w, http.StatusInternalServerError, "internt fel")
 			return
 		}
 		if req.Mode == "listen" {
@@ -89,7 +89,7 @@ func (s *Server) handleTrainingComplete(w http.ResponseWriter, r *http.Request, 
 	}
 	resp, err := s.buildProgress(session.UserID, difficulty, newBadges)
 	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, "internt fel")
+		s.writeJSONError(w, http.StatusInternalServerError, "internt fel")
 		return
 	}
 	resp.RankUp = resp.Rank.Key != before.Key

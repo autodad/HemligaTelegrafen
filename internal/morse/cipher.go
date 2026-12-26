@@ -5,6 +5,7 @@ package morse
 
 import (
 	"errors"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -28,9 +29,20 @@ var Ciphers = []Cipher{
 	{ID: "kodord", Name: "Kodordet", Desc: "Ett hemligt ord bestämmer hur långt varje bokstav flyttas. Svårast!", Min: 2, Max: 12, Word: true},
 }
 
+// ciphersFor ger chiffren för ett språk: Caesar kan vridas ett varv minus ett steg.
+func ciphersFor(extra []Letter) []Cipher {
+	out := append([]Cipher(nil), Ciphers...)
+	for i := range out {
+		if out[i].ID == "caesar" {
+			out[i].Max = len(baseAlphabet) + len(extra) - 1
+		}
+	}
+	return out
+}
+
 // CipherName ger chiffrets namn, eller tomt om det inte finns.
-func CipherName(id string) string {
-	for _, c := range Ciphers {
+func (cfg *PublicConfig) CipherName(id string) string {
+	for _, c := range cfg.Ciphers {
 		if c.ID == id {
 			return c.Name
 		}
@@ -38,15 +50,9 @@ func CipherName(id string) string {
 	return ""
 }
 
-var cipherLetters = []rune("ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ")
-
-func letterIndex(r rune) int {
-	for i, l := range cipherLetters {
-		if l == r {
-			return i
-		}
-	}
-	return -1
+// CipherLetters är språkets alfabet, som chiffren räknar i.
+func (cfg *PublicConfig) CipherLetters() string {
+	return strings.Join(chars(cfg.Radio.Letters.Alphabet.Letters), "")
 }
 
 var (
@@ -56,9 +62,25 @@ var (
 )
 
 // Encipher kodar en normaliserad text. Felen är skrivna för barnet.
-func Encipher(id, key, text string) (string, error) {
+func (cfg *PublicConfig) Encipher(id, key, text string) (string, error) {
+	cipherLetters := []rune(cfg.CipherLetters())
+	letterIndex := func(r rune) int { return slices.Index(cipherLetters, r) }
+	// substitute byter bokstäver; siffror och mellanslag står kvar. nth räknar
+	// bara bokstäverna.
+	substitute := func(text string, f func(i, nth int) int) string {
+		nth := 0
+		return strings.Map(func(r rune) rune {
+			i := letterIndex(r)
+			if i < 0 {
+				return r
+			}
+			out := cipherLetters[f(i, nth)]
+			nth++
+			return out
+		}, text)
+	}
 	var c Cipher
-	for _, x := range Ciphers {
+	for _, x := range cfg.Ciphers {
 		if x.ID == id {
 			c = x
 		}
@@ -126,21 +148,6 @@ func Encipher(id, key, text string) (string, error) {
 		return "", errCipherSame
 	}
 	return out, nil
-}
-
-// substitute byter bokstäver; siffror och mellanslag står kvar. nth räknar bara
-// bokstäverna.
-func substitute(text string, f func(i, nth int) int) string {
-	nth := 0
-	return strings.Map(func(r rune) rune {
-		i := letterIndex(r)
-		if i < 0 {
-			return r
-		}
-		out := cipherLetters[f(i, nth)]
-		nth++
-		return out
-	}, text)
 }
 
 // SameLetters jämför utan mellanslag, som försvinner i flera av chiffren.

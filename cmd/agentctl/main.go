@@ -19,6 +19,7 @@ import (
 	"hemligatelegrafen/internal/auth"
 	"hemligatelegrafen/internal/config"
 	"hemligatelegrafen/internal/db"
+	"hemligatelegrafen/lang"
 )
 
 func main() {
@@ -31,6 +32,14 @@ func main() {
 		fatal("databas: %v", err)
 	}
 	defer database.Close()
+	// Som i servern, så att språket är på plats även om kontona skapas först.
+	language, err := lang.Load(cfg.Lang)
+	if err != nil {
+		fatal("HT_LANG: %v", err)
+	}
+	if err := db.SeedLanguage(database, language.Code, language.Words, language.Filter); err != nil {
+		fatal("ordlistor: %v", err)
+	}
 
 	switch os.Args[1] {
 	case "create":

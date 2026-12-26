@@ -2,11 +2,11 @@
 <div class="radio-page mx-auto flex w-full max-w-xl flex-1 flex-col">
   <!-- Topprad (i nybörjarläget behöver kodboken platsen) -->
   <div class="{{if eq .Difficulty "nyborjare"}}sr-only{{else}}flex items-center gap-2 pb-2{{end}}">
-    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-brass-300">Radio</h1>
+    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-brass-300">{{t "Radio"}}</h1>
     {{if eq .Difficulty "aspirant"}}
     <button type="button" class="btn-icon shrink-0" data-drawer-toggle aria-expanded="false" aria-controls="fusk-drawer">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
-      Fusk-lapp
+      {{t "Fusk-lapp"}}
     </button>
     {{end}}
   </div>
@@ -17,25 +17,24 @@
   <div class="panel flex max-h-80 flex-1 flex-col gap-1.5 p-2" data-compose>
     {{if .Data.NoAgents}}
       <p class="text-sm text-stone-300">
-        Det finns ingen annan agent att sända till än. Be en vuxen skapa ett till konto, t.ex. med
-        <code>agentctl create agent2</code>.
+        {{th "Det finns ingen annan agent att sända till än. Be en vuxen skapa ett till konto, t.ex. med <code>agentctl create agent2</code>."}}
       </p>
     {{else}}
     <div class="flex items-center gap-2 text-sm">
-      <span class="sr-only">Från agent {{.User.DisplayName}}</span>
+      <span class="sr-only">{{t "Från agent {0}" .User.DisplayName}}</span>
       {{avatarHTML .User.Avatar .User.DisplayName}}
-      <span class="text-stone-400" aria-hidden="true">till</span>
+      <span class="text-stone-400" aria-hidden="true">{{t "till"}}</span>
       <span class="relative shrink-0" data-recipient-avatar>{{avatarHTML "" ""}}</span>
-      <select data-recipient class="input min-w-0 flex-1" aria-label="Till agent">
-        {{if gt (len .Data.Recipients) 1}}<option value="">Välj agent …</option>{{end}}
+      <select data-recipient class="input min-w-0 flex-1" aria-label="{{t "Till agent"}}">
+        {{if gt (len .Data.Recipients) 1}}<option value="">{{t "Välj agent …"}}</option>{{end}}
         {{range .Data.Recipients}}<option value="{{.Username}}" data-avatar="{{.Avatar}}" data-rank="{{.Rank.Name}}" data-stars="{{.Rank.StarText}}">{{.DisplayName}}</option>{{end}}
       </select>
-      <button type="button" class="btn-icon" data-sent-open>Skickade</button>    </div>
+      <button type="button" class="btn-icon" data-sent-open>{{t "Skickade"}}</button>    </div>
 
     <div class="flex flex-1 gap-2">
       <div class="flex min-h-[5rem] min-w-0 flex-1 flex-col rounded-xl border border-phosphor-dim/50 bg-black/50 px-3 py-1.5">
         <div class="flex items-baseline gap-2 text-xs text-stone-500">
-          <span class="uppercase tracking-widest">Telegram</span>
+          <span class="uppercase tracking-widest">{{t "Telegram"}}</span>
           <p class="min-w-0 flex-1 truncate text-stone-200" data-send-feedback aria-live="polite"></p>
           <span class="shrink-0" data-char-count></span>
         </div>
@@ -47,9 +46,9 @@
         </div>
         <p class="min-h-[1rem] overflow-hidden whitespace-nowrap font-mono text-xs text-stone-500" data-compose-morse></p>
       </div>
-      <button type="button" class="btn btn-brass w-16 shrink-0 flex-col px-1" data-send aria-label="Sänd telegram">
+      <button type="button" class="btn btn-brass w-16 shrink-0 flex-col px-1" data-send aria-label="{{t "Sänd telegram"}}">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
-        Sänd
+        {{t "Sänd"}}
       </button>
     </div>
     {{end}}
@@ -58,42 +57,42 @@
   {{if not .Data.NoAgents}}
   <!-- Inmatningsrad + nyckel längst ner (tumvänlig) -->
   <div data-keyer data-controls class="relative mt-auto flex flex-col items-center gap-2 pt-2">
-    <p class="phos-box text-center text-2xl" data-keyer-word aria-label="Telegrammet hittills"></p>
+    <p class="phos-box text-center text-2xl" data-keyer-word aria-label="{{t "Telegrammet hittills"}}"></p>
     <div class="h-9 w-full max-w-[16rem] rounded-lg border border-olive-700/60 bg-black/40 px-1">
       <canvas data-meter class="h-full w-full"></canvas>
     </div>
     <div class="flex w-full items-center justify-center gap-2">
-      <div class="phos-buffer flex-1" data-keyer-buffer aria-label="Din senaste signal"></div>
-      <button type="button" class="strip-btn" data-insert-space aria-label="Mellanslag">␣</button>
-      <button type="button" class="strip-btn" data-delete-char aria-label="Radera senaste">
+      <div class="phos-buffer flex-1" data-keyer-buffer aria-label="{{t "Din senaste signal"}}"></div>
+      <button type="button" class="strip-btn" data-insert-space aria-label="{{t "Mellanslag"}}">␣</button>
+      <button type="button" class="strip-btn" data-delete-char aria-label="{{t "Radera senaste"}}">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>
       </button>
-      <button type="button" class="strip-btn" data-clear-text aria-label="Rensa allt">
+      <button type="button" class="strip-btn" data-clear-text aria-label="{{t "Rensa allt"}}">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
     {{template "key_button" .}}
     <!-- Halvhemlig knapp: lampan glöder till ibland. -->
-    <a class="rivet !absolute bottom-0 right-0" href="/radio/hemlig" aria-label="Öppna den hemliga radion"></a>
-    <p class="hint">Kort tryck = prick · Långt tryck = streck · ␣ = mellanslag</p>
+    <a class="rivet !absolute bottom-0 right-0" href="/radio/hemlig" aria-label="{{t "Öppna den hemliga radion"}}"></a>
+    <p class="hint">{{t "Kort tryck = prick · Långt tryck = streck · ␣ = mellanslag"}}</p>
   </div>
   {{end}}
 
   {{if not .Data.NoAgents}}
-  <dialog class="dialog-panel" data-sent-dialog aria-label="Dina skickade telegram">
+  <dialog class="dialog-panel" data-sent-dialog aria-label="{{t "Dina skickade telegram"}}">
     <div class="mb-2 flex items-center justify-between gap-2">
-      <h2 class="panel-title mb-0">Dina skickade telegram</h2>
-      <form method="dialog"><button class="btn-icon" aria-label="Stäng">
+      <h2 class="panel-title mb-0">{{t "Dina skickade telegram"}}</h2>
+      <form method="dialog"><button class="btn-icon" aria-label="{{t "Stäng"}}">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button></form>
     </div>
-    {{if not .Data.Sent}}<p class="hint" data-sent-empty>Inga skickade telegram än.</p>{{end}}
+    {{if not .Data.Sent}}<p class="hint" data-sent-empty>{{t "Inga skickade telegram än."}}</p>{{end}}
     <ul class="space-y-2" data-sent-list>
       {{range .Data.Sent}}
       <li class="rounded-lg border border-olive-700/60 bg-olive-900/60 px-3 py-2">
         <div class="flex items-center gap-2 text-sm">
           {{avatarHTML $.User.Avatar $.User.DisplayName}}
-          <span class="text-stone-400">till</span><strong>{{.Recipient}}</strong>
+          <span class="text-stone-400">{{t "till"}}</span><strong>{{.Recipient}}</strong>
           <span class="ml-auto text-xs text-stone-500">{{svTime .CreatedAt}}</span>
         </div>
         <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">

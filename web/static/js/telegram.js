@@ -5,6 +5,7 @@ import { MorseTree } from './tree.js';
 import { attachMeter } from './meter.js';
 import { playSequence, buildChoiceSet, renderChoices, stepMode, setStepMode } from './playback.js';
 import { celebrate, toast, shake } from './fx.js';
+import { t } from './i18n.js';
 
 export function init(cfg, audio) {
   const article = document.querySelector('[data-telegram]');
@@ -69,7 +70,7 @@ export function init(cfg, audio) {
     letters.forEach((l, i) => { if (l.wi === wi) group.appendChild(tiles[i]); });
     lettersEl.appendChild(group);
   });
-  if (!letters.length) lettersEl.textContent = '(tomt telegram)';
+  if (!letters.length) lettersEl.textContent = t('(tomt telegram)');
 
   function fillTile(i) {
     tiles[i].classList.add('is-solved');
@@ -125,10 +126,10 @@ export function init(cfg, audio) {
       },
       onDone: () => {
         player = null;
-        if (stepping()) feedbackEl.textContent = 'Vilken bokstav var det?';
+        if (stepping()) feedbackEl.textContent = t('Vilken bokstav var det?');
       },
     });
-    if (stepping()) feedbackEl.textContent = 'Lyssna noga…';
+    if (stepping()) feedbackEl.textContent = t('Lyssna noga…');
   }
   playBtn.addEventListener('click', play);
   $('[data-stop]').addEventListener('click', stop);
@@ -155,7 +156,7 @@ export function init(cfg, audio) {
   stepGroup.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
     stop();
     setStepMode(b.dataset.step === '1');
-    feedbackEl.textContent = stepping() ? 'Tryck på Spela upp – en bokstav i taget.' : '';
+    feedbackEl.textContent = stepping() ? t('Tryck på Spela upp – en bokstav i taget.') : '';
     syncMode();
   }));
 
@@ -165,7 +166,7 @@ export function init(cfg, audio) {
     if (b.dataset.choice !== letters[solved].char) {
       audio.blipErr();
       shake(b);
-      feedbackEl.textContent = 'Inte riktigt – lyssna en gång till!';
+      feedbackEl.textContent = t('Inte riktigt – lyssna en gång till!');
       return;
     }
     stop();
@@ -173,7 +174,7 @@ export function init(cfg, audio) {
     fillTile(solved++);
     showStep();
     if (solved >= letters.length) { submitSteps(); return; }
-    feedbackEl.textContent = 'Rätt! Nästa bokstav…';
+    feedbackEl.textContent = t('Rätt! Nästa bokstav…');
     const at = solved;
     setTimeout(() => { if (stepping() && solved === at && !player) play(); }, 600);
   });
@@ -189,7 +190,7 @@ export function init(cfg, audio) {
       if (!resp.correct) resp = await postJSON(`/api/messages/${id}/decode`, {});
       win(resp);
     } catch (e) {
-      feedbackEl.textContent = `${e.message} Tryck på Spela upp för att försöka igen.`;
+      feedbackEl.textContent = t('{0} Tryck på Spela upp för att försöka igen.', e.message);
     } finally {
       sending = false;
     }
@@ -198,12 +199,12 @@ export function init(cfg, audio) {
   // ---- Hela telegrammet ----
   guessBtn.addEventListener('click', async () => {
     const text = guessInput.value.trim();
-    if (!text) { feedbackEl.textContent = 'Skriv en gissning först!'; return; }
+    if (!text) { feedbackEl.textContent = t('Skriv en gissning först!'); return; }
     try {
       const resp = await postJSON(`/api/messages/${id}/guess`, { text });
       if (resp.correct) { win(resp); return; }
       audio.blipErr();
-      feedbackEl.textContent = 'Inte riktigt! Lyssna en gång till och försök igen.';
+      feedbackEl.textContent = t('Inte riktigt! Lyssna en gång till och försök igen.');
     } catch (e) {
       feedbackEl.textContent = e.message;
     }
@@ -226,7 +227,7 @@ export function init(cfg, audio) {
     stop();
     celebrate(audio);
     reveal(text, secret);
-    toast(secret ? 'Rätt avkodat! Men … går det att läsa?' : 'Rätt avkodat! Bra jobbat, agent!');
+    toast(secret ? t('Rätt avkodat! Men … går det att läsa?') : t('Rätt avkodat! Bra jobbat, agent!'));
   }
 
   function reveal(text, secret) {

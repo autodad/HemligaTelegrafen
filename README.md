@@ -1,5 +1,7 @@
 # Hemliga Telegrafen 📻
 
+**Svenska** · [English](README.en.md) · [Translate the game](CONTRIBUTING.md#translate-the-game)
+
 Ett morsekod-spel och en asynkron "hemlig radio"-chatt för barn (ca 8 år),
 med retro-känsla av militärradio och hemliga agenter. Helt självhostat:
 **ingen registrering, inga personuppgifter, inga externa anrop.**
@@ -165,6 +167,9 @@ Gästläget kan också läggas ut som en vanlig webbsida, helt utan server:
 ```sh
 make gast BASE=/HemligaTelegrafen   # skriver sidan till dist/gast
 sh scripts/publicera-gast.sh        # lägger ut den på GitHub Pages
+
+# svenska på startadressen och engelska på /en/
+SPRAK="sv en" sh scripts/publicera-gast.sh
 ```
 
 Kör publiceringen igen när spelet har ändrats, annars ligger den gamla versionen kvar.
@@ -196,18 +201,29 @@ befintlig `telegrafen.db` är säkra och bevarar all data.
 | `HT_DB`             | `data/telegrafen.db`  | SQLite-fil |
 | `HT_SECURE_COOKIES` | `0`                   | `1` bakom HTTPS-reverse-proxy |
 | `HT_EXTRA_LETTERS`  | (tom)                 | T.ex. `Å,Ä,Ö` för svenska bokstäver i det vanliga trädet och kodboken (radion har dem alltid) |
+| `HT_LANG`           | `sv`                  | Språk, en mapp i `lang/`: `sv` eller `en` |
+| `HT_THEME`          | (tom)                 | Tema, en mapp i `themes/`, t.ex. `marin` |
 | `HT_ADMIN_PASSWORD` | (tom)                 | Låser `/admin`; minst 12 tecken |
+
+## Språk och teman
+
+En server har ett språk och ett tema, som väljs med `HT_LANG` och `HT_THEME`. Med
+engelska ändras texterna, alfabetet, orden i träningen och startorden i ordfiltret.
+Bilderna med text i är fortfarande på svenska tills någon ritar nya.
+
+Översättningarna ligger i `lang/`, teman i `themes/`. **[CONTRIBUTING.md](CONTRIBUTING.md)**
+(på engelska) beskriver hur man lägger till ett språk, ritar bilder eller gör ett tema.
+`make sprak` visar hur långt översättningarna har kommit.
 
 ## Ordlistor
 
 Träningens ord och meningar ligger i tabellen `wordlists` (`language`,
 `level`, `text`, `kind`, `enabled`). Svenska (`sv`) läggs in av migrering 006, 007, 010 och 011.
-Nya ord eller språk läggs till i en **ny** numrerad migrering i
+Nya svenska ord läggs till i en **ny** numrerad migrering i
 `internal/db/migrations/`; `go test ./internal/db` kontrollerar att varje
-svenskt ord bara använder nivåns bokstäver. Ett enskilt ord stängs av med
-`UPDATE wordlists SET enabled = 0 WHERE text = '...'`. Språket är tills vidare
-fast (`DefaultLanguage` i `internal/db/wordlists.go`).
-
+svenskt ord bara använder nivåns bokstäver. Andra språks ord ligger i
+`lang/<kod>/words.json` och läggs in när servern startar. Ett enskilt ord stängs av med
+`UPDATE wordlists SET enabled = 0 WHERE text = '...'`.
 ## Arkitektur
 
 ```
@@ -217,6 +233,9 @@ internal/morse    Gemensam sanningskälla: alfabet, binärträd, timing, nivåer
 internal/db       SQLite (modernc.org/sqlite, ren Go) + migreringar
 internal/auth     bcrypt, sessionstokens (SHA-256 i DB), CSRF
 internal/web      Routes, middleware, hanterare, httptest-täckning
+cmd/sprak         Visar vad som saknas i översättningarna, lägger upp nya språk
+lang/             Språken: texter, ord, bokstäver och bilder
+themes/           Teman: färger och bilder
 web/templates     Server-renderade sidor
 web/static        Vanilla JS-moduler + genererad Tailwind-CSS
 scripts/          Automatiserat webbläsar-röktest (playwright-core)
@@ -253,6 +272,9 @@ originalen i `images/`. Behåll storlek och placering när du ändrar i dem:
 ```sh
 python3 scripts/bilder.py      # kräver Pillow
 ```
+
+Bilder till ett språk eller ett tema görs med `--fran` och `--till`, se
+[CONTRIBUTING.md](CONTRIBUTING.md#draw-pictures).
 
 Efter bildändringar: kör `make build` igen (bilderna bäddas in i binären).
 

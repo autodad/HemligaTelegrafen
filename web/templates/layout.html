@@ -1,28 +1,29 @@
 {{define "layout"}}<!doctype html>
-<html lang="sv">
+<html lang="{{lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{{.Title}} · Hemliga Telegrafen</title>
+<title>{{t .Title}} · {{t "Hemliga Telegrafen"}}</title>
 {{with .CSRF}}<meta name="csrf-token" content="{{.}}">{{end}}
 <link rel="icon" href="/static/img/favicon.png" type="image/png">
 <!-- Installerbar webbapp: manifest + färg + iOS-ikoner/statusbar. -->
 <link rel="manifest" href="{{if .Guest}}/gast/{{else}}/static/{{end}}manifest.webmanifest">
-<meta name="theme-color" content="#191e14">
+<meta name="theme-color" content="{{themeColor}}">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Telegrafen">
+<meta name="apple-mobile-web-app-title" content="{{t "Telegrafen"}}">
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
 {{if .Guest}}<script src="/static/js/boot.js"></script>
 {{end}}<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/theme.css">
 </head>
 <body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="{{index .Data "Page"}}" data-difficulty="{{.Difficulty}}"{{if .Guest}} data-guest="/gast/config.json"{{end}}>
 {{if .User}}{{template "nav" .}}{{end}}
 {{if .Guest}}<div class="boot-help" role="status">
-  <p class="text-lg font-bold text-brass-300">Signalen är svag …</p>
-  <p class="mt-1 text-sm text-stone-300">Allt kom inte fram. Kolla att du har internet och ladda sidan igen.</p>
-  <button type="button" class="btn btn-brass mt-3 hidden" data-boot-retry>Försök igen</button>
+  <p class="text-lg font-bold text-brass-300">{{t "Signalen är svag …"}}</p>
+  <p class="mt-1 text-sm text-stone-300">{{t "Allt kom inte fram. Kolla att du har internet och ladda sidan igen."}}</p>
+  <button type="button" class="btn btn-brass mt-3 hidden" data-boot-retry>{{t "Försök igen"}}</button>
 </div>
 {{end}}<main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
 {{template "content" .}}

@@ -5,6 +5,7 @@ import { mountTool } from './ciphertool.js';
 import { TelegraphKey } from './keyer.js';
 import { attachMeter } from './meter.js';
 import { toast, celebrate } from './fx.js';
+import { t } from './i18n.js';
 
 export function init(cfg, audio) {
   const root = document.querySelector('[data-secret-radio]');
@@ -59,8 +60,8 @@ export function init(cfg, audio) {
     b.append(name, desc);
     b.addEventListener('click', () => {
       const to = $('[data-recipient]'); // gästen har ingen mottagarlista
-      if (to && !to.value) { toast('Välj en agent att sända till.'); to.focus(); return; }
-      if (!plain()) { toast('Skriv ett meddelande först!'); textEl.focus(); return; }
+      if (to && !to.value) { toast(t('Välj en agent att sända till.')); to.focus(); return; }
+      if (!plain()) { toast(t('Skriv ett meddelande först!')); textEl.focus(); return; }
       cipher = c;
       feedback.textContent = '';
       mountTool($('[data-tool]'), c, { mode: 'encode', text: plain(), onChange: (r) => { key = r.key; feedback.textContent = ''; } });
@@ -119,7 +120,7 @@ export function init(cfg, audio) {
     if (!telegraph) {
       telegraph = new TelegraphKey({
         root: $('[data-keyer]'), audio, keyerProfile: keyerProfile(cfg, 'chat'), codeToChar: codeToCharMap(cfg.radio.full),
-        callbacks: { onLetter: keyed, onUnknown: () => { audio.blipErr(); keyFeedback.textContent = 'Okänd signal – försök igen.'; } },
+        callbacks: { onLetter: keyed, onUnknown: () => { audio.blipErr(); keyFeedback.textContent = t('Okänd signal – försök igen.'); } },
       });
       telegraph.attach();
       attachMeter(audio, $('[data-meter]'));
@@ -142,12 +143,12 @@ export function init(cfg, audio) {
     if (at >= tiles.length || $('[data-view="3"]').classList.contains('hidden')) return;
     if (ch !== tiles[at].ch) {
       audio.blipErr();
-      keyFeedback.textContent = `Det där blev ${ch}. Nyckla ${tiles[at].ch}!`;
+      keyFeedback.textContent = t('Det där blev {0}. Nyckla {1}!', ch, tiles[at].ch);
       return;
     }
     at++;
     audio.blipOK();
-    keyFeedback.textContent = at < tiles.length ? '' : 'Allt är nycklat. Tryck på Sänd!';
+    keyFeedback.textContent = at < tiles.length ? '' : t('Allt är nycklat. Tryck på Sänd!');
     mark();
   }
 
@@ -163,7 +164,7 @@ export function init(cfg, audio) {
         show(4);
         return;
       }
-      toast(`Hemligt telegram skickat till ${resp.to}! 🤫`);
+      toast(t('Hemligt telegram skickat till {0}! 🤫', resp.to));
       textEl.value = '';
       count();
       show(1);

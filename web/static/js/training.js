@@ -7,6 +7,7 @@ import { attachMeter } from './meter.js';
 import { playSequence, buildChoiceSet, renderChoices, stepMode, setStepMode } from './playback.js';
 import { toast, celebrate, stars, shake, flash, placeHelpButtons } from './fx.js';
 import { queueResult } from './results-queue.js';
+import { t } from './i18n.js';
 
 const root = document.querySelector('[data-training]');
 
@@ -78,7 +79,7 @@ export function init(cfg, audio) {
     levelList.classList.remove('hidden');
     summaryEl.classList.add('hidden');
     setTopbarMission(false);
-    if (titleEl) titleEl.textContent = 'Träningsuppdrag';
+    if (titleEl) titleEl.textContent = t('Träningsuppdrag');
     // Trädet och kodboken tillbaka i panelen när uppdraget är över.
     if (treePanel) { treePanel.classList.remove('hidden'); tree?.refreshCamera?.(); }
     document.querySelector('[data-alphabet]')?.classList.remove('hidden');
@@ -128,7 +129,7 @@ export function init(cfg, audio) {
 
 
 // Kodord som betyder något på riktigt: förklaringen visas när de är lösta.
-const SECRET_CODES = { 73: 'Hemligt kodord! 73 betyder ”vänliga hälsningar” på radiospråk.' };
+const SECRET_CODES = { 73: t('Hemligt kodord! 73 betyder ”vänliga hälsningar” på radiospråk.') };
 
 function initMissionFlow(ctx) {
   const { cfg, audio, tree, alphabet, treePanel, useLevelAlphabet, els, refreshFromServer, backToList, setTopbarMission } = ctx;
@@ -209,9 +210,9 @@ function initMissionFlow(ctx) {
     const level = levelById(cfg, levelId);
     if (!level) return;
     const card = levelList.querySelector(`[data-level-card][data-level-id="${levelId}"]`);
-    if (card && card.dataset.locked === '1') { toast('Nivån är låst – klara föregående nivå först!'); return; }
+    if (card && card.dataset.locked === '1') { toast(t('Nivån är låst – klara föregående nivå först!')); return; }
     const prompts = pickPrompts(level, level.prompts || 5);
-    if (!prompts.length) { toast('Nivån saknar ord just nu.'); return; }
+    if (!prompts.length) { toast(t('Nivån saknar ord just nu.')); return; }
 
     const signs = level.alphabet ? { alphabet: { letters: level.alphabet } } : cfg;
     codeMap = codeToCharMap(signs);
@@ -232,7 +233,7 @@ function initMissionFlow(ctx) {
       prompt: '', slotIndex: 0, promptMistakes: 0, choiceSets: new Map(),
     };
     lastMission = { levelId: level.id, mode };
-    titleEl.textContent = `Nivå ${level.id} · ${level.name} — ${mode === 'send' ? 'Skicka' : 'Lyssna'}`;
+    titleEl.textContent = t('Nivå {0} · {1} — {2}', level.id, level.name, mode === 'send' ? t('Skicka') : t('Lyssna'));
     // En kort prompt räcker: feedback-raden visar "Din tur!…" / "Lyssna noga…".
     subEl.textContent = '';
 
@@ -281,7 +282,7 @@ function initMissionFlow(ctx) {
           onLetter: (ch) => handleKeyedLetter(ch),
           onUnknown: () => {
             audio.blipErr();
-            feedbackEl.textContent = 'Okänd signal! Bufferten rensas – försök igen.';
+            feedbackEl.textContent = t('Okänd signal! Bufferten rensas – försök igen.');
           },
         },
       });
@@ -308,7 +309,7 @@ function initMissionFlow(ctx) {
       audio.blipErr();
       state.mistakes++;
       state.promptMistakes++;
-      feedbackEl.textContent = 'Hmm, det blev en annan signal. Försök igen!';
+      feedbackEl.textContent = t('Hmm, det blev en annan signal. Försök igen!');
       shake(slotsEl);
     }
   }
@@ -390,13 +391,13 @@ function initMissionFlow(ctx) {
     state.slotIndex = 0;
     state.promptMistakes = 0;
     state.choiceSets.clear();
-    feedbackEl.textContent = `Uppdrag ${state.idx + 1} av ${state.prompts.length}!`;
+    feedbackEl.textContent = t('Uppdrag {0} av {1}!', state.idx + 1, state.prompts.length);
     updatePromptDots();
     if (state.mode === 'send') {
       // Målordet syns både i uppgiftszonen och (med öppen fusk-lapp) i nyckelzonen.
       targetLabel.textContent = isSentence()
-        ? 'Nyckla meningen – en bokstav i taget:'
-        : 'Nyckla detta ord – en bokstav i taget:';
+        ? t('Nyckla meningen – en bokstav i taget:')
+        : t('Nyckla detta ord – en bokstav i taget:');
       renderTargets();
       renderSlots(slotsEl);
       updateGuide();
@@ -447,14 +448,14 @@ function initMissionFlow(ctx) {
       state.promptMistakes++;
       audio.blipErr();
       shake(b);
-      feedbackEl.textContent = 'Inte riktigt – lyssna en gång till!';
+      feedbackEl.textContent = t('Inte riktigt – lyssna en gång till!');
     }
   });
 
   // I läget "En i taget" spelas nästa bokstav av sig själv efter rätt svar.
   function playNextLetter() {
     const current = state, at = state.slotIndex, prompt = state.prompt;
-    feedbackEl.textContent = 'Rätt! Nästa bokstav…';
+    feedbackEl.textContent = t('Rätt! Nästa bokstav…');
     setTimeout(() => {
       if (state === current && state.prompt === prompt && state.slotIndex === at && stepMode()) playCurrent();
     }, 600);
@@ -491,11 +492,11 @@ function initMissionFlow(ctx) {
       },
       onDone: () => {
         player = null;
-        if (feedbackEl.textContent === 'Lyssna noga…') feedbackEl.textContent = 'Din tur! Välj bokstaven du hörde.';
+        if (feedbackEl.textContent === t('Lyssna noga…')) feedbackEl.textContent = t('Din tur! Välj bokstaven du hörde.');
       },
       onStopped: () => { player = null; },
     });
-    feedbackEl.textContent = 'Lyssna noga…';
+    feedbackEl.textContent = t('Lyssna noga…');
   }
   if (playBtn) playBtn.addEventListener('click', playCurrent);
 
@@ -538,8 +539,8 @@ function initMissionFlow(ctx) {
     const slotsNow = state.mode === 'send' ? slotsEl : answerSlotsEl;
     flash(slotsNow, 'flash-good');
     feedbackEl.textContent = clean
-      ? (state.promptMistakes ? 'Meningen gick fram! Bra jobbat, agent!' : 'Rätt på första försöket! Bra jobbat, agent!')
-      : 'Klart! (Det behövdes några försök.)';
+      ? (state.promptMistakes ? t('Meningen gick fram! Bra jobbat, agent!') : t('Rätt på första försöket! Bra jobbat, agent!'))
+      : t('Klart! (Det behövdes några försök.)');
     const secret = SECRET_CODES[state.prompt];
     if (secret) feedbackEl.textContent = secret;
     state.idx++;
@@ -566,36 +567,36 @@ function initMissionFlow(ctx) {
         queueResult({ levelId: level.id, mode, firstTry, total });
         showSummary(true);
         document.querySelector('[data-summary-title]').textContent =
-          `Nivå ${level.id} ${mode === 'send' ? '– skicka' : '– lyssna'} klar!`;
+          mode === 'send' ? t('Nivå {0} – skicka klar!', level.id) : t('Nivå {0} – lyssna klar!', level.id);
         document.querySelector('[data-summary-stars]').textContent = '···';
         document.querySelector('[data-summary-note]').textContent =
-          'Uppdraget klart! Resultatet sparas automatiskt när radiorummet är uppkopplat igen.';
+          t('Uppdraget klart! Resultatet sparas automatiskt när radiorummet är uppkopplat igen.');
         document.querySelector('[data-summary-badges]').textContent = '';
         state = null;
         return;
       }
-      feedbackEl.textContent = 'Kunde inte spara resultatet: ' + e.message;
+      feedbackEl.textContent = t('Kunde inte spara resultatet: {0}', e.message);
       return;
     }
     showSummary(true);
     document.querySelector('[data-summary-title]').textContent =
-      `Nivå ${level.id} ${mode === 'send' ? '– skicka' : '– lyssna'} klar!`;
+      mode === 'send' ? t('Nivå {0} – skicka klar!', level.id) : t('Nivå {0} – lyssna klar!', level.id);
     document.querySelector('[data-summary-stars]').textContent = stars(resp.stars);
     const note = document.querySelector('[data-summary-note]');
     if (resp.stars >= 1) {
       note.textContent = firstTry === total
-        ? 'Perfekt – allt rätt på första försöket!'
-        : `Du klarade ${firstTry} av ${total} rätt på första försöket.`;
+        ? t('Perfekt – allt rätt på första försöket!')
+        : t('Du klarade {0} av {1} rätt på första försöket.', firstTry, total);
     } else {
-      note.textContent = `Nästan! Få minst ${Math.floor(total * 3 / 5)} av ${total} rätt på första försöket för att klara uppdraget.`;
+      note.textContent = t('Nästan! Få minst {0} av {1} rätt på första försöket för att klara uppdraget.', Math.floor(total * 3 / 5), total);
     }
     const badgeEl = document.querySelector('[data-summary-badges]');
     const news = [];
     if (resp.progress.rankUp) {
       const side = '★'.repeat(resp.progress.rank.stars);
-      news.push(`Ny grad: ${side} ${resp.progress.rank.name} ${side}`);
+      news.push(t('Ny grad: {0}', `${side} ${resp.progress.rank.name} ${side}`));
     }
-    if (resp.progress.newBadges?.length) news.push('Nytt märke: ' + resp.progress.newBadges.map(b => b.name).join(', '));
+    if (resp.progress.newBadges?.length) news.push(t('Nytt märke: {0}', resp.progress.newBadges.map(b => b.name).join(', ')));
     badgeEl.textContent = news.join('\n');
     if (resp.stars >= 1) {
       celebrate(audio);

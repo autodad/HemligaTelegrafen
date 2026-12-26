@@ -1,4 +1,5 @@
 // config.js – hämtar den delade morse-konfigurationen från servern.
+import { t } from './i18n.js';
 let cached = null;
 
 // I gästläget finns inget konto: guest.js svarar i stället för servern.
@@ -8,7 +9,7 @@ const guestAPI = async (url, body) => (await import('./guest.js')).api(url, body
 export async function loadConfig() {
   if (cached) return cached;
   const res = await fetch(guest || '/api/config');
-  if (!res.ok) throw new Error('Kunde inte hämta konfigurationen');
+  if (!res.ok) throw new Error(t('Kunde inte hämta konfigurationen'));
   cached = await res.json();
   return cached;
 }
@@ -56,7 +57,7 @@ export function csrfToken() {
 // åttaåring (eller vuxen) förstår: servern nås inte just nu. e.network
 // flaggar felet så att anropare kan skilja nätverksfel från serverfel.
 const nätverkFel = () => {
-  const e = new Error('Kontakten med radiorummet bröts – kontrollera att servern körs och försök igen.');
+  const e = new Error(t('Kontakten med radiorummet bröts – kontrollera att servern körs och försök igen.'));
   e.network = true;
   return e;
 };
@@ -75,7 +76,7 @@ export async function postJSON(url, body) {
   }
   if (res.status === 503) throw nätverkFel(); // tjänstearbetaren: offline
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Något gick fel');
+  if (!res.ok) throw new Error(data.error || t('Något gick fel'));
   return data;
 }
 
@@ -85,7 +86,7 @@ export function getJSON(url) {
     .catch(() => { throw nätverkFel(); })
     .then(res => {
       if (res.status === 503) throw nätverkFel();
-      if (!res.ok) throw new Error('Kunde inte hämta ' + url);
+      if (!res.ok) throw new Error(t('Kunde inte hämta {0}', url));
       return res.json();
     });
 }

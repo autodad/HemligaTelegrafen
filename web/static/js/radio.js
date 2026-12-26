@@ -5,6 +5,7 @@ import { MorseTree } from './tree.js';
 import { AlphabetPanel } from './alphabet.js';
 import { attachMeter } from './meter.js';
 import { toast, celebrate, placeHelpButtons } from './fx.js';
+import { t } from './i18n.js';
 
 export function init(cfg, audio) {
   const compose = document.querySelector('[data-compose]');
@@ -70,7 +71,7 @@ export function init(cfg, audio) {
       s.className = 'avatar-stars';
       s.textContent = opt.dataset.stars;
       s.setAttribute('role', 'img');
-      s.setAttribute('aria-label', `Grad: ${opt.dataset.rank}`);
+      s.setAttribute('aria-label', t('Grad: {0}', opt.dataset.rank));
       recipientPreview.appendChild(s);
     }
   }
@@ -132,7 +133,7 @@ export function init(cfg, audio) {
   }
 
   function appendChar(ch) {
-    if (text.length >= maxLen) { toast('Telegrammet är fullt!'); return; }
+    if (text.length >= maxLen) { toast(t('Telegrammet är fullt!')); return; }
     if (!allowed.has(ch)) return;
     text += ch;
     feedbackEl.textContent = '';
@@ -148,7 +149,7 @@ export function init(cfg, audio) {
     onLetter: (ch) => appendChar(ch),
     onUnknown: () => {
       audio.blipErr();
-      feedbackEl.textContent = 'Okänd signal – bufferten rensas.';
+      feedbackEl.textContent = t('Okänd signal – bufferten rensas.');
     },
     onBackspace: (removedSymbol) => { if (!removedSymbol) deleteChar(); },
   });
@@ -162,20 +163,20 @@ export function init(cfg, audio) {
 
   if (sendBtn) sendBtn.addEventListener('click', async () => {
     const to = recipientEl ? recipientEl.value : '';
-    if (!to) { toast('Välj en agent att sända till.'); recipientEl?.focus(); return; }
-    if (!text.trim()) { feedbackEl.textContent = 'Knappa in något först!'; return; }
+    if (!to) { toast(t('Välj en agent att sända till.')); recipientEl?.focus(); return; }
+    if (!text.trim()) { feedbackEl.textContent = t('Knappa in något först!'); return; }
     sendBtn.disabled = true;
     try {
       const resp = await postJSON('/api/messages', { to, text });
       audio.blipLock();
-      feedbackEl.textContent = `Telegram skickat till ${resp.to}!`;
-      toast(`Telegram skickat till ${resp.to}! 📡`);
+      feedbackEl.textContent = t('Telegram skickat till {0}!', resp.to);
+      toast(t('Telegram skickat till {0}! 📡', resp.to));
       if (sentList) {
         const li = document.createElement('li');
         li.className = 'rounded-lg border border-olive-700/60 bg-olive-900/60 px-3 py-2';
         li.innerHTML = `<div class="flex items-center gap-2 text-sm">
-            <span class="text-stone-400">till</span><strong>${escapeHTML(resp.to)}</strong>
-            <span class="ml-auto text-xs text-stone-500">nyss</span>
+            <span class="text-stone-400">${escapeHTML(t('till'))}</span><strong>${escapeHTML(resp.to)}</strong>
+            <span class="ml-auto text-xs text-stone-500">${escapeHTML(t('nyss'))}</span>
           </div>
           <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
             <span class="min-w-0 font-semibold text-brass-200 break-words">${escapeHTML(resp.text)}</span>

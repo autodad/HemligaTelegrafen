@@ -18,11 +18,15 @@ type PublicConfig struct {
 	// Ciphers är chiffren i den hemliga radion.
 	Ciphers []Cipher    `json:"ciphers"`
 	Guest   *GuestRules `json:"guest,omitempty"`
+
+	ranks []rankTrack // på spelets språk
+	first string      // graden innan något uppdrag är klarat
 }
 
 // GuestRules är det som gästläget behöver för att räkna grad och märken i
 // webbläsaren (guest.js). Reglerna är desamma som servern använder.
 type GuestRules struct {
+	Beginner    string            `json:"beginner"`
 	Ranks       []rankTrack       `json:"ranks"`
 	Milestones  []Milestone       `json:"milestones"`
 	Professions map[string]string `json:"professions"` // avatargrupp -> yrke
@@ -30,13 +34,13 @@ type GuestRules struct {
 
 // ForGuest ger konfigurationen för gästläget. En gäst kan inte sända telegram,
 // så märket för det första telegrammet gäller det första skicka-uppdraget.
-func (c *PublicConfig) ForGuest(professions map[string]string) *PublicConfig {
+func (c *PublicConfig) ForGuest(professions map[string]string, firstContact string) *PublicConfig {
 	guest := *c
-	guest.Guest = &GuestRules{Ranks: rankTracks, Milestones: Milestones, Professions: professions}
+	guest.Guest = &GuestRules{Beginner: c.first, Ranks: c.ranks, Milestones: Milestones, Professions: professions}
 	guest.Badges = append([]Badge(nil), c.Badges...)
 	for i := range guest.Badges {
 		if guest.Badges[i].Key == "first_contact" {
-			guest.Badges[i].Desc = "Klara ett skicka-uppdrag."
+			guest.Badges[i].Desc = firstContact
 		}
 	}
 	return &guest
@@ -74,9 +78,43 @@ type Limits struct {
 	MaxSecretLength  int `json:"maxSecretLength"` // kodad text är jobbigare att nyckla
 }
 
-// Public bygger hela konfigurationen. extra styr om Å/Ä/Ö ska finnas med.
-func Public(extra []string) *PublicConfig {
-	letters := Alphabet(extra)
+// Translate ger en kopia där namn och beskrivningar har översatts med tr.
+func (c *PublicConfig) Translate(tr func(string) string) *PublicConfig {
+	out := *c
+	out.Levels = append([]Level(nil), c.Levels...)
+	for i := range out.Levels {
+		l := &out.Levels[i]
+		l.Name, l.Desc = tr(l.Name), tr(l.Desc)
+	}
+	out.Badges = append([]Badge(nil), c.Badges...)
+	for i := range out.Badges {
+		b := &out.Badges[i]
+		b.Name, b.Desc = tr(b.Name), tr(b.Desc)
+	}
+	out.Ciphers = append([]Cipher(nil), c.Ciphers...)
+	for i := range out.Ciphers {
+		x := &out.Ciphers[i]
+		x.Name, x.Desc = tr(x.Name), tr(x.Desc)
+	}
+	out.first = tr(c.first)
+	out.ranks = append([]rankTrack(nil), c.ranks...)
+	for i := range out.ranks {
+		steps := append([]rankStep(nil), c.ranks[i].Steps...)
+		for j := range steps {
+			steps[j].Name = tr(steps[j].Name)
+		}
+		out.ranks[i].Steps = steps
+	}
+	return &out
+}
+
+// Public bygger konfigurationen på svenska.
+func Public(shown []string) *PublicConfig { return PublicFor(Swedish, shown) }
+
+// PublicFor bygger hela konfigurationen för ett språk med bokstäverna extra
+// utöver A–Z. shown är de av dem som ska finnas även i det vanliga trädet.
+func PublicFor(extra []Letter, shown []string) *PublicConfig {
+	letters := AlphabetFor(extra, shown)
 	cfg := &PublicConfig{
 		Tree: BuildTree(letters),
 		Timing: TimingSet{
@@ -114,10 +152,12 @@ func Public(extra []string) *PublicConfig {
 				"chat":   {MinPressMs: 30, DotMaxMs: 260, PauseMs: 1400},
 			},
 		},
-		Levels:  Levels(),
+		Levels:  LevelsFor(extra),
 		Badges:  Badges,
 		Limits:  Limits{MaxMessageLength: 120, MaxSecretLength: 40},
-		Ciphers: Ciphers,
+		Ciphers: ciphersFor(extra),
+		ranks:   rankTracks,
+		first:   beginnerRank,
 		Chat: map[string]string{
 			"slow":   "chatSlow",
 			"medium": "chatMedium",
@@ -125,10 +165,10 @@ func Public(extra []string) *PublicConfig {
 		},
 	}
 	cfg.Radio = RadioSigns{
-		Letters: newSignSet(Alphabet([]string{"Å", "Ä", "Ö"})),
-		Full:    newSignSet(FullAlphabet()),
+		Letters: newSignSet(AlphabetFor(extra, chars(extra))),
+		Full:    newSignSet(FullAlphabet(extra)),
 	}
 	cfg.Alphabet.Letters = letters
-	cfg.Alphabet.ExtraEnabled = len(extra) > 0
+	cfg.Alphabet.ExtraEnabled = len(letters) > len(baseAlphabet)
 	return cfg
 }

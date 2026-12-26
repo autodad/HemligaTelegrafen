@@ -1,0 +1,23 @@
+/* Marin: blått i stället för olivgrönt, och turkost ljus.
+   Värdena är "röd grön blå" (0–255). Alla variabler finns i web/tailwind/input.css. */
+:root {
+  --olive-950: 8 15 25;
+  --olive-900: 15 27 42;
+  --olive-850: 20 35 54;
+  --olive-800: 26 45 68;
+  --olive-700: 41 67 97;
+  --olive-600: 58 91 128;
+  --olive-500: 84 122 163;
+  --phosphor: 110 226 245;
+  --phosphor-bright: 200 246 255;
+  --phosphor-dim: 42 100 117;
+  --page: 10 18 29;
+  --shade: 8 16 28;
+  --tree-node: 20 35 54;
+  --tree-line: 70 98 130;
+  --tree-text: 146 172 199;
+  --tree-lit: 24 58 78;
+  --tree-label: 120 156 196;
+  --tree-halo: 8 15 24;
+  --lens: 14 24 38;
+}

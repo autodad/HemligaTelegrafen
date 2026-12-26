@@ -6,85 +6,85 @@
          {{if .Data.Msg.Decoded}}data-revealed="{{.Data.Msg.BodyText}}"{{if .Data.Msg.Cipher}} data-secret="1"{{end}}{{end}}>
   <!-- Topprad: tillbaka + avsändare -->
   <div class="flex items-center gap-2">
-    <a class="btn-icon" href="{{if .Guest}}{{.HomeURL}}{{else}}/inkorg{{end}}" aria-label="{{if .Guest}}Till startsidan{{else}}Tillbaka till inkorgen{{end}}">
+    <a class="btn-icon" href="{{if .Guest}}{{.HomeURL}}{{else}}/inkorg{{end}}" aria-label="{{if .Guest}}{{t "Till startsidan"}}{{else}}{{t "Tillbaka till inkorgen"}}{{end}}">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
     {{avatarHTML .Data.Msg.SenderAvatar .Data.Msg.Sender}}
-    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-brass-300">Telegram från <span data-from>{{.Data.Msg.Sender}}</span></h1>
+    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-brass-300">{{t "Telegram från"}} <span data-from>{{.Data.Msg.Sender}}</span></h1>
     {{if not .Guest}}<span class="shrink-0 text-xs text-stone-500">{{svTime .Data.Msg.CreatedAt}}</span>{{end}}
   </div>
 
   <div data-tree-panel>
     <div class="tree-scroll" data-tree></div>
-    <div class="segmented" data-help-level role="group" aria-label="Hjälp från trädet">
-      <button type="button" class="seg" data-help="full">Hela trädet</button>
-      <button type="button" class="seg" data-help="last">Sista noden</button>
-      <button type="button" class="seg" data-help="off">Proffs</button>
+    <div class="segmented" data-help-level role="group" aria-label="{{t "Hjälp från trädet"}}">
+      <button type="button" class="seg" data-help="full">{{t "Hela trädet"}}</button>
+      <button type="button" class="seg" data-help="last">{{t "Sista noden"}}</button>
+      <button type="button" class="seg" data-help="off">{{t "Proffs"}}</button>
     </div>
   </div>
 
   <!-- Telegrammet: en ruta per bokstav. Ett långt telegram rullar i rutan
        och följer med uppspelningen, i stället för att göra sidan högre. -->
   <div class="flex min-h-[6.5rem] flex-1 flex-col rounded-xl border border-phosphor-dim/50 bg-black/50 p-2">
-    <p class="flex justify-between text-xs uppercase tracking-widest text-stone-500">Inkommande signal <span data-letter-count></span></p>
+    <p class="flex justify-between text-xs uppercase tracking-widest text-stone-500">{{t "Inkommande signal"}} <span data-letter-count></span></p>
     <div class="relative mt-1 flex-1">
       <div class="tele-letters absolute inset-0 overflow-y-auto" data-letters></div>
     </div>
   </div>
 
   <div class="hidden rounded-xl border border-brass-500/60 bg-brass-800/20 px-3 py-2" data-reveal-box>
-    <h2 class="text-xs font-semibold uppercase tracking-widest text-brass-400">Avkodat telegram</h2>
+    <h2 class="text-xs font-semibold uppercase tracking-widest text-brass-400">{{t "Avkodat telegram"}}</h2>
     <p class="reveal-text max-h-24 overflow-y-auto" data-reveal-text></p>
     {{if .Data.Msg.Solved}}<p class="reveal-text mt-1" data-solved-text>{{.Data.Msg.PlainText}}</p>{{end}}
     <a class="crack-link hidden" data-crack-link {{if .Guest}}data-keep-hash href="/gast/knack/"{{else}}href="/inkorg/{{.Data.Msg.ID}}/knack"{{end}}>
-      <img src="/static/img/forstoringsglas.webp" alt=""> <span>{{if .Data.Msg.Solved}}Öppna kodknäckaren igen{{else}}Hmm … vad står det egentligen?{{end}}</span>
+      <img src="/static/img/forstoringsglas.webp" alt=""> <span>{{if .Data.Msg.Solved}}{{t "Öppna kodknäckaren igen"}}{{else}}{{t "Hmm … vad står det egentligen?"}}{{end}}</span>
     </a>
   </div>
 
   <div class="flex min-h-[1.75rem] items-center gap-2" data-feedback-row>
     <p class="min-w-0 flex-1 text-sm font-semibold text-phosphor" data-guess-feedback aria-live="polite"></p>
-    <button type="button" class="btn btn-small" data-decode>Visa facit</button>
+    <button type="button" class="btn btn-small" data-decode>{{t "Visa facit"}}</button>
   </div>
 
   <div class="flex flex-wrap items-center justify-between gap-1.5">
-    <div class="segmented" data-step-mode role="group" aria-label="Uppspelning">
-      <button type="button" class="seg" data-step="0">Hela</button>
-      <button type="button" class="seg" data-step="1">En i taget</button>
+    <div class="segmented" data-step-mode role="group" aria-label="{{t "Uppspelning"}}">
+      <button type="button" class="seg" data-step="0">{{t "Hela"}}</button>
+      <button type="button" class="seg" data-step="1">{{t "En i taget"}}</button>
     </div>
-    <div class="segmented" data-speed-group role="group" aria-label="Hastighet">
-      <button type="button" class="seg" data-speed="slow">Långsam</button>
-      <button type="button" class="seg is-active" data-speed="medium">Medium</button>
-      <button type="button" class="seg" data-speed="fast">Snabb</button>
+    <div class="segmented" data-speed-group role="group" aria-label="{{t "Hastighet"}}">
+      <button type="button" class="seg" data-speed="slow">{{t "Långsam"}}</button>
+      <button type="button" class="seg is-active" data-speed="medium">{{t "Medium"}}</button>
+      <button type="button" class="seg" data-speed="fast">{{t "Snabb"}}</button>
     </div>
   </div>
 
   <div class="flex items-center gap-2">
     <button type="button" class="listen-btn" data-play>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
-      Spela upp
+      {{t "Spela upp"}}
     </button>
-    <button type="button" class="strip-btn" data-stop aria-label="Stoppa uppspelningen">
+    <button type="button" class="strip-btn" data-stop aria-label="{{t "Stoppa uppspelningen"}}">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
     </button>
     <div class="h-12 min-w-0 flex-1 rounded-lg border border-olive-700/60 bg-black/40 px-1"><canvas data-meter class="h-full w-full"></canvas></div>
-    <label class="flex shrink-0 items-center gap-1.5 text-xs text-stone-400"><input type="checkbox" data-crackle> Radioraus</label>
+    <label class="flex shrink-0 items-center gap-1.5 text-xs text-stone-400"><input type="checkbox" data-crackle> {{t "Radioraus"}}</label>
   </div>
 
   <!-- Svaret: skriv hela telegrammet, eller välj en bokstav i taget. -->
   <div data-guess-box>
     <div class="flex h-12 items-stretch gap-2" data-guess-whole>
-      <input class="input min-w-0 flex-1" data-guess-input maxlength="120" placeholder="Vad står det?" aria-label="Din gissning" autocomplete="off" autocapitalize="characters">
-      <button type="button" class="btn btn-brass" data-guess>Prova</button>
+      <input class="input min-w-0 flex-1" data-guess-input maxlength="120" placeholder="{{t "Vad står det?"}}" aria-label="{{t "Din gissning"}}" autocomplete="off" autocapitalize="characters">
+      <button type="button" class="btn btn-brass" data-guess>{{t "Prova"}}</button>
     </div>
-    <div class="tele-choices hidden" data-choices role="group" aria-label="Välj bokstaven du hörde"></div>
+    <div class="tele-choices hidden" data-choices role="group" aria-label="{{t "Välj bokstaven du hörde"}}"></div>
   </div>
 </article>
 {{if .Guest}}
 <template data-broken>
   <div class="panel mx-auto max-w-xl text-center">
-    <h1 class="panel-title">Telegrammet gick inte att läsa</h1>
-    <p class="text-sm text-stone-300">Länken verkar ha gått sönder på vägen. Be avsändaren att skicka den igen.</p>
-    <a class="btn btn-brass mt-3" href="{{.HomeURL}}">Till startsidan</a>
+    <h1 class="panel-title">{{t "Telegrammet gick inte att läsa"}}</h1>
+    <p class="text-sm text-stone-300">{{t "Länken verkar ha gått sönder på vägen. Be avsändaren att skicka den igen."}}</p>
+    <a class="btn btn-brass mt-3" href="{{.HomeURL}}">{{t "Till startsidan"}}</a>
   </div>
 </template>
 {{end}}

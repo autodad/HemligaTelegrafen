@@ -15,20 +15,24 @@ import (
 	"hemligatelegrafen/internal/db"
 )
 
+// plainLetters gör bokstäver med prickar och accenter till vanliga.
+var plainLetters = strings.NewReplacer(
+	"À", "A", "Á", "A", "Â", "A", "Ã", "A", "Ä", "A", "Å", "A", "Ą", "A", "Æ", "AE",
+	"Ç", "C", "Ć", "C", "Č", "C", "Ď", "D", "È", "E", "É", "E", "Ê", "E", "Ë", "E", "Ę", "E", "Ě", "E",
+	"Ì", "I", "Í", "I", "Î", "I", "Ï", "I", "Ł", "L", "Ñ", "N", "Ń", "N", "Ň", "N",
+	"Ò", "O", "Ó", "O", "Ô", "O", "Õ", "O", "Ö", "O", "Ø", "O", "Œ", "OE", "Ř", "R",
+	"Ś", "S", "Š", "S", "ß", "SS", "ẞ", "SS", "Ť", "T", "Ù", "U", "Ú", "U", "Û", "U", "Ü", "U", "Ů", "U",
+	"Ý", "Y", "Ÿ", "Y", "Ź", "Z", "Ż", "Z", "Ž", "Z")
+
 // normalizeForFilter gör text jämförbar: versaler, å/ä -> A, ö -> O och
 // allt annat (skiljetecken, siffror) blir mellanslag. Ordlistan lagras utan
 // å/ä/ö, medan både telegram och föräldrars filterord kan innehålla dem.
 func normalizeForFilter(s string) string {
 	var b strings.Builder
-	for _, r := range strings.ToUpper(s) {
-		switch {
-		case r >= 'A' && r <= 'Z':
+	for _, r := range plainLetters.Replace(strings.ToUpper(s)) {
+		if unicode.IsLetter(r) {
 			b.WriteRune(r)
-		case r == 'Å' || r == 'Ä':
-			b.WriteRune('A')
-		case r == 'Ö':
-			b.WriteRune('O')
-		default:
+		} else {
 			b.WriteRune(' ')
 		}
 	}
@@ -113,7 +117,7 @@ func (s *Server) modRedirectFlash(w http.ResponseWriter, r *http.Request, msg ad
 // mekanism som /admin – fungerar för både admin-cookie och moderator).
 func (s *Server) modFormCheck(w http.ResponseWriter, r *http.Request) bool {
 	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
-		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		s.httpError(w, "ogiltig säkerhetstoken", http.StatusForbidden)
 		return false
 	}
 	return true
@@ -124,22 +128,22 @@ func (s *Server) modFormCheck(w http.ResponseWriter, r *http.Request) bool {
 func (s *Server) handleMod(w http.ResponseWriter, r *http.Request, _ *sess) {
 	messages, err := db.ListRecentMessages(s.db, 100)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	events, err := db.ListModerationEvents(s.db, 50)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	words, err := db.FilterWords(s.db)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	agents, err := db.ListAgents(s.db, 0)
 	if err != nil {
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	data := map[string]any{
@@ -168,18 +172,18 @@ func (s *Server) handleModRemove(w http.ResponseWriter, r *http.Request, _ *sess
 	}
 	id, err := strconv.ParseInt(r.PostFormValue("id"), 10, 64)
 	if err != nil {
-		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Telegrammet hittades inte."})
+		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: s.t("Telegrammet hittades inte.")})
 		return
 	}
 	if err := db.DeleteMessage(s.db, id); err != nil {
-		msg := "Kunde inte ta bort telegrammet: " + err.Error()
+		msg := s.t("Kunde inte ta bort telegrammet: {0}", s.t(err.Error()))
 		if err == db.ErrNotFound {
-			msg = "Telegrammet finns inte (kanske redan borttaget)."
+			msg = s.t("Telegrammet finns inte (kanske redan borttaget).")
 		}
 		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg})
 		return
 	}
-	s.modRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Text: "Telegrammet är borttaget och syns inte längre hos mottagaren."})
+	s.modRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Text: s.t("Telegrammet är borttaget och syns inte längre hos mottagaren.")})
 }
 
 // handleModReassign flyttar ett telegram som sänts till fel agent.
@@ -189,23 +193,23 @@ func (s *Server) handleModReassign(w http.ResponseWriter, r *http.Request, _ *se
 	}
 	id, err := strconv.ParseInt(r.PostFormValue("id"), 10, 64)
 	if err != nil {
-		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Telegrammet hittades inte."})
+		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: s.t("Telegrammet hittades inte.")})
 		return
 	}
 	recipient, _, err := db.GetUserByUsername(s.db, trimName(r.PostFormValue("to")))
 	if err != nil {
-		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: "Välj en agent som finns i radiorummet."})
+		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: s.t("Välj en agent som finns i radiorummet.")})
 		return
 	}
 	if err := db.ReassignMessage(s.db, id, recipient.ID); err != nil {
-		msg := "Kunde inte byta mottagare: " + err.Error()
+		msg := s.t("Kunde inte byta mottagare: {0}", s.t(err.Error()))
 		if err == db.ErrNotFound {
-			msg = "Telegrammet kunde inte flyttas: det är borttaget, ligger redan hos " + recipient.DisplayName + " eller är sänt av samma agent."
+			msg = s.t("Telegrammet kunde inte flyttas: det är borttaget, ligger redan hos {0} eller är sänt av samma agent.", recipient.DisplayName)
 		}
 		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg})
 		return
 	}
-	s.modRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Text: "Telegrammet ligger nu som nytt i inkorgen hos " + recipient.DisplayName + "."})
+	s.modRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Text: s.t("Telegrammet ligger nu som nytt i inkorgen hos {0}.", recipient.DisplayName)})
 }
 
 // handleModMute tystar (eller släpper fram) en agent i 24 timmar.
@@ -217,27 +221,27 @@ func (s *Server) handleModMute(w http.ResponseWriter, r *http.Request, _ *sess) 
 	switch r.PostFormValue("action") {
 	case "unmute":
 		if err := db.SetMuted(s.db, name, nil); err != nil {
-			msg := "Kunde inte släppa fram agenten: " + err.Error()
+			msg := s.t("Kunde inte släppa fram agenten: {0}", s.t(err.Error()))
 			if err == db.ErrNotFound {
-				msg = "Det finns ingen agent med det namnet."
+				msg = s.t("Det finns ingen agent med det namnet.")
 			}
 			s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
 			return
 		}
-		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Agent: name, Text: name + " får sända igen."})
+		s.modRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Agent: name, Text: s.t("{0} får sända igen.", name)})
 	default: // "mute"
 		until := db.MuteUntilFormat(time.Now().Add(24 * time.Hour))
 		if err := db.SetMuted(s.db, name, &until); err != nil {
-			msg := "Kunde inte tysta agenten: " + err.Error()
+			msg := s.t("Kunde inte tysta agenten: {0}", s.t(err.Error()))
 			if err == db.ErrNotFound {
-				msg = "Det finns ingen agent med det namnet."
+				msg = s.t("Det finns ingen agent med det namnet.")
 			}
 			s.modRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
 			return
 		}
 		s.modRedirectFlash(w, r, adminFlashMsg{
 			Kind: "ok", Agent: name,
-			Text: name + " får inte sända i 24 timmar (kan släppas fram tidigare här).",
+			Text: s.t("{0} får inte sända i 24 timmar (kan släppas fram tidigare här).", name),
 		})
 	}
 }
@@ -246,22 +250,22 @@ func (s *Server) handleModMute(w http.ResponseWriter, r *http.Request, _ *sess) 
 // Endast admin når hit via adminGuard.
 func (s *Server) handleAdminModerator(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil || !csrfCookieMatches(r, r.PostFormValue("csrf")) {
-		http.Error(w, "ogiltig säkerhetstoken", http.StatusForbidden)
+		s.httpError(w, "ogiltig säkerhetstoken", http.StatusForbidden)
 		return
 	}
 	name := trimName(r.PostFormValue("username"))
 	on := r.PostFormValue("on") == "1"
 	if err := db.SetModerator(s.db, name, on); err != nil {
-		msg := "Kunde inte uppdatera moderatorrollen: " + err.Error()
+		msg := s.t("Kunde inte uppdatera moderatorrollen: {0}", s.t(err.Error()))
 		if err == db.ErrNotFound {
-			msg = "Det finns ingen agent med det namnet."
+			msg = s.t("Det finns ingen agent med det namnet.")
 		}
 		s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "error", Text: msg, Agent: name})
 		return
 	}
-	text := name + " är inte längre moderator."
+	text := s.t("{0} är inte längre moderator.", name)
 	if on {
-		text = name + " är nu moderator och har fått knappen Moderator på startsidan."
+		text = s.t("{0} är nu moderator och har fått knappen Moderator på startsidan.", name)
 	}
 	s.adminRedirectFlash(w, r, adminFlashMsg{Kind: "ok", Agent: name, Text: text})
 }
@@ -296,19 +300,19 @@ func (s *Server) handleModFilterRemove(w http.ResponseWriter, r *http.Request, _
 func (s *Server) addFilterWord(word string) adminFlashMsg {
 	word = strings.ToLower(strings.TrimSpace(word))
 	if word == "" {
-		return adminFlashMsg{Kind: "error", Text: "Skriv ett ord att filtrera."}
+		return adminFlashMsg{Kind: "error", Text: s.t("Skriv ett ord att filtrera.")}
 	}
 	if len([]rune(word)) > 40 {
-		return adminFlashMsg{Kind: "error", Text: "Ordet är för långt (högst 40 tecken)."}
+		return adminFlashMsg{Kind: "error", Text: s.t("Ordet är för långt (högst 40 tecken).")}
 	}
 	added, err := db.AddFilterWord(s.db, word)
 	if err != nil {
-		return adminFlashMsg{Kind: "error", Text: "Kunde inte spara ordet: " + err.Error()}
+		return adminFlashMsg{Kind: "error", Text: s.t("Kunde inte spara ordet: {0}", s.t(err.Error()))}
 	}
 	if !added {
-		return adminFlashMsg{Kind: "ok", Text: "Ordet finns redan i filtret."}
+		return adminFlashMsg{Kind: "ok", Text: s.t("Ordet finns redan i filtret.")}
 	}
-	return adminFlashMsg{Kind: "ok", Text: "Ordet \"" + word + "\" stoppas nu från att skickas."}
+	return adminFlashMsg{Kind: "ok", Text: s.t("Ordet \"{0}\" stoppas nu från att skickas.", word)}
 }
 
 // removeFilterWord tar bort ett ord och ger meddelandet som ska visas.
@@ -316,9 +320,9 @@ func (s *Server) removeFilterWord(word string) adminFlashMsg {
 	word = strings.ToLower(strings.TrimSpace(word))
 	if err := db.DeleteFilterWord(s.db, word); err != nil {
 		if err == db.ErrNotFound {
-			return adminFlashMsg{Kind: "error", Text: "Ordet finns inte i filtret."}
+			return adminFlashMsg{Kind: "error", Text: s.t("Ordet finns inte i filtret.")}
 		}
-		return adminFlashMsg{Kind: "error", Text: "Kunde inte ta bort ordet: " + err.Error()}
+		return adminFlashMsg{Kind: "error", Text: s.t("Kunde inte ta bort ordet: {0}", s.t(err.Error()))}
 	}
-	return adminFlashMsg{Kind: "ok", Text: "Ordet \"" + word + "\" är borttaget ur filtret."}
+	return adminFlashMsg{Kind: "ok", Text: s.t("Ordet \"{0}\" är borttaget ur filtret.", word)}
 }

@@ -4,6 +4,7 @@
 // servern; browser-smoke.js jämför de två.
 import { loadConfig } from './config.js';
 import * as letter from './letter.js';
+import { t } from './i18n.js';
 
 const KEY = 'ht.guest';
 
@@ -17,7 +18,7 @@ function save(state) {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
-    throw new Error('Webbläsaren tillåter inte att spelet sparar något (privat läge?).');
+    throw new Error(t('Webbläsaren tillåter inte att spelet sparar något (privat läge?).'));
   }
 }
 
@@ -29,15 +30,15 @@ function cleared(cfg, state, difficulty) {
     .filter((m) => starsOf(state, difficulty, l.id, m) >= 1).length, 0);
 }
 
-const profession = (cfg, avatar) => cfg.guest.professions[avatar.split('_').pop()] || 'Agent';
+const profession = (cfg, avatar) => cfg.guest.professions[avatar.split('_').pop()] || t('Agent');
 
 function rankFor(cfg, state) {
-  let best = { key: 'beginner', name: 'Nybörjare', stars: 0 };
-  cfg.guest.ranks.forEach((t, i) => {
-    const done = cleared(cfg, state, t.difficulty);
-    for (const step of t.steps) {
+  let best = { key: 'beginner', name: cfg.guest.beginner, stars: 0 };
+  cfg.guest.ranks.forEach((track, i) => {
+    const done = cleared(cfg, state, track.difficulty);
+    for (const step of track.steps) {
       if (done >= step.missions) {
-        best = { key: step.key, name: step.name.replace('%s', profession(cfg, state.avatar).toLowerCase()), stars: i + 1 };
+        best = { key: step.key, name: step.name.replace('%s', profession(cfg, state.avatar).toLowerCase()).replace('%S', profession(cfg, state.avatar)), stars: i + 1 };
       }
     }
   });
@@ -132,7 +133,7 @@ export async function api(url, body) {
       save(state);
       return { difficulty: state.difficulty };
     default:
-      throw new Error('Det går inte som gäst.');
+      throw new Error(t('Det går inte som gäst.'));
   }
 }
 
@@ -157,7 +158,7 @@ function showRank(cfg, state) {
   const current = document.querySelector(`[data-set-difficulty="${state.difficulty}"] .diff-name`);
   if (open && current) {
     open.textContent = current.textContent;
-    open.setAttribute('aria-label', `Svårighetsgrad: ${current.textContent}. Tryck för att byta.`);
+    open.setAttribute('aria-label', t('Svårighetsgrad: {0}. Tryck för att byta.', current.textContent));
   }
 }
 
@@ -169,7 +170,7 @@ function showHome(cfg, state) {
   document.querySelectorAll('[data-badge-card]').forEach((el) => el.classList.toggle('badge-earned', has(el.dataset.badgeCard)));
 
   const done = cleared(cfg, state, state.difficulty);
-  document.querySelector('[data-missions-done]').textContent = `${done} av ${2 * cfg.levels.length}`;
+  document.querySelector('[data-missions-done]').textContent = t('{0} av {1}', done, 2 * cfg.levels.length);
   document.querySelectorAll('[data-missions] .mission-bar i').forEach((el, i) => el.classList.toggle('is-done', i < done));
   document.querySelectorAll('[data-missions], [data-diff-open]').forEach((el) => {
     el.classList.remove('diff-tone-nyborjare');

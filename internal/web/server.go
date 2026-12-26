@@ -16,6 +16,8 @@ import (
 	"hemligatelegrafen/internal/auth"
 	"hemligatelegrafen/internal/config"
 	"hemligatelegrafen/internal/morse"
+	"hemligatelegrafen/lang"
+	"hemligatelegrafen/themes"
 	webassets "hemligatelegrafen/web"
 )
 
@@ -24,6 +26,9 @@ type Server struct {
 	db        *sql.DB
 	cfg       config.Config
 	morse     *morse.PublicConfig
+	lang      *lang.Language
+	theme     *themes.Theme
+	assets    map[string][]byte // filer som språket eller temat byter ut (assets.go)
 	tpl       map[string]*template.Template
 	logger    *log.Logger
 	adminHash string // bcrypt av HT_ADMIN_PASSWORD (tom = /admin avstängd)
@@ -38,12 +43,25 @@ func New(database *sql.DB, cfg config.Config, mc *morse.PublicConfig) (*Server, 
 	// från /static (Go känner inte till filändelsen från grunden).
 	mime.AddExtensionType(".webmanifest", "application/manifest+json")
 
+	language, err := lang.Load(cfg.Lang)
+	if err != nil {
+		return nil, fmt.Errorf("HT_LANG: %w", err)
+	}
+	theme, err := themes.Load(cfg.Theme)
+	if err != nil {
+		return nil, fmt.Errorf("HT_THEME: %w", err)
+	}
 	s := &Server{
 		db:     database,
 		cfg:    cfg,
-		morse:  mc,
+		lang:   language,
+		theme:  theme,
+		morse:  mc.Translate(func(text string) string { return language.T(text) }),
 		tpl:    map[string]*template.Template{},
 		logger: log.New(os.Stdout, "", 0),
+	}
+	if err := s.buildAssets(); err != nil {
+		return nil, err
 	}
 	// /admin låses av HT_ADMIN_PASSWORD. För kort lösenord = avstängt.
 	if p := cfg.AdminPassword; p != "" {
@@ -62,7 +80,7 @@ func New(database *sql.DB, cfg config.Config, mc *morse.PublicConfig) (*Server, 
 		return nil, err
 	}
 	for _, p := range pageNames {
-		t := template.New(p).Funcs(funcMap)
+		t := template.New(p).Funcs(s.funcMap())
 		t, err := t.ParseFS(sub, "layout.html", "partials/*.html", p+".html")
 		if err != nil {
 			return nil, fmt.Errorf("parsa templates för %s: %w", p, err)
@@ -95,7 +113,7 @@ func (s *Server) Routes() http.Handler {
 	if err != nil {
 		panic(err) // inbäddat FS, kan inte misslyckas i praktiken
 	}
-	staticHandler := http.StripPrefix("/static/", http.FileServer(http.FS(staticSub)))
+	staticHandler := http.StripPrefix("/static/", s.handleStatic(http.FileServer(http.FS(staticSub))))
 	mux.Handle("GET /static/", staticCacheHeaders(staticHandler))
 
 	mux.HandleFunc("GET /{$}", s.handleRoot)

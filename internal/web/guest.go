@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"net/http"
 	"os"
 	"path"
@@ -22,7 +23,7 @@ import (
 	"strings"
 
 	"hemligatelegrafen/internal/db"
-	"hemligatelegrafen/internal/morse"
+	"hemligatelegrafen/lang"
 	webassets "hemligatelegrafen/web"
 )
 
@@ -49,14 +50,18 @@ var guestSecretPages = map[string]struct{ title, page string }{
 // asGuest är servern med gästens konfiguration (märkestexterna skiljer sig).
 func (s *Server) asGuest() *Server {
 	g := *s
-	g.morse = s.morse.ForGuest(agentDifficultyNames)
+	professions := map[string]string{}
+	for group, name := range agentDifficultyNames {
+		professions[group] = s.t(name)
+	}
+	g.morse = s.morse.ForGuest(professions, s.t("Klara ett skicka-uppdrag."))
 	return &g
 }
 
 func (s *Server) guestPage(title, page, difficulty string, static bool) Page {
 	return Page{
 		Title:      title,
-		User:       &UserInfo{DisplayName: "Gäst", Rank: morse.RankFor(nil, "")},
+		User:       &UserInfo{DisplayName: s.t("Gäst"), Rank: s.morse.RankFor(nil, "")},
 		Alphabet:   s.morse.Alphabet.Letters,
 		Difficulty: difficulty,
 		Data:       map[string]any{"Page": page},
@@ -80,7 +85,7 @@ func (s *Server) guestFile(urlPath string, static bool) ([]byte, error) {
 		err = enc.Encode(cfg)
 		return buf.Bytes(), err
 	case guestRoot + "manifest.webmanifest":
-		raw, err := fs.ReadFile(webassets.FS, "static/manifest.webmanifest")
+		raw, err := s.asset("manifest.webmanifest")
 		if err != nil {
 			return nil, err
 		}
@@ -89,7 +94,7 @@ func (s *Server) guestFile(urlPath string, static bool) ([]byte, error) {
 			return nil, err
 		}
 		m["id"], m["start_url"], m["scope"] = guestRoot, guestRoot, guestRoot
-		m["description"] = "Morsekod-spel för unga agenter."
+		m["description"] = s.t("Morsekod-spel för unga agenter.")
 		return json.MarshalIndent(m, "", "  ")
 	case guestRoot:
 		page := g.guestPage("Hem", "home", "nyborjare", static)
@@ -147,7 +152,7 @@ func (s *Server) handleGuest(w http.ResponseWriter, r *http.Request) {
 	body, err := s.guestFile(r.URL.Path, false)
 	if err != nil {
 		s.logger.Printf("gästläget: %v", err)
-		http.Error(w, "internt fel", http.StatusInternalServerError)
+		s.httpError(w, "internt fel", http.StatusInternalServerError)
 		return
 	}
 	ct := "text/html; charset=utf-8"
@@ -198,11 +203,25 @@ func (s *Server) ExportGuest(out, base string) error {
 			return err
 		}
 	}
+	// Originalets filer och de som bara finns i språket eller temat.
+	names := map[string]bool{}
+	for name := range s.assets {
+		names[name] = true
+	}
 	err := fs.WalkDir(webassets.FS, "static", func(p string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || p == "static/sw.js" || p == "static/manifest.webmanifest" {
-			return err
+		if err == nil && !d.IsDir() {
+			names[strings.TrimPrefix(p, "static/")] = true
 		}
-		body, err := fs.ReadFile(webassets.FS, p)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	delete(names, "sw.js")
+	delete(names, "manifest.webmanifest")
+	for _, name := range slices.Sorted(maps.Keys(names)) {
+		p := "static/" + name
+		body, err := s.asset(name)
 		if err != nil {
 			return err
 		}
@@ -210,10 +229,9 @@ func (s *Server) ExportGuest(out, base string) error {
 		if !strings.HasPrefix(p, "static/img/avatar/stor/") {
 			precache = append(precache, base+"/"+p)
 		}
-		return save(p, body)
-	})
-	if err != nil {
-		return err
+		if err := save(p, body); err != nil {
+			return err
+		}
 	}
 	f, err := webassets.FS.Open("static/sw.js")
 	if err != nil {
@@ -228,9 +246,14 @@ func (s *Server) ExportGuest(out, base string) error {
 	if err != nil {
 		return err
 	}
-	// Ny innehållssumma ger en ny cache, så att uppdateringar slår igenom.
+	// Ny innehållssumma ger en ny cache, så att uppdateringar slår igenom. Flera
+	// språk på samma adress har var sin.
+	cacheLang := ""
+	if s.lang.Code != lang.Source {
+		cacheLang = s.lang.Code + "-"
+	}
 	sw := strings.ReplaceAll(string(raw), "'/offline'", "'"+guestRoot+"'")
-	sw = strings.Replace(sw, "'ht-v2'", fmt.Sprintf("'ht-gast-%x'", sum.Sum(nil)[:6]), 1)
+	sw = strings.Replace(sw, "'ht-v2'", fmt.Sprintf("'ht-gast-%s%x'", cacheLang, sum.Sum(nil)[:6]), 1)
 	sw = precacheRe.ReplaceAllLiteralString(sw, "const PRECACHE = [];")
 	sw = rebase.Replace(sw)
 	sw = strings.Replace(sw, "const PRECACHE = [];", "const PRECACHE = "+string(list)+";", 1)

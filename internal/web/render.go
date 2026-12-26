@@ -2,6 +2,7 @@ package web
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"html/template"
@@ -11,6 +12,7 @@ import (
 
 	"hemligatelegrafen/internal/db"
 	"hemligatelegrafen/internal/morse"
+	"hemligatelegrafen/lang"
 )
 
 // UserInfo är den inloggade agenten i templates.
@@ -54,7 +56,7 @@ func (p Page) TrainURL() string {
 func (s *Server) render(w http.ResponseWriter, status int, page string, data Page) {
 	t, ok := s.tpl[page]
 	if !ok {
-		http.Error(w, "internrade: template saknas", http.StatusInternalServerError)
+		s.httpError(w, "internrade: template saknas", http.StatusInternalServerError)
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -96,7 +98,7 @@ func (s *Server) rankOf(userID int64, avatar string) (morse.Rank, error) {
 	if err != nil {
 		return morse.Rank{}, err
 	}
-	return morse.RankFor(cleared, difficultyName("agent", avatar)), nil
+	return s.morse.RankFor(cleared, s.difficultyName("agent", avatar)), nil
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -107,8 +109,12 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = enc.Encode(v)
 }
 
-func writeJSONError(w http.ResponseWriter, status int, msg string) {
-	writeJSON(w, status, map[string]any{"error": msg})
+func (s *Server) writeJSONError(w http.ResponseWriter, status int, msg string) {
+	writeJSON(w, status, map[string]any{"error": s.t(msg)})
+}
+
+func (s *Server) httpError(w http.ResponseWriter, msg string, status int) {
+	http.Error(w, s.t(msg), status)
 }
 
 // readJSON läser en liten JSON-body.
@@ -116,23 +122,18 @@ func readJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 	r.Body = http.MaxBytesReader(w, r.Body, 8192)
 	dec := json.NewDecoder(r.Body)
 	if err := dec.Decode(dst); err != nil {
-		return fmt.Errorf("ogiltig begäran: %w", err)
+		return errors.New("Ogiltig begäran.")
 	}
 	return nil
 }
 
-// svTime formaterar "2006-01-02 15:04:05" (UTC) som "20 dec 15:04".
-func svTime(stored string) string {
+// shortTime formaterar "2006-01-02 15:04:05" (UTC) som "20 dec 15:04".
+func (s *Server) shortTime(stored string) string {
 	t, err := time.ParseInLocation("2006-01-02 15:04:05", stored, time.UTC)
 	if err != nil {
 		return stored
 	}
-	months := map[time.Month]string{
-		time.January: "jan", time.February: "feb", time.March: "mar", time.April: "apr",
-		time.May: "maj", time.June: "jun", time.July: "jul", time.August: "aug",
-		time.September: "sep", time.October: "okt", time.November: "nov", time.December: "dec",
-	}
-	return fmt.Sprintf("%d %s %02d:%02d", t.Day(), months[t.Month()], t.Hour(), t.Minute())
+	return fmt.Sprintf("%d %s %02d:%02d", t.Day(), s.lang.Months[t.Month()-1], t.Hour(), t.Minute())
 }
 
 // starsBars renderar stjärnor som ★ och ☆.
@@ -175,4 +176,17 @@ func avatarHTML(avatar, name string, cls ...string) template.HTML {
 	return template.HTML(fmt.Sprintf(`<span class="%s avatar-fallback" aria-hidden="true">%s</span>`, esc(class), esc(initial(name))))
 }
 
-var funcMap = template.FuncMap{"svTime": svTime, "stars": starsBars, "initial": initial, "avatarHTML": avatarHTML, "cipherName": morse.CipherName}
+func (s *Server) funcMap() template.FuncMap {
+	return template.FuncMap{
+		"t": s.t, "th": s.th,
+		"lang":       func() string { return s.lang.Code },
+		"themeColor": func() string { return s.theme.Color },
+		// ownImage: har språket eller temat en egen version av bilden?
+		"ownImage":   func(name string) bool { _, ok := s.assets["img/"+name]; return ok || s.lang.Code == lang.Source },
+		"svTime":     s.shortTime,
+		"stars":      starsBars,
+		"initial":    initial,
+		"avatarHTML": avatarHTML,
+		"cipherName": s.morse.CipherName,
+	}
+}

@@ -1,5 +1,6 @@
 // qr.js – ritar en QR-kod (bytes, felrättning M, version 1–20) utan bibliotek.
 // Följer ISO/IEC 18004.
+import { t } from './i18n.js';
 const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26];
 const BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16];
 
@@ -42,7 +43,7 @@ function encodeData(bytes) {
   let v = 1;
   const room = () => codewords(v) - ECC[v] * BLOCKS[v];
   const countBits = () => (v < 10 ? 8 : 16);
-  while (4 + countBits() + 8 * bytes.length > 8 * room()) if (++v >= ECC.length) throw new Error('Telegrammet får inte plats i en QR-kod.');
+  while (4 + countBits() + 8 * bytes.length > 8 * room()) if (++v >= ECC.length) throw new Error(t('Telegrammet får inte plats i en QR-kod.'));
   const bits = [];
   const push = (value, n) => { for (let i = n - 1; i >= 0; i--) bits.push((value >> i) & 1); };
   push(4, 4);
