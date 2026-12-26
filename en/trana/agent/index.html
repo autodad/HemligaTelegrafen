@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Train · The Secret Telegraph</title>
+
+<link rel="icon" href="/HemligaTelegrafen/en/static/img/favicon.png" type="image/png">
+
+<link rel="manifest" href="/HemligaTelegrafen/en/manifest.webmanifest">
+<meta name="theme-color" content="#191e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Telegraph">
+<link rel="apple-touch-icon" href="/HemligaTelegrafen/en/static/img/apple-touch-icon.png">
+<script src="/HemligaTelegrafen/en/static/js/boot.js"></script>
+<link rel="stylesheet" href="/HemligaTelegrafen/en/static/css/app.css">
+<link rel="stylesheet" href="/HemligaTelegrafen/en/static/css/theme.css">
+</head>
+<body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="training" data-difficulty="agent" data-guest="/HemligaTelegrafen/en/config.json">
+
+<header class="sticky top-0 z-40 border-b border-brass-700/40 bg-olive-900/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-2 px-3 py-2 sm:justify-between">
+    <a href="/HemligaTelegrafen/en/" class="navimg" aria-label="The Secret Telegraph – to the home page">
+      <img src="/HemligaTelegrafen/en/static/img/logo_banner.png" alt="The Secret Telegraph" class="h-10 sm:h-11">
+    </a>
+    <nav class="flex flex-wrap items-center justify-center gap-1.5" aria-label="Main menu">
+      <a href="/HemligaTelegrafen/en/" class="navimg" aria-label="Home" title="Home">
+        <img src="/HemligaTelegrafen/en/static/img/nav_home.png" alt="" class="navimg-circle">
+      </a>
+      <a href="/HemligaTelegrafen/en/trana/agent/" data-train-link class="navimg" aria-label="Train" title="Train">
+        <img src="/HemligaTelegrafen/en/static/img/nav_trana.png" alt="" class="navimg-plaque">
+      </a>
+      
+      <a href="/HemligaTelegrafen/en/hemlig/" class="navimg" aria-label="Secret telegram" title="Secret telegram">
+        <img src="/HemligaTelegrafen/en/static/img/nav_radio.png" alt="" class="navimg-plaque">
+      </a>
+      
+      <button id="btn-mute" class="navimg" type="button" aria-pressed="false" aria-label="Turn sound off" title="Sound on/off">
+        <img data-nav-sound-img src="/HemligaTelegrafen/en/static/img/nav_sound.png" alt="" class="navimg-circle">
+      </button>
+      
+    </nav>
+  </div>
+</header>
+
+<div class="boot-help" role="status">
+  <p class="text-lg font-bold text-brass-300">The signal is weak …</p>
+  <p class="mt-1 text-sm text-stone-300">Not everything came through. Check that you have internet and reload the page.</p>
+  <button type="button" class="btn btn-brass mt-3 hidden" data-boot-retry>Try again</button>
+</div>
+<main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
+
+<div class="mx-auto flex min-h-[calc(100dvh-8rem)] w-full max-w-xl flex-col sm:min-h-[calc(100dvh-4.5rem)]" data-training>
+  
+  <div class="flex items-center gap-2 pb-1">
+    <button type="button" class="btn-icon hidden shrink-0" data-mission-back aria-label="Back to the mission list">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <div class="min-w-0 flex-1">
+      <h1 class="truncate text-base font-bold text-brass-300" data-mission-title>Training missions</h1>
+      <div class="mt-1 hidden items-center gap-1.5" data-prompt-dots aria-label="Mission progress"></div>
+    </div>
+    
+  </div>
+
+  
+  
+
+  
+  <div data-level-list class="space-y-2.5">
+    <p class="text-sm text-stone-400">In <strong>Send</strong> you key the letters with the telegraph key. In <strong>Listen</strong> you hear the code and choose the letter you heard.</p>
+    
+    <article class="panel level-card p-3" data-level-card data-level-id="1" data-locked="0">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">1</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">The Signal</h2>
+          <p class="text-xs text-stone-400">Learn the two shortest signals: a dot and a dash.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Send <span class="stars stars-diff-agent" data-level-stars-send>☆☆☆</span></span>
+            <span>Listen <span class="stars stars-diff-agent" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked hidden" data-level-locked-chip>Locked</span>
+          <button type="button" class="btn btn-small" data-start-mission="send">Send</button>
+          <button type="button" class="btn btn-small btn-brass" data-start-mission="listen">Listen</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">New signs:</span>
+          <span class="new-letter">E</span><span class="new-letter">T</span>
+        </p>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="2" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">2</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">Four Signs</h2>
+          <p class="text-xs text-stone-400">Two new signals. Now you can build short words.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Send <span class="stars stars-diff-agent" data-level-stars-send>☆☆☆</span></span>
+            <span>Listen <span class="stars stars-diff-agent" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Locked</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Send</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Listen</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">New signs:</span>
+          <span class="new-letter">I</span><span class="new-letter">M</span>
+        </p>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="3" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">3</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">Codebreaker</h2>
+          <p class="text-xs text-stone-400">More signals and real words.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Send <span class="stars stars-diff-agent" data-level-stars-send>☆☆☆</span></span>
+            <span>Listen <span class="stars stars-diff-agent" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Locked</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Send</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Listen</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">New signs:</span>
+          <span class="new-letter">A</span><span class="new-letter">N</span><span class="new-letter">S</span><span class="new-letter">O</span><span class="new-letter">L</span>
+        </p>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="4" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">4</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">The Master Agent</h2>
+          <p class="text-xs text-stone-400">Four new signals, longer words and a slightly faster pace.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Send <span class="stars stars-diff-agent" data-level-stars-send>☆☆☆</span></span>
+            <span>Listen <span class="stars stars-diff-agent" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Locked</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Send</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Listen</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">New signs:</span>
+          <span class="new-letter">R</span><span class="new-letter">K</span><span class="new-letter">D</span><span class="new-letter">U</span>
+        </p>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="5" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">5</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">The Signal Scout</h2>
+          <p class="text-xs text-stone-400">Seven new signals – and lots of new words.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Send <span class="stars stars-diff-agent" data-level-stars-send>☆☆☆</span></span>
+            <span>Listen <span class="stars stars-diff-agent" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Locked</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Send</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Listen</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">New signs:</span>
+          <span class="new-letter">B</span><span class="new-letter">F</span><span class="new-letter">G</span><span class="new-letter">H</span><span class="new-letter">J</span><span class="new-letter">P</span><span class="new-letter">V</span>
+        </p>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="6" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">6</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">The Whole Alphabet</h2>
+          <p class="text-xs text-stone-400">The last, tricky letters – now you can send any word you like.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Send <span class="stars stars-diff-agent" data-level-stars-send>☆☆☆</span></span>
+            <span>Listen <span class="stars stars-diff-agent" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Locked</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Send</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Listen</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">New signs:</span>
+          <span class="new-letter">C</span><span class="new-letter">Q</span><span class="new-letter">W</span><span class="new-letter">X</span><span class="new-letter">Y</span><span class="new-letter">Z</span>
+        </p>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="7" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">7</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">Short Sentences</h2>
+          <p class="text-xs text-stone-400">Send and decode whole secret messages.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Send <span class="stars stars-diff-agent" data-level-stars-send>☆☆☆</span></span>
+            <span>Listen <span class="stars stars-diff-agent" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Locked</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Send</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Listen</button>
+        </div>
+        
+      </div>
+    </article>
+    
+    <article class="panel level-card level-locked p-3" data-level-card data-level-id="8" data-locked="1">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="level-num">8</span>
+        <div class="min-w-0 flex-1">
+          <h2 class="font-semibold text-brass-300">Digits</h2>
+          <p class="text-xs text-stone-400">The last signs – now you can send numbers and secret codes.</p>
+          <p class="mt-1 flex items-center gap-3 text-xs text-stone-400">
+            <span>Send <span class="stars stars-diff-agent" data-level-stars-send>☆☆☆</span></span>
+            <span>Listen <span class="stars stars-diff-agent" data-level-stars-listen>☆☆☆</span></span>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span class="chip chip-locked" data-level-locked-chip>Locked</span>
+          <button type="button" class="btn btn-small hidden" data-start-mission="send">Send</button>
+          <button type="button" class="btn btn-small btn-brass hidden" data-start-mission="listen">Listen</button>
+        </div>
+        
+        <p class="flex w-full flex-wrap items-center gap-1 text-xs text-stone-400" data-new-letters>
+          <span class="mr-1">New signs:</span>
+          <span class="new-letter">1</span><span class="new-letter">2</span><span class="new-letter">3</span><span class="new-letter">4</span><span class="new-letter">5</span><span class="new-letter">6</span><span class="new-letter">7</span><span class="new-letter">8</span><span class="new-letter">9</span><span class="new-letter">0</span>
+        </p>
+        
+      </div>
+    </article>
+    
+  </div>
+
+    <section data-mission class="hidden flex flex-1 flex-col">
+    
+    <div data-task-area class="rounded-2xl border border-phosphor-dim/40 bg-black/45 px-4 py-2 text-center">
+      <p class="text-xs uppercase tracking-widest text-stone-500" data-mission-sub></p>
+      <p class="mt-2 text-xs uppercase tracking-widest text-stone-500" data-target-label></p>
+      <p class="phos-box mt-1 text-3xl" data-target-word></p>
+      <div class="mt-2 flex flex-wrap justify-center gap-2" data-slots aria-live="polite"></div>
+    </div>
+
+    
+    <div data-input-strip class="mt-2">
+      <div data-send-strip class="hidden items-center justify-center gap-2">
+        <div class="phos-buffer flex-1" data-keyer-buffer aria-label="Your latest signal"></div>
+        <button type="button" class="strip-btn" data-undo-answer aria-label="Remove the last symbol">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>
+        </button>
+        <button type="button" class="strip-btn" data-clear-answer aria-label="Clear the signal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div data-listen-strip class="hidden items-center justify-center gap-2">
+        <div class="flex min-h-[2.75rem] flex-1 flex-wrap items-center justify-center gap-2 rounded-xl border border-olive-700/60 bg-black/40 px-2 py-1" data-answer-slots aria-live="polite"></div>
+        <button type="button" class="strip-btn" data-undo-answer aria-label="Remove the last letter">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>
+        </button>
+        <button type="button" class="strip-btn" data-clear-answer aria-label="Clear the answer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <p class="mt-2 min-h-[1.5rem] text-center text-sm font-semibold text-phosphor" data-feedback aria-live="polite"></p>
+
+    
+    <div data-controls class="mt-auto pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
+      <div data-send-tools class="hidden">
+        <div data-keyer class="flex w-full flex-col items-center gap-1.5">
+          <p class="phos-box text-center text-2xl" data-keyer-word></p>
+          <div class="h-9 w-full max-w-[16rem] rounded-lg border border-olive-700/60 bg-black/40 px-1">
+            <canvas data-meter class="h-full w-full"></canvas>
+          </div>
+          
+<button id="keyer-button" type="button" data-keyer-button-el class="keyer-hit"
+        aria-label="Telegraph key – hold down to send">
+  <img class="keyer-img" src="/HemligaTelegrafen/en/static/img/nyckel.png" alt="" draggable="false">
+  <svg class="keyer-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="ring-track" cx="60" cy="60" r="54"></circle>
+    <circle class="ring-progress" data-keyer-ring cx="60" cy="60" r="54"></circle>
+  </svg>
+  <span class="keyer-led" data-keyer-led></span>
+</button>
+
+          <p class="hint">Short press = dot · Long press = dash –</p>
+        </div>
+      </div>
+      <div data-listen-tools class="hidden">
+        <div class="mb-1 flex w-full items-center gap-2">
+          <button type="button" class="listen-btn" data-play>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            Listen to the code
+          </button>
+          <button type="button" class="step-btn" data-step aria-pressed="false" title="Play and answer one letter at a time">One at a time</button>
+          <div class="h-12 min-w-0 flex-1 rounded-lg border border-olive-700/60 bg-black/40 px-1">
+            <canvas data-meter class="h-full w-full"></canvas>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3" data-listen-choices-row></div>
+      </div>
+    </div>
+
+      <div data-summary class="mt-4 hidden rounded-xl border border-brass-600/50 bg-olive-800/60 p-4 text-center">
+        <h3 class="text-lg font-bold text-brass-300" data-summary-title></h3>
+        <p class="mt-2 text-3xl tracking-widest text-phosphor" data-summary-stars></p>
+        <p class="mt-2 text-sm text-stone-300" data-summary-note></p>
+        <p class="mt-2 whitespace-pre-line text-sm text-phosphor" data-summary-badges></p>
+        <div class="mt-3 flex flex-wrap justify-center gap-2">
+          <button type="button" class="btn" data-summary-again="same">New mission</button>
+          <button type="button" class="btn btn-brass" data-summary-back="1">To the mission list</button>
+        </div>
+      </div>
+    </section>
+</div>
+
+
+
+</main>
+<canvas id="fx-canvas" class="fx-layer" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/HemligaTelegrafen/en/static/js/app.js"></script>
+</body>
+</html>

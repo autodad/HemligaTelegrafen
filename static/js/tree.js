@@ -4,6 +4,7 @@
 // kameran (CSS-transform) så att den aktiva noden alltid syns – i stället
 // för en horisontell scrolllist.
 import { helpLevel } from './fx.js';
+import { t } from './i18n.js';
 
 const SPACING = 46;   // px per lövplats
 const ROW = 60;       // px per djupnivå
@@ -102,7 +103,7 @@ export class MorseTree {
     svg.setAttribute('viewBox', `0 0 ${this.width} ${this.height}`);
     svg.setAttribute('class', 'tree-svg');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', 'Avkodningsträd för morsekod');
+    svg.setAttribute('aria-label', t('Avkodningsträd för morsekod'));
 
     // Kameran: alla grenar och noder ligger i en grupp som glider i CSS.
     const camera = document.createElementNS(NS, 'g');
@@ -153,7 +154,7 @@ export class MorseTree {
     title.setAttribute('y', this.root._y + RADIUS + 17);
     title.setAttribute('text-anchor', 'middle');
     title.setAttribute('class', 'tree-title');
-    title.textContent = 'Avkodningsträdet';
+    title.textContent = t('Avkodningsträdet');
     camera.appendChild(title);
     camera.appendChild(edgeG);
     camera.appendChild(nodeG);

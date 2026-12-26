@@ -6,6 +6,7 @@ import { initLogoKey } from './logokey.js';
 import { initMagnifier } from './magnifier.js';
 import { syncResults, queueResult, pendingCount } from './results-queue.js';
 import './sw-register.js';
+import { t } from './i18n.js';
 
 // Gästens framsteg fylls i först, innan något annat läser sidan.
 if (guest) await (await import('./guest.js')).boot();
@@ -25,7 +26,7 @@ const muteBtn = document.getElementById('btn-mute');
 function syncMute() {
   if (!muteBtn) return;
   muteBtn.setAttribute('aria-pressed', audio.muted ? 'true' : 'false');
-  muteBtn.setAttribute('aria-label', audio.muted ? 'Sätt på ljudet' : 'Stäng av ljudet');
+  muteBtn.setAttribute('aria-label', audio.muted ? t('Sätt på ljudet') : t('Stäng av ljudet'));
   muteBtn.querySelector('[data-nav-sound-img]')
     ?.setAttribute('src', audio.muted ? '/HemligaTelegrafen/static/img/nav_sound_off.png' : '/HemligaTelegrafen/static/img/nav_sound.png');
 }
@@ -121,7 +122,7 @@ if (avatarPicker) {
       if (avatarPreview) {
         const img = document.createElement('img');
         img.src = `/HemligaTelegrafen/static/img/avatar/${btn.dataset.avatar}.png`;
-        img.alt = 'Din avatar';
+        img.alt = t('Din avatar');
         img.className = 'msg-avatar avatar-big';
         avatarPreview.replaceChildren(img);
       }
@@ -137,7 +138,7 @@ if (avatarPicker) {
         heroAvatar.replaceChildren(heroImg);
       }
       audio.blipOK();
-      toast('Avatar vald! 🕵️');
+      toast(t('Avatar vald! 🕵️'));
     } catch (err) {
       toast(err.message);
     } finally {
@@ -157,7 +158,7 @@ document.querySelectorAll('[data-set-difficulty]').forEach((b) => b.addEventList
   b.dataset.busy = '1';
   try {
     await postJSON('/api/settings/difficulty', { difficulty: b.dataset.setDifficulty });
-    toast('Svårighetsgrad sparad!');
+    toast(t('Svårighetsgrad sparad!'));
     setTimeout(() => location.reload(), 350);
   } catch (e) {
     toast(e.message);
@@ -224,7 +225,7 @@ if (page === 'login') {
   } catch (err) {
     if (guest) throw err; // boot.js laddar om eller visar "Försök igen"
     console.error(err);
-    toast('Något gick fel när sidan startade.');
+    toast(t('Något gick fel när sidan startade.'));
   }
 }
 // Gästens sida visas först nu, när knapparna svarar.
@@ -240,7 +241,7 @@ const offlineNote = document.createElement('div');
 offlineNote.className = 'offline-note hidden';
 offlineNote.setAttribute('role', 'status');
 offlineNote.textContent =
-  '📡 Ingen kontakt med basstationen – radio och telegram kräver uppkoppling. Träna morse funkar offline!';
+  t('📡 Ingen kontakt med basstationen – radio och telegram kräver uppkoppling. Träna morse funkar offline!');
 document.getElementById('main')?.prepend(offlineNote);
 
 function updateOfflineState() {
@@ -252,7 +253,7 @@ function updateOfflineState() {
   }
   if (!offline && !guest) {
     syncResults().then((n) => {
-      if (n > 0) toast(n === 1 ? 'Ett sparat resultat har synkats!' : `${n} sparade resultat har synkats!`);
+      if (n > 0) toast(n === 1 ? t('Ett sparat resultat har synkats!') : t('{0} sparade resultat har synkats!', n));
     }).catch(() => {});
   }
 }

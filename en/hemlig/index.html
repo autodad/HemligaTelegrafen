@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secret telegram · The Secret Telegraph</title>
+
+<link rel="icon" href="/HemligaTelegrafen/en/static/img/favicon.png" type="image/png">
+
+<link rel="manifest" href="/HemligaTelegrafen/en/manifest.webmanifest">
+<meta name="theme-color" content="#191e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Telegraph">
+<link rel="apple-touch-icon" href="/HemligaTelegrafen/en/static/img/apple-touch-icon.png">
+<script src="/HemligaTelegrafen/en/static/js/boot.js"></script>
+<link rel="stylesheet" href="/HemligaTelegrafen/en/static/css/app.css">
+<link rel="stylesheet" href="/HemligaTelegrafen/en/static/css/theme.css">
+</head>
+<body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="secret" data-difficulty="nyborjare" data-guest="/HemligaTelegrafen/en/config.json">
+
+<header class="sticky top-0 z-40 border-b border-brass-700/40 bg-olive-900/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-2 px-3 py-2 sm:justify-between">
+    <a href="/HemligaTelegrafen/en/" class="navimg" aria-label="The Secret Telegraph – to the home page">
+      <img src="/HemligaTelegrafen/en/static/img/logo_banner.png" alt="The Secret Telegraph" class="h-10 sm:h-11">
+    </a>
+    <nav class="flex flex-wrap items-center justify-center gap-1.5" aria-label="Main menu">
+      <a href="/HemligaTelegrafen/en/" class="navimg" aria-label="Home" title="Home">
+        <img src="/HemligaTelegrafen/en/static/img/nav_home.png" alt="" class="navimg-circle">
+      </a>
+      <a href="/HemligaTelegrafen/en/trana/" data-train-link class="navimg" aria-label="Train" title="Train">
+        <img src="/HemligaTelegrafen/en/static/img/nav_trana.png" alt="" class="navimg-plaque">
+      </a>
+      
+      <a href="/HemligaTelegrafen/en/hemlig/" class="navimg" aria-label="Secret telegram" title="Secret telegram">
+        <img src="/HemligaTelegrafen/en/static/img/nav_radio.png" alt="" class="navimg-plaque">
+      </a>
+      
+      <button id="btn-mute" class="navimg" type="button" aria-pressed="false" aria-label="Turn sound off" title="Sound on/off">
+        <img data-nav-sound-img src="/HemligaTelegrafen/en/static/img/nav_sound.png" alt="" class="navimg-circle">
+      </button>
+      
+    </nav>
+  </div>
+</header>
+
+<div class="boot-help" role="status">
+  <p class="text-lg font-bold text-brass-300">The signal is weak …</p>
+  <p class="mt-1 text-sm text-stone-300">Not everything came through. Check that you have internet and reload the page.</p>
+  <button type="button" class="btn btn-brass mt-3 hidden" data-boot-retry>Try again</button>
+</div>
+<main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
+
+<div class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-2" data-secret-radio>
+  <div class="flex items-center gap-2">
+    <h1 class="min-w-0 flex-1 truncate text-base font-bold text-red-300">Secret radio</h1>
+    <ol class="flex gap-1.5" aria-label="Steps">
+      <li class="secret-step" data-step-dot="1">1</li><li class="secret-step" data-step-dot="2">2</li><li class="secret-step" data-step-dot="3">3</li>
+    </ol>
+    <a class="rivet is-red" href="/HemligaTelegrafen/en/" aria-label="To the home page"></a>
+  </div>
+
+  
+  
+  <section class="flex flex-col gap-3" data-view="1">
+    <div class="panel flex flex-col gap-2 p-3">
+      
+      <label class="flex items-center gap-2 text-sm"><span class="text-stone-400">from</span>
+        <input data-from class="input min-w-0 flex-1 uppercase" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your secret agent name">
+      </label>
+      
+      <div>
+        <div class="flex justify-between text-xs uppercase tracking-widest text-stone-500"><label for="secret-text">Secret message</label><span data-count></span></div>
+        <textarea id="secret-text" class="input mt-1 w-full font-mono text-lg uppercase" rows="2" data-text autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MEET AT THE OAK"></textarea>
+      </div>
+    </div>
+    <div class="panel p-3">
+      <h2 class="panel-title">Choose a cipher</h2>
+      <div class="grid gap-2 sm:grid-cols-2" data-ciphers></div>
+    </div>
+  </section>
+
+  
+  <section class="hidden flex-col gap-2" data-view="2">
+    <div class="panel p-3" data-tool></div>
+    <p class="min-h-[1.25rem] text-sm font-semibold text-red-300" data-feedback aria-live="polite"></p>
+    <div class="stick-actions flex gap-2">
+      <button type="button" class="btn" data-back>Back</button>
+      <button type="button" class="btn btn-brass flex-1" data-next>Key in the code</button>
+    </div>
+  </section>
+
+  
+  <section class="hidden flex-1 flex-col gap-2" data-view="3">
+    <div class="panel p-3">
+      <p class="text-xs uppercase tracking-widest text-stone-500">Key in the code, one letter at a time</p>
+      <div class="tele-letters mt-1 max-h-48 overflow-y-auto" data-coded></div>
+    </div>
+    <p class="min-h-[1.25rem] text-center text-sm font-semibold text-phosphor" data-key-feedback aria-live="polite"></p>
+    <div data-keyer class="mt-auto flex flex-col items-center gap-2">
+      <div class="h-9 w-full max-w-[16rem] rounded-lg border border-olive-700/60 bg-black/40 px-1"><canvas data-meter class="h-full w-full"></canvas></div>
+      <div class="phos-buffer w-full max-w-[16rem]" data-keyer-buffer aria-label="Your latest signal"></div>
+      
+<button id="keyer-button" type="button" data-keyer-button-el class="keyer-hit"
+        aria-label="Telegraph key – hold down to send">
+  <img class="keyer-img" src="/HemligaTelegrafen/en/static/img/nyckel.png" alt="" draggable="false">
+  <svg class="keyer-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="ring-track" cx="60" cy="60" r="54"></circle>
+    <circle class="ring-progress" data-keyer-ring cx="60" cy="60" r="54"></circle>
+  </svg>
+  <span class="keyer-led" data-keyer-led></span>
+</button>
+
+      <div class="flex w-full gap-2">
+        <button type="button" class="btn" data-back>Back</button>
+        <button type="button" class="btn" data-show-code>Show the signal</button>
+        <button type="button" class="btn btn-brass flex-1" data-send disabled>Send</button>
+      </div>
+    </div>
+  </section>
+
+  
+  
+  <section class="hidden flex-col gap-2" data-view="4">
+    <div class="panel flex flex-col items-center gap-3 p-3">
+      <h2 class="panel-title mb-0">The telegram is ready!</h2>
+      <img class="qr-image" data-qr alt="QR code that opens the telegram">
+      <p class="hidden text-center text-sm font-semibold text-red-300" data-keyword-note>Tell the recipient the keyword in some other secret way!</p>
+      <input class="input w-full font-mono text-xs" data-link readonly aria-label="Link to the telegram">
+      <div class="grid w-full grid-cols-2 gap-2">
+        <button type="button" class="btn btn-brass col-span-2 hidden" data-share>Share …</button>
+        <button type="button" class="btn btn-brass col-span-2" data-copy-link>Copy link</button>
+        <button type="button" class="btn" data-copy-qr>Copy QR code</button>
+        <a class="btn text-center" data-save-qr download="secret-telegram.png">Save QR code</a>
+        <button type="button" class="btn col-span-2" data-print-telegram>Print the telegram</button>
+      </div>
+      <p class="hint text-center">The telegram only exists in the link and the QR code. The game does not save it anywhere, and anyone who has the link can read it.</p>
+    </div>
+    <button type="button" class="btn" data-new>Write a new telegram</button>
+  </section>
+  
+  
+</div>
+
+
+<section class="print-telegram" data-print>
+  <h1>Secret telegram</h1>
+  <p>From: <b data-print-from></b></p>
+  <div class="print-morse" data-print-morse></div>
+  <p class="print-line">Letters:</p><p class="print-line">&nbsp;</p>
+  <p class="print-line">The secret:</p><p class="print-line">&nbsp;</p>
+  <div class="print-foot">
+    <img data-qr alt="">
+    <p>Decode the Morse into letters. They are also hidden with an old cipher!<br><br>Scan the square with a phone to listen to the telegram and open the codebreaker.</p>
+  </div>
+</section>
+
+
+</main>
+<canvas id="fx-canvas" class="fx-layer" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/HemligaTelegrafen/en/static/js/app.js"></script>
+</body>
+</html>

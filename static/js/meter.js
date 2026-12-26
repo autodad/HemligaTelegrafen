@@ -1,5 +1,7 @@
 // meter.js – analog "oscilloskop"-linje och VU-mätare på canvas.
 export function attachMeter(audio, canvas, barEl) {
+  // Temats lysfärg (se :root i input.css).
+  const glow = getComputedStyle(document.documentElement).getPropertyValue('--phosphor').trim() || '142 245 138';
   const ctx2d = canvas.getContext('2d');
   let raf = null;
   const data = new Uint8Array(1024);
@@ -24,7 +26,7 @@ export function attachMeter(audio, canvas, barEl) {
     const w = canvas.width, h = canvas.height;
     ctx2d.clearRect(0, 0, w, h);
     // Baslinje
-    ctx2d.strokeStyle = 'rgba(120, 200, 120, 0.25)';
+    ctx2d.strokeStyle = `rgb(${glow} / 0.2)`;
     ctx2d.lineWidth = 1;
     ctx2d.beginPath();
     ctx2d.moveTo(0, h / 2);
@@ -34,9 +36,9 @@ export function attachMeter(audio, canvas, barEl) {
     let level = 0;
     if (audio.analyser) {
       audio.analyser.getByteTimeDomainData(data);
-      ctx2d.strokeStyle = '#8ef58a';
+      ctx2d.strokeStyle = `rgb(${glow})`;
       ctx2d.lineWidth = 2;
-      ctx2d.shadowColor = '#8ef58a';
+      ctx2d.shadowColor = `rgb(${glow})`;
       ctx2d.shadowBlur = 6;
       ctx2d.beginPath();
       const step = Math.max(1, Math.floor(data.length / w));

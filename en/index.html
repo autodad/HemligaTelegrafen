@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home · The Secret Telegraph</title>
+
+<link rel="icon" href="/HemligaTelegrafen/en/static/img/favicon.png" type="image/png">
+
+<link rel="manifest" href="/HemligaTelegrafen/en/manifest.webmanifest">
+<meta name="theme-color" content="#191e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Telegraph">
+<link rel="apple-touch-icon" href="/HemligaTelegrafen/en/static/img/apple-touch-icon.png">
+<script src="/HemligaTelegrafen/en/static/js/boot.js"></script>
+<link rel="stylesheet" href="/HemligaTelegrafen/en/static/css/app.css">
+<link rel="stylesheet" href="/HemligaTelegrafen/en/static/css/theme.css">
+</head>
+<body class="min-h-[100dvh] bg-olive-950 text-stone-200" data-page="home" data-difficulty="nyborjare" data-guest="/HemligaTelegrafen/en/config.json">
+
+<header class="sticky top-0 z-40 border-b border-brass-700/40 bg-olive-900/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-2 px-3 py-2 sm:justify-between">
+    <a href="/HemligaTelegrafen/en/" class="navimg" aria-label="The Secret Telegraph – to the home page">
+      <img src="/HemligaTelegrafen/en/static/img/logo_banner.png" alt="The Secret Telegraph" class="h-10 sm:h-11">
+    </a>
+    <nav class="flex flex-wrap items-center justify-center gap-1.5" aria-label="Main menu">
+      <a href="/HemligaTelegrafen/en/" class="navimg" aria-label="Home" title="Home">
+        <img src="/HemligaTelegrafen/en/static/img/nav_home.png" alt="" class="navimg-circle">
+      </a>
+      <a href="/HemligaTelegrafen/en/trana/" data-train-link class="navimg" aria-label="Train" title="Train">
+        <img src="/HemligaTelegrafen/en/static/img/nav_trana.png" alt="" class="navimg-plaque">
+      </a>
+      
+      <a href="/HemligaTelegrafen/en/hemlig/" class="navimg" aria-label="Secret telegram" title="Secret telegram">
+        <img src="/HemligaTelegrafen/en/static/img/nav_radio.png" alt="" class="navimg-plaque">
+      </a>
+      
+      <button id="btn-mute" class="navimg" type="button" aria-pressed="false" aria-label="Turn sound off" title="Sound on/off">
+        <img data-nav-sound-img src="/HemligaTelegrafen/en/static/img/nav_sound.png" alt="" class="navimg-circle">
+      </button>
+      
+    </nav>
+  </div>
+</header>
+
+<div class="boot-help" role="status">
+  <p class="text-lg font-bold text-brass-300">The signal is weak …</p>
+  <p class="mt-1 text-sm text-stone-300">Not everything came through. Check that you have internet and reload the page.</p>
+  <button type="button" class="btn btn-brass mt-3 hidden" data-boot-retry>Try again</button>
+</div>
+<main id="main" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-5">
+
+<div class="mx-auto w-full max-w-4xl space-y-4">
+  <section>
+    
+    <div class="relative -mx-4 -mt-4 aspect-[1112/526] overflow-hidden lg:mx-0">
+      <div class="absolute left-[-3.96%] top-[-14.26%] aspect-[16/9] w-[107.92%]" data-board>
+        <img src="/HemligaTelegrafen/en/static/img/agent-board-empty.webp" alt="" draggable="false"
+             class="pointer-events-none absolute inset-0 h-full w-full select-none object-contain">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-lupp.png" alt="Magnifying glass" title="Locked – First Contact: Complete a sending mission." data-gadget="0" data-badge="first_contact" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[9.6%] top-[21.96%] w-[9.19%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-kikare.png" alt="Binoculars" title="Locked – Secret Listener: Complete a listening mission." data-gadget="0" data-badge="listener" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[18.72%] top-[21.56%] w-[13.54%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-ficklampa.png" alt="Torch" title="Locked – Shooting Star: Get three stars on a mission." data-gadget="0" data-badge="star_shooter" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[9.33%] top-[53.11%] w-[7.96%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-handbojor.png" alt="Handcuffs" title="Locked – Signal Strength: Complete level 1 – The Signal." data-gadget="0" data-badge="level1" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[16.22%] top-[52.45%] w-[9.12%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-anteckningsbok.png" alt="Notebook" title="Locked – Double Morse: Complete level 2 – Four Signs." data-gadget="0" data-badge="level2" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[22.69%] top-[53.90%] w-[10.08%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-morsenyckel.png" alt="Morse key" title="Locked – Word Cracker: Complete level 3 – Codebreaker." data-gadget="0" data-badge="level3" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[69.53%] top-[24.60%] w-[8.26%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-horlurar.png" alt="Headphones" title="Locked – Master Agent: Complete level 4 – The Master Agent." data-gadget="0" data-badge="level4" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[77.72%] top-[21.63%] w-[12.95%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-losskagg.png" alt="False beard" title="Locked – Telegraph Legend: Complete every level in both modes." data-gadget="0" data-badge="master_agent" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[69.87%] top-[51.98%] w-[10.38%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-kompass.png" alt="Compass" title="Locked – The Master Agent ×5: Complete level 4 five times." data-gadget="0" data-badge="lvl4_m5" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[81.88%] top-[55.49%] w-[10.01%] opacity-25 brightness-0 contrast-200">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-lupp.webp" alt="Magnifying glass" title="Earned! First Contact: Complete a sending mission." data-gadget="1" data-badge="first_contact" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[9.41%] top-[21.83%] w-[8.71%] ">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-kikare.webp" alt="Binoculars" title="Earned! Secret Listener: Complete a listening mission." data-gadget="1" data-badge="listener" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[18.34%] top-[22.16%] w-[14.55%] ">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-ficklampa.webp" alt="Torch" title="Earned! Shooting Star: Get three stars on a mission." data-gadget="1" data-badge="star_shooter" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[9.56%] top-[54.50%] w-[5.25%] ">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-handbojor.webp" alt="Handcuffs" title="Earned! Signal Strength: Complete level 1 – The Signal." data-gadget="1" data-badge="level1" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[15.74%] top-[51.06%] w-[5.92%] ">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-anteckningsbok.webp" alt="Notebook" title="Earned! Double Morse: Complete level 2 – Four Signs." data-gadget="1" data-badge="level2" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[22.43%] top-[54.76%] w-[9.49%] ">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-morsenyckel.webp" alt="Morse key" title="Earned! Word Cracker: Complete level 3 – Codebreaker." data-gadget="1" data-badge="level3" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[68.97%] top-[23.68%] w-[7.81%] ">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-horlurar.webp" alt="Headphones" title="Earned! Master Agent: Complete level 4 – The Master Agent." data-gadget="1" data-badge="level4" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[77.38%] top-[22.16%] w-[13.88%] ">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-losskagg.webp" alt="False beard" title="Earned! Telegraph Legend: Complete every level in both modes." data-gadget="1" data-badge="master_agent" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[69.49%] top-[51.06%] w-[11.01%] ">
+        
+        <img src="/HemligaTelegrafen/en/static/img/gadget-kompass.webp" alt="Compass" title="Earned! The Master Agent ×5: Complete level 4 five times." data-gadget="1" data-badge="lvl4_m5" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[81.40%] top-[57.41%] w-[9.67%] ">
+        
+        <img src="/HemligaTelegrafen/en/static/img/peg-peruk2.webp" alt="Brown wig" title="Earned! The Signal Scout ×5: Complete level 5 five times." data-gadget="1" data-badge="lvl5_m5" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[12.5%] top-[35.8%] w-[8.58%] ">
+        
+        <img src="/HemligaTelegrafen/en/static/img/peg-forkladnad.webp" alt="Disguise" title="Earned! Sentence Master: Complete level 7 – Short Sentences." data-gadget="1" data-badge="level7" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[75.8%] top-[51.43%] w-[8.87%] ">
+        
+        <img src="/HemligaTelegrafen/en/static/img/peg-peruk1.webp" alt="White wig" title="Earned! Digit Master: Complete level 8 – Digits." data-gadget="1" data-badge="level8" draggable="false"
+             class="pointer-events-none absolute h-auto select-none object-contain left-[19.26%] top-[55.34%] w-[6.69%] ">
+        
+        <button type="button" class="logo-key left-[34%] top-[22%] h-[56%] w-[32%]" data-logo-key
+                aria-label="The logo is a Morse key. Hold it down to hear the tone."><span class="logo-star left-[43.5%] top-[1%] w-[13%]" aria-hidden="true"></span></button>
+      </div>
+    </div>
+
+    
+    <div class="relative -mt-9 flex flex-col items-center gap-2 sm:-mt-14">
+      
+      <div class="pointer-events-none absolute inset-y-0 -inset-x-4 lg:inset-x-0" data-wall>
+        
+        <img src="/HemligaTelegrafen/en/static/img/peg-map.webp" alt="Secret map" title="Earned! Signal Scout: Complete level 5 – The Signal Scout." data-gadget="1" data-badge="level5" draggable="false"
+             class="absolute h-auto max-w-none select-none left-0.5 top-10 w-24 sm:left-20 sm:top-16 sm:w-28 lg:left-28 lg:w-32">
+        
+        <img src="/HemligaTelegrafen/en/static/img/peg-efterlyst.webp" alt="Wanted master thief" title="Earned! Alphabet Master: Complete level 6 – The Whole Alphabet." data-gadget="1" data-badge="level6" draggable="false"
+             class="absolute h-auto max-w-none select-none right-0.5 top-10 w-[4.25rem] sm:right-4 sm:top-16 sm:w-28 lg:right-10 lg:w-36">
+        
+        <img src="/HemligaTelegrafen/en/static/img/peg-medal1.webp" alt="The Beginner Medal" title="Earned! The Beginner Medal: Complete every mission as a beginner." data-gadget="1" data-badge="medal_nyborjare" draggable="false"
+             class="absolute h-auto max-w-none select-none left-[calc(50%-6rem)] top-6 w-7 sm:left-[calc(50%-8rem)] sm:top-9 sm:w-10 lg:left-[calc(50%-9rem)] lg:w-12">
+        
+        <img src="/HemligaTelegrafen/en/static/img/peg-medal2.webp" alt="The Cadet Medal" title="Earned! The Cadet Medal: Complete every mission as a cadet." data-gadget="1" data-badge="medal_aspirant" draggable="false"
+             class="absolute h-auto max-w-none select-none left-[calc(50%&#43;4.2rem)] top-6 w-7 sm:left-[calc(50%&#43;5.5rem)] sm:top-9 sm:w-10 lg:w-12">
+        
+        <img src="/HemligaTelegrafen/en/static/img/peg-medal3.webp" alt="The Pro Medal" title="Earned! The Pro Medal: Complete every mission at the hardest difficulty." data-gadget="1" data-badge="medal_agent" draggable="false"
+             class="absolute h-auto max-w-none select-none left-[calc(50%&#43;6rem)] top-6 w-7 sm:left-[calc(50%&#43;8.2rem)] sm:top-9 sm:w-10 lg:left-[calc(50%&#43;9rem)] lg:w-12">
+        
+      </div>
+      
+      <button type="button" class="lens-rest" data-lens-rest aria-pressed="false"
+              aria-label="Magnifying glass: drag it over the board, the wall or your avatar to take a closer look">
+        <img src="/HemligaTelegrafen/en/static/img/forstoringsglas.webp" alt="" draggable="false">
+      </button>
+      <span data-avatar-hero="Guest"><span class="msg-avatar avatar-hero avatar-fallback" aria-hidden="true">G</span></span>
+      <div class="relative flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-2">
+        <h1 class="min-w-0 text-2xl font-bold text-brass-300">
+          <button type="button" class="name-toggle" data-avatar-toggle
+                  aria-expanded="false" aria-controls="avatar-panel"
+                  title="Press to change your avatar">
+            Guest
+            <svg data-avatar-chevron width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </h1>
+        <button type="button" class="diff-btn diff-tone-nyborjare" data-diff-open
+                aria-label="Difficulty: Beginner. Press to change.">Beginner</button>
+      </div>
+      <div class="rank-chip" title="Your rank" data-rank>
+        
+        <span>Beginner</span>
+        
+      </div>
+    </div>
+  </section>
+
+  
+  <div class="grid grid-cols-2 gap-2">
+    <a class="quicklink text-center" href="/HemligaTelegrafen/en/trana/" data-train-link>
+      <span class="quicklink-title">Train</span>
+      <span class="quicklink-sub">Sending &amp; listening missions</span>
+    </a>
+    <a class="quicklink text-center" href="/HemligaTelegrafen/en/hemlig/" data-secret-link>
+      <span class="quicklink-title">Secret telegram</span>
+      <span class="quicklink-sub">Send as a link or QR code</span>
+    </a>
+  </div>
+  
+
+  
+  <a class="quicklink diff-tone-nyborjare" href="/HemligaTelegrafen/en/trana/" data-train-link data-missions>
+    <span class="flex items-baseline justify-between gap-2">
+      <span class="quicklink-title">Completed missions</span>
+      <span class="text-sm text-stone-300" data-missions-done>0 of 16</span>
+    </span>
+    <span class="mission-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </a>
+
+  
+
+  <section class="panel p-5 hidden" id="avatar-panel" data-avatar-panel>
+    <div class="flex items-start gap-2">
+      <h2 class="panel-title mb-0">Your avatar</h2>
+      <button type="button" class="btn-icon ml-auto" data-avatar-close aria-label="Close the avatar picker">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-4">
+      <span data-avatar-preview><span class="msg-avatar avatar-big avatar-fallback" aria-hidden="true">G</span></span>
+      <p class="min-w-0 flex-1 text-sm text-stone-300">Choose your agent avatar! </p>
+    </div>
+    <div class="avatar-grid mt-4" data-avatar-picker>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="dino_agent"
+              aria-pressed="false"
+              aria-label="Choose avatar dino_agent">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/dino_agent.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="dino_detektiv"
+              aria-pressed="false"
+              aria-label="Choose avatar dino_detektiv">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/dino_detektiv.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="dino_ghost"
+              aria-pressed="false"
+              aria-label="Choose avatar dino_ghost">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/dino_ghost.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="dino_spion"
+              aria-pressed="false"
+              aria-label="Choose avatar dino_spion">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/dino_spion.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="flicka_agent"
+              aria-pressed="false"
+              aria-label="Choose avatar flicka_agent">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/flicka_agent.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="flicka_detektiv"
+              aria-pressed="false"
+              aria-label="Choose avatar flicka_detektiv">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/flicka_detektiv.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="flicka_ghost"
+              aria-pressed="false"
+              aria-label="Choose avatar flicka_ghost">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/flicka_ghost.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="flicka_spion"
+              aria-pressed="false"
+              aria-label="Choose avatar flicka_spion">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/flicka_spion.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="pojke_agent"
+              aria-pressed="false"
+              aria-label="Choose avatar pojke_agent">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/pojke_agent.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="pojke_detektiv"
+              aria-pressed="false"
+              aria-label="Choose avatar pojke_detektiv">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/pojke_detektiv.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="pojke_ghost"
+              aria-pressed="false"
+              aria-label="Choose avatar pojke_ghost">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/pojke_ghost.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="pojke_spion"
+              aria-pressed="false"
+              aria-label="Choose avatar pojke_spion">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/pojke_spion.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="redpanda_agent"
+              aria-pressed="false"
+              aria-label="Choose avatar redpanda_agent">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/redpanda_agent.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="redpanda_detektiv"
+              aria-pressed="false"
+              aria-label="Choose avatar redpanda_detektiv">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/redpanda_detektiv.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="redpanda_ghost"
+              aria-pressed="false"
+              aria-label="Choose avatar redpanda_ghost">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/redpanda_ghost.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="redpanda_spion"
+              aria-pressed="false"
+              aria-label="Choose avatar redpanda_spion">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/redpanda_spion.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="grynet_agent"
+              aria-pressed="false"
+              aria-label="Choose avatar grynet_agent">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/grynet_agent.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="grynet_detektiv"
+              aria-pressed="false"
+              aria-label="Choose avatar grynet_detektiv">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/grynet_detektiv.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="grynet_ghost"
+              aria-pressed="false"
+              aria-label="Choose avatar grynet_ghost">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/grynet_ghost.png" alt="" loading="lazy">
+      </button>
+      
+      <button type="button" class="avatar-card"
+              data-avatar="grynet_spion"
+              aria-pressed="false"
+              aria-label="Choose avatar grynet_spion">
+        <img src="/HemligaTelegrafen/en/static/img/avatar/grynet_spion.png" alt="" loading="lazy">
+      </button>
+      
+    </div>
+    <p class="hint mt-2">Press an avatar to choose it. Your choice is saved for your agent.</p>
+  </section>
+
+  <div class="panel p-5">
+    <h2 class="panel-title">Your badges</h2>
+    <div class="grid gap-2 sm:grid-cols-2">
+      
+      <div class="badge-card" data-badge-card="first_contact">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">First Contact</span>
+          <span class="badge-desc">Complete a sending mission.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="listener">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Secret Listener</span>
+          <span class="badge-desc">Complete a listening mission.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="star_shooter">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Shooting Star</span>
+          <span class="badge-desc">Get three stars on a mission.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level1">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Signal Strength</span>
+          <span class="badge-desc">Complete level 1 – The Signal.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level2">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Double Morse</span>
+          <span class="badge-desc">Complete level 2 – Four Signs.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level3">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Word Cracker</span>
+          <span class="badge-desc">Complete level 3 – Codebreaker.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level4">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Master Agent</span>
+          <span class="badge-desc">Complete level 4 – The Master Agent.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level5">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Signal Scout</span>
+          <span class="badge-desc">Complete level 5 – The Signal Scout.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level6">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Alphabet Master</span>
+          <span class="badge-desc">Complete level 6 – The Whole Alphabet.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level7">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Sentence Master</span>
+          <span class="badge-desc">Complete level 7 – Short Sentences.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="level8">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Digit Master</span>
+          <span class="badge-desc">Complete level 8 – Digits.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="master_agent">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Telegraph Legend</span>
+          <span class="badge-desc">Complete every level in both modes.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="medal_nyborjare">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">The Beginner Medal</span>
+          <span class="badge-desc">Complete every mission as a beginner.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="medal_aspirant">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">The Cadet Medal</span>
+          <span class="badge-desc">Complete every mission as a cadet.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="medal_agent">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">The Pro Medal</span>
+          <span class="badge-desc">Complete every mission at the hardest difficulty.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="lvl4_m5">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">The Master Agent ×5</span>
+          <span class="badge-desc">Complete level 4 five times.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="lvl5_m5">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">The Signal Scout ×5</span>
+          <span class="badge-desc">Complete level 5 five times.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="lvl6_m5">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">The Whole Alphabet ×5</span>
+          <span class="badge-desc">Complete level 6 five times.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="lvl6_m10">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">The Whole Alphabet ×10</span>
+          <span class="badge-desc">Complete level 6 ten times.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="lvl7_m10">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Short Sentences ×10</span>
+          <span class="badge-desc">Complete level 7 ten times.</span>
+        </span>
+      </div>
+      
+      <div class="badge-card" data-badge-card="lvl7_m50">
+        <span class="badge-star" aria-hidden="true">★</span>
+        <span>
+          <span class="badge-name">Short Sentences ×50</span>
+          <span class="badge-desc">Complete level 7 fifty times.</span>
+        </span>
+      </div>
+      
+    </div>
+  </div>
+
+  <section class="panel p-3">
+    <h2 class="panel-title">How Morse works</h2>
+    <p class="text-sm text-stone-300">A <span class="phos">dot ·</span> is a short tone and a <span class="phos">dash –</span> is a long one. Letters are made of dots and dashes – open the <strong>Cheat sheet</strong> on the Train page to see the codebook and the decoding tree.</p>
+  </section>
+
+  
+  <section class="panel p-3 text-sm text-stone-300">
+    <h2 class="panel-title">You are playing as a guest</h2>
+    <p>Stars and badges are only saved in this browser. Add the game to your home screen before you start to keep them safer. After that the game works without internet.</p>
+    <p class="mt-2">You send secret telegrams yourselves, for example in the family chat. They only exist in the link or QR code, and anyone who has it can read the telegram. The game saves nothing about you and does not count visits.</p>
+    <p class="mt-2">This page is hosted by GitHub, which sees visitors&#39; IP addresses but not what the telegrams say. For grown-ups: with your own server, agents also get a radio, an inbox and an adult who can keep an eye on what is sent. <a class="text-brass-300 underline" href="https://github.com/autodad/HemligaTelegrafen" rel="noopener">Read more on GitHub</a>.</p>
+    <button type="button" class="btn btn-small mt-3" data-guest-reset data-confirm="Do you want to remove all stars and badges and start over?">Start over</button>
+  </section>
+  
+
+  <dialog class="dialog-panel" data-diff-dialog aria-label="Choose difficulty">
+    <div class="mb-2 flex items-center justify-between gap-2">
+      <h2 class="panel-title mb-0">Difficulty</h2>
+      <form method="dialog"><button class="btn-icon" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button></form>
+    </div>
+    <div class="grid gap-2">
+      
+      <button type="button" class="diff-card diff-tone-nyborjare diff-active"
+              data-set-difficulty="nyborjare" aria-pressed="true">
+        <span class="diff-name">Beginner</span>
+        <span class="diff-desc">The cheat sheet is always open, with the word you are keying or listening to.</span>
+      </button>
+      
+      <button type="button" class="diff-card diff-tone-aspirant"
+              data-set-difficulty="aspirant" aria-pressed="false">
+        <span class="diff-name">Cadet</span>
+        <span class="diff-desc">You open and close the cheat sheet yourself.</span>
+      </button>
+      
+      <button type="button" class="diff-card diff-tone-agent"
+              data-set-difficulty="agent" aria-pressed="false">
+        <span class="diff-name">Agent</span>
+        <span class="diff-desc">No cheat sheet – for real pros.</span>
+      </button>
+      
+    </div>
+    <p class="hint">Stars and completed missions are counted separately for each difficulty.</p>
+  </dialog>
+</div>
+
+</main>
+<canvas id="fx-canvas" class="fx-layer" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/HemligaTelegrafen/en/static/js/app.js"></script>
+</body>
+</html>
