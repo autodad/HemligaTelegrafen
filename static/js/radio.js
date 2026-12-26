@@ -58,8 +58,10 @@ export function init(cfg, audio) {
   }
   function syncRecipient() {
     if (!recipientPreview || !recipientEl) return;
-    const opt = recipientEl.selectedOptions[0];
+    // "Välj agent …" har inget värde och visas som ett frågetecken.
+    const opt = recipientEl.value ? recipientEl.selectedOptions[0] : null;
     recipientPreview.replaceChildren(avatarNode(opt ? opt.dataset.avatar : '', opt ? opt.textContent : ''));
+    recipientPreview.title = '';
     if (!opt) return;
     // Stjärnorna visar mottagarens nivå (samma som i graden på Hem).
     recipientPreview.title = opt.dataset.rank;
@@ -160,7 +162,7 @@ export function init(cfg, audio) {
 
   if (sendBtn) sendBtn.addEventListener('click', async () => {
     const to = recipientEl ? recipientEl.value : '';
-    if (!to) { toast('Välj en agent att sända till.'); return; }
+    if (!to) { toast('Välj en agent att sända till.'); recipientEl?.focus(); return; }
     if (!text.trim()) { feedbackEl.textContent = 'Knappa in något först!'; return; }
     sendBtn.disabled = true;
     try {
