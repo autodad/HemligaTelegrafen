@@ -6,8 +6,8 @@ A Morse code game and a "secret radio" for children around eight, with the feel 
 military radios and secret agents. The Swedish name is *Hemliga Telegrafen*. There is
 **no registration, no personal data and no calls to other services.**
 
-**[▶ Try it in the browser](https://autodad.github.io/HemligaTelegrafen/)** (in Swedish).
-Run your own server to play in English.
+**[▶ Play in the browser](https://autodad.github.io/HemligaTelegrafen/en/)** – train Morse code
+as a guest and send secret telegrams, without an account.
 
 ## What's in it
 

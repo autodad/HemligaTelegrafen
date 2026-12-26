@@ -8,7 +8,7 @@ med retro-känsla av militärradio och hemliga agenter. Helt självhostat:
 
 **[▶ Spela direkt i webbläsaren](https://autodad.github.io/HemligaTelegrafen/)** –
 träna morse som gäst och skicka hemliga telegram som länk, QR-kod eller på papper,
-utan konto och utan egen server. Stjärnor och märken sparas bara i din webbläsare,
+utan konto och utan egen server. Finns även [på engelska](https://autodad.github.io/HemligaTelegrafen/en/). Stjärnor och märken sparas bara i din webbläsare,
 och efter första besöket fungerar spelet även offline.
 
 Med [en egen server](#kör-en-egen-server) får agenterna också konton, radio och
